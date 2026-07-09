@@ -60,23 +60,30 @@ refactoring.
 
 - The package currently passes the baseline check described above.
 - Main rendering logic is concentrated in `R/print.xtable.R`.
-- Multiple print methods share similar argument lists and option-handling logic.
+- The package currently has a clean baseline check (with vignettes excluded).
+- The rendering architecture is centred on `print.xtable()`, with specialised S3
+  print methods generally delegating to it rather than duplicating rendering
+  logic.
 - Tests are script-based rather than organised with `testthat`.
 - Documentation appears to be maintained manually in `man/`.
-- Rendering logic, validation, sanitisation, formatting, and output side effects
-  are currently coupled.
+- `print.xtable()` is large but internally organised into recognisable phases,
+  including validation, rendering setup, formatting, sanitisation, and output
+  generation.
+- The primary opportunity for improvement is readability and maintainability,
+  rather than redesign of the rendering architecture.
 - Some source files use CRLF line endings.
 
 ## High-value review areas
 
 1. Behavioural test coverage before refactoring.
-2. Separation of validation from rendering.
-3. Shared option/default handling for print methods.
-4. Separation of string generation from file/console output.
+2. Behaviour-preserving extraction of cohesive internal helper functions.
+3. Centralisation of option/default resolution where appropriate, while
+   preserving the existing public API.
+4. Separation of string generation from file/console output where this improves
+   readability.
 5. Smaller internal helpers for LaTeX and HTML rendering.
-6. More systematic handling of sanitisation.
-7. Documentation workflow and consistency.
-8. Backward compatibility of exported functions and S3 methods.
+6. Documentation workflow and consistency.
+7. Backward compatibility of exported functions and S3 methods.
 
 ## Refactoring principle
 
@@ -93,22 +100,25 @@ tests. Prefer small, behaviour-preserving internal refactors over large rewrites
 
 ## Candidate first refactoring target
 
-`R/print.xtable.R` appears to be the central risk area. It is large, public-facing,
-and responsible for much of the package's rendering behaviour.
+`R/print.xtable.R` is the central rendering function for the package. Although
+it is large, the specialised S3 print methods generally prepare their objects
+and then delegate rendering to `print.xtable()`. This is a sensible design and
+avoids duplication of rendering logic.
 
-The first refactor should not rewrite this file wholesale. A safer path is to
-identify behaviour-preserving seams where the current logic could eventually be
-split into smaller internal helpers.
+Rather than rewriting this function, the preferred approach is to preserve its
+behaviour while improving readability by extracting cohesive internal helper
+functions.
 
-Possible seams include:
+Possible extraction points include:
 
-- argument/default resolution;
+- argument and option resolution;
 - validation of table-related options;
-- LaTeX-specific rendering;
-- HTML-specific rendering;
-- sanitisation;
+- LaTeX environment construction;
+- HTML environment construction;
+- formatting and sanitisation;
 - string assembly;
-- file or console output.
+- output to file or console.
 
-Before changing this file, representative output from common `print.xtable()`
-calls should be captured in tests.
+Before any internal refactoring, representative output from common
+`print.xtable()` calls should be captured in tests to ensure behaviour is
+preserved.
