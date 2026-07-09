@@ -90,3 +90,9 @@ tests. Prefer small, behaviour-preserving internal refactors over large rewrites
 - Do not regenerate `NAMESPACE` or `.Rd` files.
 - Do not rewrite `print.xtable()` wholesale.
 - Do not alter documented defaults without tests and justification.
+
+## Candidate first refactoring target
+
+`R/print.xtable.R` appears to be the central risk area. The first refactor should
+not rewrite it, but should identify behaviour-preserving seams where validation,
+option resolution, rendering, and output can eventually be separated.
