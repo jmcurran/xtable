@@ -93,6 +93,22 @@ tests. Prefer small, behaviour-preserving internal refactors over large rewrites
 
 ## Candidate first refactoring target
 
-`R/print.xtable.R` appears to be the central risk area. The first refactor should
-not rewrite it, but should identify behaviour-preserving seams where validation,
-option resolution, rendering, and output can eventually be separated.
+`R/print.xtable.R` appears to be the central risk area. It is large, public-facing,
+and responsible for much of the package's rendering behaviour.
+
+The first refactor should not rewrite this file wholesale. A safer path is to
+identify behaviour-preserving seams where the current logic could eventually be
+split into smaller internal helpers.
+
+Possible seams include:
+
+- argument/default resolution;
+- validation of table-related options;
+- LaTeX-specific rendering;
+- HTML-specific rendering;
+- sanitisation;
+- string assembly;
+- file or console output.
+
+Before changing this file, representative output from common `print.xtable()`
+calls should be captured in tests.
