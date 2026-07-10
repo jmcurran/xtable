@@ -33,7 +33,7 @@
 #' @return A list containing `caption` and `short.caption`.
 #'
 #' @keywords internal
-.xtable.caption <- function(x) {
+.xtableCaption <- function(x) {
   caption <- attr(x, "caption", exact = TRUE)
   short.caption <- NULL
 
@@ -59,7 +59,7 @@
 #'   number of supplied command positions.
 #'
 #' @keywords internal
-.xtable.validate.add.to.row <- function(add.to.row, nrows) {
+.xtableValidateAddToRow <- function(add.to.row, nrows) {
   if (!is.null(add.to.row)) {
     if (is.list(add.to.row) && length(add.to.row) == 2) {
       if (is.null(names(add.to.row))) {
@@ -126,7 +126,7 @@
 #'   each row boundary, and the possibly sorted `hline.after` positions.
 #'
 #' @keywords internal
-.xtable.prepare.row.commands <- function(
+.xtablePrepareRowCommands <- function(
   add.to.row,
   npos,
   hline.after,
@@ -209,7 +209,7 @@
 #'   caption placement.
 #'
 #' @keywords internal
-.xtable.validate.print.arguments <- function(
+.xtableValidatePrintArguments <- function(
   type,
   floating.environment,
   table.placement,
@@ -270,7 +270,7 @@
 #' @return The possibly adjusted logical value of `floating`.
 #'
 #' @keywords internal
-.xtable.adjust.longtable.floating <- function(tabular.environment, floating) {
+.xtableAdjustLongtableFloating <- function(tabular.environment, floating) {
   if (tabular.environment == "longtable" & floating == TRUE) {
     warning(
       "Attempt to use \"longtable\" with floating = TRUE. Changing to FALSE."
@@ -309,7 +309,7 @@
 #'   data cells.
 #'
 #' @keywords internal
-.xtable.format.table.cells <- function(
+.xtableFormatTableCells <- function(
   x,
   pos,
   type,
@@ -435,7 +435,7 @@
 #' @return A character string containing all assembled table rows.
 #'
 #' @keywords internal
-.xtable.assemble.table.rows <- function(
+.xtableAssembleTableRows <- function(
   cols,
   BROW,
   BTD1,
@@ -497,7 +497,7 @@
 #'   empty string when column names are excluded.
 #'
 #' @keywords internal
-.xtable.assemble.column.heading <- function(
+.xtableAssembleColumnHeading <- function(
   x,
   include.colnames,
   include.rownames,
@@ -578,7 +578,7 @@ print.xtable <- function(x,
   ...)
 {
   ## If caption is length 2, treat the second value as the "short caption"
-  caption.parts <- .xtable.caption(x)
+  caption.parts <- .xtableCaption(x)
   caption <- caption.parts$caption
   short.caption <- caption.parts$short.caption
 
@@ -605,19 +605,19 @@ print.xtable <- function(x,
 
   ## Claudio Agostinelli <claudio@unive.it> dated 2006-07-28
   ## add.to.row checks
-  add.to.row.parts <- .xtable.validate.add.to.row(add.to.row, nrow(x))
+  add.to.row.parts <- .xtableValidateAddToRow(add.to.row, nrow(x))
   add.to.row <- add.to.row.parts$add.to.row
   npos <- add.to.row.parts$npos
 
   ## Claudio Agostinelli <claudio@unive.it> dated 2006-07-28 add.to.row
   ## Add further commands at the end of rows
-  row.commands <- .xtable.prepare.row.commands(
+  row.commands <- .xtablePrepareRowCommands(
     add.to.row, npos, hline.after, nrow(x), type, booktabs)
   PHEADER <- row.commands$PHEADER
   lastcol <- row.commands$lastcol
   hline.after <- row.commands$hline.after
 
-  print.arguments <- .xtable.validate.print.arguments(
+  print.arguments <- .xtableValidatePrintArguments(
     type, floating.environment, table.placement, caption.placement)
   type <- print.arguments$type
   table.placement <- print.arguments$table.placement
@@ -638,7 +638,7 @@ print.xtable <- function(x,
     ## regarding "texfloat"
     ## See e-mail form "Fernando Henrique Ferraz P. da Rosa"
     ## <academic@feferraz.net>" dated 10-28-2005 regarding "longtable"
-    floating <- .xtable.adjust.longtable.floating(
+    floating <- .xtableAdjustLongtableFloating(
       tabular.environment, floating)
     if ( floating == TRUE ) {
       ## See e-mail from "Pfaff, Bernhard <Bernhard.Pfaff@drkw.com>"
@@ -852,18 +852,18 @@ print.xtable <- function(x,
     result <- result + BSIZE
     result <- result + BTABULAR
   }
-  column.heading <- .xtable.assemble.column.heading(
+  column.heading <- .xtableAssembleColumnHeading(
     x, include.colnames, include.rownames, type,
     sanitize.colnames.function, rotate.colnames,
     BROW, BTH, STH, ETH, EROW)
   result <- result + column.heading
 
-  cols <- .xtable.format.table.cells(
+  cols <- .xtableFormatTableCells(
     x, pos, type, NA.string, sanitize.text.function,
     sanitize.rownames.function, math.style.negative,
     math.style.exponents, format.args, rotate.rownames)
 
-  table.rows <- .xtable.assemble.table.rows(
+  table.rows <- .xtableAssembleTableRows(
     cols, BROW, BTD1, BTD2, BTD3, ETD, EROW, lastcol, type)
   result <- result + lastcol[2] + table.rows
   if (!only.contents) {
