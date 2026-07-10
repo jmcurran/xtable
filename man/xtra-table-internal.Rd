@@ -11,6 +11,11 @@
 \alias{.xtraFormatHtmlCells}
 \alias{.xtraFormatHtmlValue}
 \alias{.xtraEscapeHtml}
+\alias{.xtraSourceSpecification}
+\alias{.xtraAnovaSpecification}
+\alias{.xtraAovListSpecification}
+\alias{.xtraCoefficientSpecification}
+\alias{.xtraPrcompSpecification}
 \title{Internal xtra table helpers}
 \usage{
 .xtraRectangularData(x)

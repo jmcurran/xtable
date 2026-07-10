@@ -1,15 +1,18 @@
 #' Construct an xtra table
 #'
-#' Creates an \code{xtra_table} object from a rectangular source. Data frames,
-#' matrices, one- and two-dimensional tables, and time-series objects are
+#' Creates an \code{xtra_table} object from a supported rectangular or
+#' statistical source. Rectangular sources and selected model objects are
 #' converted to the canonical data-frame representation used by the renderers.
 #'
 #' This constructor is part of the parallel \code{xtra_table} API. It does not
 #' alter or replace the existing \code{xtable()} constructor or
 #' \code{print.xtable()} method.
 #'
-#' @param x A data frame, matrix, one- or two-dimensional \code{table}, or
-#'   \code{ts} object containing values to be represented as a table.
+#' @param x A supported rectangular source or statistical object. Supported
+#'   statistical classes are \code{anova}, \code{aov}, \code{summary.aov},
+#'   \code{aovlist}, \code{summary.aovlist}, \code{lm}, \code{summary.lm},
+#'   \code{glm}, \code{summary.glm}, \code{prcomp}, and
+#'   \code{summary.prcomp}.
 #'
 #' @return An object of class \code{xtra_table}. The object contains the
 #'   components \code{data}, \code{table}, \code{format}, and
@@ -52,11 +55,11 @@
 #'
 #' @export
 xtra_table = function(x) {
-  data = .xtraRectangularData(x)
+  specification = .xtraSourceSpecification(x)
 
   structure(
     list(
-      data = data,
+      data = specification$data,
       table = list(
         caption = NULL,
         label = NULL,
@@ -64,9 +67,9 @@ xtra_table = function(x) {
         includeColumnNames = TRUE
       ),
       format = list(
-        alignment = NULL,
-        digits = NULL,
-        display = NULL,
+        alignment = specification$alignment,
+        digits = specification$digits,
+        display = specification$display,
         missingValue = ""
       ),
       renderers = list(
@@ -75,6 +78,146 @@ xtra_table = function(x) {
       )
     ),
     class = "xtra_table"
+  )
+}
+
+#' Convert a supported source to an xtra table specification
+#'
+#' Dispatches supported statistical classes before rectangular classes and
+#' returns the canonical data plus any established default formatting needed by
+#' that source class.
+#'
+#' @param x A prospective source object.
+#'
+#' @return A list containing \code{data}, \code{alignment}, \code{digits}, and
+#'   \code{display}.
+#'
+#' @keywords internal
+.xtraSourceSpecification = function(x) {
+  if (inherits(x, "summary.aovlist")) {
+    specification = .xtraAovListSpecification(x)
+  } else if (inherits(x, "aovlist")) {
+    specification = .xtraAovListSpecification(summary(x))
+  } else if (inherits(x, "summary.aov")) {
+    specification = .xtraAnovaSpecification(x[[1]])
+  } else if (inherits(x, "aov")) {
+    specification = .xtraAnovaSpecification(anova(x))
+  } else if (inherits(x, "anova")) {
+    specification = .xtraAnovaSpecification(x)
+  } else if (inherits(x, "summary.glm") || inherits(x, "summary.lm")) {
+    specification = .xtraCoefficientSpecification(x)
+  } else if (inherits(x, "glm") || inherits(x, "lm")) {
+    specification = .xtraCoefficientSpecification(summary(x))
+  } else if (inherits(x, "summary.prcomp")) {
+    specification = .xtraPrcompSpecification(x$importance)
+  } else if (inherits(x, "prcomp")) {
+    specification = .xtraPrcompSpecification(x$rotation)
+  } else {
+    specification = list(
+      data = .xtraRectangularData(x),
+      alignment = NULL,
+      digits = NULL,
+      display = NULL
+    )
+  }
+
+  ## Return
+  specification
+}
+
+#' Build an analysis-of-variance source specification
+#'
+#' Reproduces the tabular data and column-format defaults established by
+#' \code{xtable.anova()} without calling the established public API.
+#'
+#' @param x An \code{anova}-style data frame.
+#'
+#' @return An xtra table source specification.
+#'
+#' @keywords internal
+.xtraAnovaSpecification = function(x) {
+  data = data.frame(x, check.names = FALSE)
+  digits = rep(2L, ncol(data))
+  digits[grep("Pr\\(>", names(data))] = 4L
+  digits[grep("P\\(>", names(data))] = 4L
+  digits[grep("Df", names(data))] = 0L
+
+  ## Return
+  list(
+    data = data,
+    alignment = rep("right", ncol(data)),
+    digits = digits,
+    display = rep("fixed", ncol(data))
+  )
+}
+
+#' Build a combined aov-list source specification
+#'
+#' Preserves the established row-bound summary representation used by
+#' \code{xtable.aovlist()}.
+#'
+#' @param x A \code{summary.aovlist} object.
+#'
+#' @return An xtra table source specification.
+#'
+#' @keywords internal
+.xtraAovListSpecification = function(x) {
+  data = NULL
+
+  for (i in seq_along(x)) {
+    component = data.frame(x[[i]][[1]], check.names = FALSE)
+    if (is.null(data)) {
+      data = component
+    } else {
+      data = rbind(data, component)
+    }
+  }
+
+  ## Return
+  .xtraAnovaSpecification(data)
+}
+
+#' Build a coefficient-table source specification
+#'
+#' Converts an \code{lm} or \code{glm} summary coefficient matrix to the
+#' established table layout and numeric defaults.
+#'
+#' @param x A \code{summary.lm} or \code{summary.glm} object.
+#'
+#' @return An xtra table source specification.
+#'
+#' @keywords internal
+.xtraCoefficientSpecification = function(x) {
+  data = data.frame(x$coef, check.names = FALSE)
+
+  ## Return
+  list(
+    data = data,
+    alignment = rep("right", ncol(data)),
+    digits = c(4L, 4L, 2L, 4L),
+    display = rep("fixed", ncol(data))
+  )
+}
+
+#' Build a principal-components source specification
+#'
+#' Converts a loading or importance matrix to the established principal-
+#' components table layout and numeric defaults.
+#'
+#' @param x A matrix from a \code{prcomp} or \code{summary.prcomp} object.
+#'
+#' @return An xtra table source specification.
+#'
+#' @keywords internal
+.xtraPrcompSpecification = function(x) {
+  data = data.frame(x, check.names = FALSE)
+
+  ## Return
+  list(
+    data = data,
+    alignment = rep("right", ncol(data)),
+    digits = rep(4L, ncol(data)),
+    display = rep("fixed", ncol(data))
   )
 }
 

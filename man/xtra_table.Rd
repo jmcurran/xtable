@@ -15,8 +15,8 @@ An object of class \code{xtra_table}. The object contains the components
 supplied source.
 }
 \description{
-Creates an \code{xtra_table} object from a rectangular source. Data frames,
-matrices, one- and two-dimensional tables, and time-series objects are
+Creates an \code{xtra_table} object from a supported rectangular or
+statistical source. Rectangular sources and selected model objects are
 converted to the canonical data-frame representation used by the renderers.
 }
 \details{

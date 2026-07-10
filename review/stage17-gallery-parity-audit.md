@@ -51,3 +51,26 @@ blocked by Stage 17.12.
 Stage 17.9 should inspect statistical-model and specialised source adapters.
 Those adapters must produce explicit logical table specifications and must not
 call `xtable()` or scrape rendered output.
+
+## Stage 17.9: statistical and specialised sources
+
+| Original gallery example | Stage 17.9 status | Remaining blocker |
+|---|---|---|
+| `aov` | Source data and numeric defaults reproducible | Statistical heading sanitisation in Stage 17.11 |
+| `lm` | Source data and numeric defaults reproducible | Row-name alignment in Stage 17.10 and heading sanitisation in Stage 17.11 |
+| ANOVA table, one model | Source data and numeric defaults reproducible | Heading sanitisation in Stage 17.11 |
+| ANOVA table, two models | Source data and numeric defaults reproducible | Heading sanitisation in Stage 17.11 |
+| `aovlist` | Combined summary table reproducible | Later renderer presentation details |
+| `glm` | Source data and numeric defaults reproducible | Row-name alignment and heading sanitisation |
+| Analysis of deviance | Source data and numeric defaults reproducible | Heading sanitisation in Stage 17.11 |
+| `prcomp` | Source data and numeric defaults reproducible | Later renderer presentation details |
+| `summary(prcomp)` | Source data and numeric defaults reproducible | Later renderer presentation details |
+
+Stage 17.9 adds source adaptation only. It does not absorb renderer-specific
+LaTeX controls, sanitisation policy, raw markup, or multi-level heading
+structure.
+
+## Next boundary after Stage 17.9
+
+Stage 17.10 should add focused renderer-specific LaTeX configuration under
+`x$renderers$latex`.
