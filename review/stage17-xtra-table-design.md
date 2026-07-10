@@ -148,6 +148,38 @@ structure(
 
 This is a conceptual model rather than a fixed implementation contract.
 
+### Resolved Stage 17.2 object structure
+
+Stage 17.2 adopts the following initial structure for data-frame inputs:
+
+```r
+list(
+  data = x,
+  table = list(
+    caption = NULL,
+    label = NULL,
+    includeRowNames = TRUE,
+    includeColumnNames = TRUE
+  ),
+  format = list(
+    alignment = NULL,
+    digits = NULL,
+    display = NULL,
+    missingValue = ""
+  ),
+  renderers = list(
+    latex = list(),
+    html = list()
+  )
+)
+```
+
+The object has class `xtra_table`. The constructor accepts data frames only and
+preserves the source object without coercion. The `NULL` formatting fields mean
+that no explicit formatting instruction has been applied; they do not yet
+define renderer defaults. This structure is an initial implementation invariant,
+not a promise that users should edit the nested components directly.
+
 ### Source data
 
 `data` contains the rectangular values to be rendered. Constructor methods may

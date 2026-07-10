@@ -10,7 +10,7 @@ export("caption<-", "caption", "label", "label<-",
        "print.xtable", "print.xtableMatharray", "print.xtableList",
        "xtableFtable", "print.xtableFtable",
        "toLatex.xtable",
-       "autoformat", "xalign", "xdigits", "xdisplay",
+       "autoformat", "xalign", "xdigits", "xdisplay", "xtra_table",
        "sanitize", "sanitize.numbers", "sanitize.final", "as.is", "as.math")
 
 S3method("print", "xtable")
