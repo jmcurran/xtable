@@ -1,4 +1,7 @@
 \name{xtra-table-internal}
+\alias{.xtraRectangularData}
+\alias{.xtraTableData}
+\alias{.xtraTimeSeriesData}
 \alias{.xtraValidateObject}
 \alias{.xtraResolveLatexAlignment}
 \alias{.xtraFormatLatexCells}
@@ -10,6 +13,12 @@
 \alias{.xtraEscapeHtml}
 \title{Internal xtra table helpers}
 \usage{
+.xtraRectangularData(x)
+
+.xtraTableData(x)
+
+.xtraTimeSeriesData(x)
+
 .xtraValidateObject(x)
 
 .xtraResolveLatexAlignment(x)
@@ -29,18 +38,19 @@
 .xtraEscapeHtml(x)
 }
 \arguments{
-  \item{x}{An object or character vector, as documented for the individual
-  helper.}
+  \item{x}{A source object, validated \code{xtra_table}, or character vector,
+  as documented for the individual helper.}
   \item{value}{A single non-missing source value.}
   \item{display}{A validated renderer-independent display category.}
   \item{digits}{A validated non-negative integer.}
 }
 \value{
-The validated object, resolved alignment codes, formatted cell values, or
-escaped character values, depending on the helper.
+A canonical data frame, the validated object, resolved alignment codes,
+formatted cell values, or escaped character values, depending on the helper.
 }
 \description{
-Internal helpers validate \code{xtra_table} invariants and support the initial
-side-effect-free LaTeX and HTML renderers.
+Internal helpers convert supported rectangular sources, validate
+\code{xtra_table} invariants, and support the side-effect-free LaTeX and HTML
+renderers.
 }
 \keyword{internal}

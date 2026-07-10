@@ -27,3 +27,27 @@ provide those additional capabilities.
 Stage 17.8 should inspect rectangular source construction for matrices,
 time-series objects and simple contingency tables. No source-class expansion is
 included in Stage 17.7.
+
+## Stage 17.8: rectangular source construction
+
+| Original gallery example | Stage 17.8 status | New-API expression | Remaining blocker |
+|---|---|---|---|
+| Matrix design matrix | Source and table structure reproducible | `xtra_table(design.matrix) |> format_digits(0)` | None at the rectangular-source boundary |
+| Univariate monthly time series | Source and period layout reproducible | `xtra_table(temp.ts) |> format_digits(0)` | None at the rectangular-source boundary |
+| Two-dimensional contingency table (`Cohort`) | Basic source and table structure reproducible | `xtra_table(Cohort)` | Advanced headings still require Stage 17.12 |
+| One-dimensional table | Supported by the same deliberate table adapter | `xtra_table(oneWayTable)` | None at the rectangular-source boundary |
+| Flat table (`ftable`) examples | Not included | No Stage 17.8 expression | Stage 17.9 or Stage 17.12, depending on heading representation |
+| Tables of more than two dimensions | Not included | Deliberately rejected | Require a specialised representation rather than rectangular coercion |
+
+Stage 17.8 adds only source adaptation. It does not add renderer-specific
+alignment, sanitisation, multi-level headings, row insertion or advanced table
+environments. The matrix and time-series gallery examples are now expressible
+through the same source objects and rectangular layouts. The basic `Cohort`
+table is also expressible, while its later `add.to.row` heading example remains
+blocked by Stage 17.12.
+
+## Next boundary after Stage 17.8
+
+Stage 17.9 should inspect statistical-model and specialised source adapters.
+Those adapters must produce explicit logical table specifications and must not
+call `xtable()` or scrape rendered output.

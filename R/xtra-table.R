@@ -1,21 +1,29 @@
 #' Construct an xtra table
 #'
-#' Creates an \code{xtra_table} object from a data frame. The object stores the
-#' source data together with renderer-independent table state, formatting state,
-#' and separate placeholders for LaTeX and HTML renderer configuration.
+#' Creates an \code{xtra_table} object from a rectangular source. Data frames,
+#' matrices, one- and two-dimensional tables, and time-series objects are
+#' converted to the canonical data-frame representation used by the renderers.
 #'
 #' This constructor is part of the parallel \code{xtra_table} API. It does not
 #' alter or replace the existing \code{xtable()} constructor or
 #' \code{print.xtable()} method.
 #'
-#' @param x A data frame containing the values to be represented as a table.
+#' @param x A data frame, matrix, one- or two-dimensional \code{table}, or
+#'   \code{ts} object containing values to be represented as a table.
 #'
 #' @return An object of class \code{xtra_table}. The object contains the
 #'   components \code{data}, \code{table}, \code{format}, and
-#'   \code{renderers}. The source data are preserved without rendering or
-#'   coercion.
+#'   \code{renderers}. The \code{data} component is the canonical data-frame
+#'   representation of the supplied source.
 #'
 #' @details
+#' Data frames are preserved directly. Matrices preserve their row and column
+#' names while being converted with \code{check.names = FALSE}. One- and
+#' two-dimensional tables preserve their displayed row and column labels.
+#' Time-series objects use the same rectangular layout rules as the established
+#' \code{xtable.ts()} method, including period labels and padding incomplete
+#' univariate periods with missing values.
+#'
 #' The initial object has the following defaults:
 #'
 #' \itemize{
@@ -26,9 +34,8 @@
 #'   \item empty LaTeX and HTML renderer settings.
 #' }
 #'
-#' Matrices, model objects, and other rectangular objects are deliberately not
-#' accepted by this first constructor. Support for additional source classes may
-#' be added after the base object model has stabilised.
+#' Model objects, flat tables, arrays without a supported rectangular adapter,
+#' and tables of more than two dimensions remain outside this constructor.
 #'
 #' @examples
 #' data = data.frame(
@@ -40,15 +47,16 @@
 #' class(table)
 #' names(table)
 #'
+#' matrixTable = xtra_table(matrix(1:4, nrow = 2))
+#' matrixTable$data
+#'
 #' @export
 xtra_table = function(x) {
-  if (!is.data.frame(x)) {
-    stop("x must be a data frame.", call. = FALSE)
-  }
+  data = .xtraRectangularData(x)
 
   structure(
     list(
-      data = x,
+      data = data,
       table = list(
         caption = NULL,
         label = NULL,
@@ -68,6 +76,145 @@ xtra_table = function(x) {
     ),
     class = "xtra_table"
   )
+}
+
+#' Convert a supported rectangular source to a data frame
+#'
+#' Applies the established source-class conversions needed by the
+#' \code{xtra_table} renderers while preserving displayed row and column labels.
+#'
+#' @param x A prospective rectangular source object.
+#'
+#' @return A data frame containing the canonical rectangular representation.
+#'
+#' @keywords internal
+.xtraRectangularData = function(x) {
+  if (is.data.frame(x)) {
+    data = x
+  } else if (inherits(x, "table")) {
+    data = .xtraTableData(x)
+  } else if (inherits(x, "ts")) {
+    data = .xtraTimeSeriesData(x)
+  } else if (is.matrix(x)) {
+    data = data.frame(x, check.names = FALSE)
+  } else {
+    stop(
+      paste(
+        "x must be a data frame, matrix, one- or two-dimensional table,",
+        "or time-series object."
+      ),
+      call. = FALSE
+    )
+  }
+
+  ## Return
+  data
+}
+
+#' Convert a one- or two-dimensional table to a data frame
+#'
+#' Reproduces the rectangular conversion used by \code{xtable.table()} without
+#' calling the established public API.
+#'
+#' @param x A \code{table} object.
+#'
+#' @return A data frame preserving the displayed row and column labels.
+#'
+#' @keywords internal
+.xtraTableData = function(x) {
+  dimensions = length(dim(x))
+
+  if (dimensions == 1L) {
+    matrixData = matrix(
+      x,
+      dimnames = list(rownames(x), names(dimnames(x)))
+    )
+  } else if (dimensions == 2L) {
+    matrixData = matrix(
+      x,
+      nrow = dim(x)[1],
+      ncol = dim(x)[2],
+      dimnames = list(rownames(x), colnames(x))
+    )
+  } else {
+    stop(
+      "xtra_table() supports table objects of one or two dimensions only.",
+      call. = FALSE
+    )
+  }
+
+  ## Return
+  data.frame(matrixData, check.names = FALSE)
+}
+
+#' Convert a time series to a rectangular data frame
+#'
+#' Reproduces the established \code{xtable.ts()} layout rules so that period
+#' labels and incomplete univariate periods remain compatible with the current
+#' gallery representation.
+#'
+#' @param x A \code{ts} object.
+#'
+#' @return A data frame containing the rectangular time-series layout.
+#'
+#' @keywords internal
+.xtraTimeSeriesData = function(x) {
+  dayAbbreviations = c("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")
+
+  if (!is.null(ncol(x))) {
+    period = trunc(time(x))
+    cycleNumber = trunc(cycle(x))
+    rowNames = switch(
+      frequency(x),
+      period,
+      "Arg2",
+      "Arg3",
+      paste(period, c("Q1", "Q2", "Q3", "Q4")[cycleNumber], sep = " "),
+      "Arg5",
+      "Arg6",
+      paste("Wk.", period, " ", dayAbbreviations[cycleNumber], sep = ""),
+      "Arg8",
+      "Arg9",
+      "Arg10",
+      "Arg11",
+      paste(period, month.abb[cycleNumber], sep = " ")
+    )
+    data = data.frame(x, row.names = rowNames, check.names = FALSE)
+  } else {
+    columnNames = switch(
+      frequency(x),
+      "Value",
+      "Arg2",
+      "Arg3",
+      c("Q1", "Q2", "Q3", "Q4"),
+      "Arg5",
+      "Arg6",
+      dayAbbreviations,
+      "Arg8",
+      "Arg9",
+      "Arg10",
+      "Arg11",
+      month.abb
+    )
+    rowNames = seq(from = start(x)[1], to = end(x)[1])
+    data = data.frame(
+      matrix(
+        c(
+          rep(NA, start(x)[2] - 1),
+          x,
+          rep(NA, frequency(x) - end(x)[2])
+        ),
+        ncol = frequency(x),
+        byrow = TRUE
+      ),
+      row.names = rowNames,
+      check.names = FALSE
+    )
+    names(data) = columnNames
+  }
+
+  ## Return
+  data
 }
 
 #' Validate an xtra table object

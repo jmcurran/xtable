@@ -66,11 +66,12 @@ captureError = function(expr) {
   )
 }
 
+unsupportedMessage = paste(
+  "x must be a data frame, matrix, one- or two-dimensional table,",
+  "or time-series object."
+)
+
 stopifnot(
-  identical(captureError(xtra_table(matrix(1:4, nrow = 2))),
-            "x must be a data frame."),
-  identical(captureError(xtra_table(list(a = 1:2))),
-            "x must be a data frame."),
-  identical(captureError(xtra_table(1:3)),
-            "x must be a data frame.")
+  identical(captureError(xtra_table(list(a = 1:2))), unsupportedMessage),
+  identical(captureError(xtra_table(1:3)), unsupportedMessage)
 )
