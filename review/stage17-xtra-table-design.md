@@ -196,6 +196,31 @@ The `table` component may contain properties such as:
 * logical horizontal rules; and
 * other renderer-independent structural information.
 
+### Resolved Stage 17.3 metadata verbs
+
+Stage 17.3 adds two ordinary composable functions:
+
+```r
+set_caption(x, caption)
+set_label(x, label)
+```
+
+Both functions require a valid `xtra_table` object, accept either a single
+non-missing character value or `NULL`, and return a modified `xtra_table`
+without changing the input object in place. `NULL` removes the corresponding
+metadata.
+
+Caption and label values remain renderer-independent character metadata. In
+particular, `set_label()` does not impose LaTeX label syntax or an HTML ID
+policy. Interpretation belongs to later renderers. These first verbs are
+ordinary functions rather than S3 generics because no class-specific dispatch
+requirement has yet been established.
+
+The verbs validate the complete current object invariant before modification.
+This keeps malformed state from flowing into later configuration or rendering
+steps. The invariant validator is internal and must evolve deliberately as
+later stages add supported formatting and renderer state.
+
 ### Formatting state
 
 The `format` component may contain properties such as:
@@ -471,10 +496,12 @@ No production functions are added.
 
 ### 17.3: first renderer-independent verbs
 
-* add a small coherent set of logical-table verbs, likely caption, label, and
-  row- or column-name inclusion;
+* add `set_caption()` and `set_label()` as ordinary composable functions;
+* accept a single non-missing character value or `NULL` for each property;
+* validate the complete current `xtra_table` invariant before modification;
 * document each function in source and `.Rd` form; and
-* test pipeline composition and copy-on-modify behaviour.
+* test pipeline composition, replacement, clearing, validation, and
+  copy-on-modify behaviour.
 
 ### 17.4: first formatting verbs
 
