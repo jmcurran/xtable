@@ -118,6 +118,40 @@
               hline.after = hline.after))
 }
 
+.xtable.validate.print.arguments <- function(type, floating.environment,
+                                             table.placement,
+                                             caption.placement) {
+  if (length(type)>1) stop("\"type\" must have length 1")
+  type <- tolower(type)
+  if (!all(!is.na(match(type, c("latex","html"))))) {
+    stop("\"type\" must be in {\"latex\", \"html\"}")
+  }
+  if (("margintable" %in% floating.environment)
+      & (!is.null(table.placement))) {
+    warning("margintable does not allow for table placement; setting table.placement to NULL")
+    table.placement <- NULL
+  }
+  if (!is.null(table.placement) &&
+      !all(!is.na(match(unlist(strsplit(table.placement,  split = "")),
+                        c("H","h","t","b","p","!"))))) {
+    stop("\"table.placement\" must contain only elements of {\"h\",\"t\",\"b\",\"p\",\"!\"}")
+  }
+  if (!all(!is.na(match(caption.placement, c("bottom","top"))))) {
+    stop("\"caption.placement\" must be either {\"bottom\",\"top\"}")
+  }
+
+  return(list(type = type, table.placement = table.placement,
+              caption.placement = caption.placement))
+}
+
+.xtable.adjust.longtable.floating <- function(tabular.environment, floating) {
+  if (tabular.environment == "longtable" & floating == TRUE) {
+    warning("Attempt to use \"longtable\" with floating = TRUE. Changing to FALSE.")
+    floating <- FALSE
+  }
+  return(floating)
+}
+
 print.xtable <- function(x,
   type = getOption("xtable.type", "latex"),
   file = getOption("xtable.file", ""),
@@ -195,11 +229,12 @@ print.xtable <- function(x,
   lastcol <- row.commands$lastcol
   hline.after <- row.commands$hline.after
 
-  if (length(type)>1) stop("\"type\" must have length 1")
-  type <- tolower(type)
-  if (!all(!is.na(match(type, c("latex","html"))))) {
-    stop("\"type\" must be in {\"latex\", \"html\"}")
-  }
+  print.arguments <- .xtable.validate.print.arguments(
+    type, floating.environment, table.placement, caption.placement)
+  type <- print.arguments$type
+  table.placement <- print.arguments$table.placement
+  caption.placement <- print.arguments$caption.placement
+
   ## Disabling the check on known floating environments as many users
   ## want to use additional environments.
   ##    if (!all(!is.na(match(floating.environment,
@@ -207,19 +242,6 @@ print.xtable <- function(x,
   ##                            "margintable"))))) {
   ##        stop("\"type\" must be in {\"table\", \"table*\", \"sidewaystable\", \"margintable\"}")
   ##    }
-  if (("margintable" %in% floating.environment)
-      & (!is.null(table.placement))) {
-    warning("margintable does not allow for table placement; setting table.placement to NULL")
-    table.placement <- NULL
-  }
-  if (!is.null(table.placement) &&
-      !all(!is.na(match(unlist(strsplit(table.placement,  split = "")),
-                        c("H","h","t","b","p","!"))))) {
-    stop("\"table.placement\" must contain only elements of {\"h\",\"t\",\"b\",\"p\",\"!\"}")
-  }
-  if (!all(!is.na(match(caption.placement, c("bottom","top"))))) {
-    stop("\"caption.placement\" must be either {\"bottom\",\"top\"}")
-  }
 
   if (type == "latex") {
     BCOMMENT <- "% "
@@ -228,10 +250,8 @@ print.xtable <- function(x,
     ## regarding "texfloat"
     ## See e-mail form "Fernando Henrique Ferraz P. da Rosa"
     ## <academic@feferraz.net>" dated 10-28-2005 regarding "longtable"
-    if ( tabular.environment == "longtable" & floating == TRUE ) {
-      warning("Attempt to use \"longtable\" with floating = TRUE. Changing to FALSE.")
-      floating <- FALSE
-    }
+    floating <- .xtable.adjust.longtable.floating(
+      tabular.environment, floating)
     if ( floating == TRUE ) {
       ## See e-mail from "Pfaff, Bernhard <Bernhard.Pfaff@drkw.com>"
       ## dated 7-09-2003 regarding "suggestion for an amendment of
