@@ -413,6 +413,65 @@
   cols
 }
 
+#' Assemble formatted cells into complete table rows.
+#'
+#' This helper combines already formatted row names and data cells with the
+#' renderer-specific row and cell delimiters prepared by [print.xtable()]. It
+#' preserves the historical ordering of cell prefixes, contents, suffixes, and
+#' commands inserted after each row.
+#'
+#' @param cols A character matrix containing formatted row names and data cells.
+#' @param BROW Text emitted at the beginning of each row.
+#' @param BTD1 First text fragment emitted before each cell.
+#' @param BTD2 Second text fragment emitted before each cell. This may be a
+#'   scalar or a matrix with the same dimensions as `cols`.
+#' @param BTD3 Third text fragment emitted before each cell.
+#' @param ETD Text emitted after each cell.
+#' @param EROW Text emitted at the end of each row.
+#' @param lastcol Character vector containing commands inserted at row
+#'   boundaries.
+#' @param type The output type, either `"latex"` or `"html"`.
+#'
+#' @return A character string containing all assembled table rows.
+#'
+#' @keywords internal
+.xtable.assemble.table.rows <- function(
+  cols,
+  BROW,
+  BTD1,
+  BTD2,
+  BTD3,
+  ETD,
+  EROW,
+  lastcol,
+  type
+) {
+  multiplier <- 5
+  full <- matrix(
+    "",
+    nrow = nrow(cols),
+    ncol = multiplier * ncol(cols) + 2
+  )
+  full[, 1] <- BROW
+  full[, multiplier * (0:(ncol(cols) - 1)) + 2] <- BTD1
+  full[, multiplier * (0:(ncol(cols) - 1)) + 3] <- BTD2
+  full[, multiplier * (0:(ncol(cols) - 1)) + 4] <- BTD3
+  full[, multiplier * (0:(ncol(cols) - 1)) + 5] <- cols
+  full[, multiplier * (0:(ncol(cols) - 1)) + 6] <- ETD
+  full[, multiplier * ncol(cols) + 2] <- paste(
+    EROW,
+    lastcol[-(1:2)],
+    sep = " "
+  )
+
+  if (type == "latex") {
+    full[, 2] <- ""
+  }
+
+  ## Return
+  paste(t(full), collapse = "")
+}
+
 print.xtable <- function(x,
   type = getOption("xtable.type", "latex"),
   file = getOption("xtable.file", ""),
@@ -752,20 +811,9 @@ print.xtable <- function(x,
     sanitize.rownames.function, math.style.negative,
     math.style.exponents, format.args, rotate.rownames)
 
-  multiplier <- 5
-  full <- matrix("", nrow = nrow(x), ncol = multiplier*(ncol(x)+pos)+2)
-  full[, 1] <- BROW
-  full[, multiplier*(0:(ncol(x)+pos-1))+2] <- BTD1
-  full[, multiplier*(0:(ncol(x)+pos-1))+3] <- BTD2
-  full[, multiplier*(0:(ncol(x)+pos-1))+4] <- BTD3
-  full[, multiplier*(0:(ncol(x)+pos-1))+5] <- cols
-  full[, multiplier*(0:(ncol(x)+pos-1))+6] <- ETD
-
-  full[, multiplier*(ncol(x)+pos)+2] <- paste(EROW, lastcol[-(1:2)],
-                                              sep = " ")
-
-  if (type == "latex") full[, 2] <- ""
-  result <- result + lastcol[2] + paste(t(full), collapse = "")
+  table.rows <- .xtable.assemble.table.rows(
+    cols, BROW, BTD1, BTD2, BTD3, ETD, EROW, lastcol, type)
+  result <- result + lastcol[2] + table.rows
   if (!only.contents) {
     if (tabular.environment == "longtable") {
       ## booktabs change added the if() - 1 Feb 2012
