@@ -22,6 +22,17 @@
 ### Software Foundation, Inc., 59 Temple Place - Suite 330, Boston,
 ### MA 02111-1307, USA
 
+#' Separate the full and short captions stored on an xtable object.
+#'
+#' A caption with more than one element is historically interpreted as a full
+#' caption followed by a short caption. This helper preserves that behaviour
+#' for later LaTeX caption construction.
+#'
+#' @param x An object of class `xtable`.
+#'
+#' @return A list containing `caption` and `short.caption`.
+#'
+#' @keywords internal
 .xtable.caption <- function(x) {
   caption <- attr(x, "caption", exact = TRUE)
   short.caption <- NULL
@@ -29,9 +40,23 @@
     short.caption <- caption[2]
     caption <- caption[1]
   }
-  return(list(caption = caption, short.caption = short.caption))
+  ## Return
+  list(caption = caption, short.caption = short.caption)
 }
 
+#' Validate and normalise additional row commands.
+#'
+#' This helper preserves the accepted forms, validation order, and error
+#' messages historically used by [print.xtable()]. A missing specification is
+#' replaced by an empty structure for subsequent row-command preparation.
+#'
+#' @param add.to.row An optional list containing `pos` and `command` elements.
+#' @param nrows The number of data rows in the table.
+#'
+#' @return A list containing the normalised `add.to.row` specification and the
+#'   number of supplied command positions.
+#'
+#' @keywords internal
 .xtable.validate.add.to.row <- function(add.to.row, nrows) {
   if (!is.null(add.to.row)) {
     if (is.list(add.to.row) && length(add.to.row) == 2) {
@@ -61,9 +86,27 @@
                        command = vector(length = 0, mode = "character"))
     npos <- 0
   }
-  return(list(add.to.row = add.to.row, npos = npos))
+  ## Return
+  list(add.to.row = add.to.row, npos = npos)
 }
 
+#' Prepare commands inserted at table row boundaries.
+#'
+#' This helper combines `add.to.row` commands with the rules requested through
+#' `hline.after`. It preserves the historical handling of repeated positions,
+#' ordinary LaTeX rules, and `booktabs` rules.
+#'
+#' @param add.to.row A validated additional-row-command specification.
+#' @param npos The number of command-position elements originally supplied.
+#' @param hline.after Row positions after which horizontal rules are inserted.
+#' @param nrows The number of data rows in the table.
+#' @param type The output type, either `"latex"` or `"html"`.
+#' @param booktabs Whether LaTeX `booktabs` rules are requested.
+#'
+#' @return A list containing the LaTeX header rule, commands associated with
+#'   each row boundary, and the possibly sorted `hline.after` positions.
+#'
+#' @keywords internal
 .xtable.prepare.row.commands <- function(add.to.row, npos, hline.after,
                                           nrows, type, booktabs) {
   if (type == "latex") {
@@ -114,14 +157,32 @@
     }
   }
 
-  return(list(PHEADER = PHEADER, lastcol = lastcol,
-              hline.after = hline.after))
+  ## Return
+  list(PHEADER = PHEADER, lastcol = lastcol,
+       hline.after = hline.after)
 }
 
+#' Validate print arguments that affect table construction.
+#'
+#' Validation deliberately remains at its historical point in
+#' [print.xtable()] so that earlier failures retain precedence. The helper also
+#' preserves the existing `margintable` warning and placement adjustment.
+#'
+#' @param type The requested output type.
+#' @param floating.environment The LaTeX floating environment name.
+#' @param table.placement An optional LaTeX table-placement specification.
+#' @param caption.placement The requested caption position.
+#'
+#' @return A list containing the normalised output type, table placement, and
+#'   caption placement.
+#'
+#' @keywords internal
 .xtable.validate.print.arguments <- function(type, floating.environment,
                                              table.placement,
                                              caption.placement) {
-  if (length(type)>1) stop("\"type\" must have length 1")
+  if (length(type) > 1) {
+    stop("\"type\" must have length 1")
+  }
   type <- tolower(type)
   if (!all(!is.na(match(type, c("latex","html"))))) {
     stop("\"type\" must be in {\"latex\", \"html\"}")
@@ -140,16 +201,147 @@
     stop("\"caption.placement\" must be either {\"bottom\",\"top\"}")
   }
 
-  return(list(type = type, table.placement = table.placement,
-              caption.placement = caption.placement))
+  ## Return
+  list(type = type, table.placement = table.placement,
+       caption.placement = caption.placement)
 }
 
+#' Disable floating when a LaTeX longtable is requested.
+#'
+#' A `longtable` cannot be nested in a floating table environment. This helper
+#' preserves the historical warning and adjustment performed inside the LaTeX
+#' rendering branch.
+#'
+#' @param tabular.environment The requested LaTeX tabular environment.
+#' @param floating Whether a floating table environment was requested.
+#'
+#' @return The possibly adjusted logical value of `floating`.
+#'
+#' @keywords internal
 .xtable.adjust.longtable.floating <- function(tabular.environment, floating) {
   if (tabular.environment == "longtable" & floating == TRUE) {
     warning("Attempt to use \"longtable\" with floating = TRUE. Changing to FALSE.")
     floating <- FALSE
   }
-  return(floating)
+  ## Return
+  floating
+}
+
+
+#' Format and sanitise the table body cells.
+#'
+#' This helper prepares row names and data columns for final LaTeX or HTML
+#' assembly. It preserves the existing factor and list conversion, scalar or
+#' matrix-valued digit handling, missing-value replacement, and separate
+#' sanitisation paths for numeric and text columns.
+#'
+#' @param x An object of class `xtable`.
+#' @param pos The column offset used when row names are included.
+#' @param type The output type, either `"latex"` or `"html"`.
+#' @param NA.string The string used for missing values.
+#' @param sanitize.text.function An optional function used to sanitise text
+#'   cells.
+#' @param sanitize.rownames.function An optional function used to sanitise row
+#'   names.
+#' @param math.style.negative Whether negative numbers use the requested LaTeX
+#'   mathematical style.
+#' @param math.style.exponents Whether exponents use the requested LaTeX
+#'   mathematical style.
+#' @param format.args Additional arguments passed to `formatC()`.
+#' @param rotate.rownames Whether row names are wrapped in a LaTeX sideways
+#'   environment.
+#'
+#' @return A character matrix containing formatted and sanitised row names and
+#'   data cells.
+#'
+#' @keywords internal
+.xtable.format.table.cells <- function(x, pos, type, NA.string,
+                                       sanitize.text.function,
+                                       sanitize.rownames.function,
+                                       math.style.negative,
+                                       math.style.exponents, format.args,
+                                       rotate.rownames) {
+  cols <- matrix("", nrow = nrow(x), ncol = ncol(x)+pos)
+  if (pos == 1) {
+    if (is.null(sanitize.rownames.function)) {
+      RNAMES <- sanitize(row.names(x), type = type)
+    } else {
+      RNAMES <- sanitize.rownames.function(row.names(x))
+    }
+    if (rotate.rownames) {
+      RNAMES <- paste("\\begin{sideways}", RNAMES, "\\end{sideways}")
+    }
+    cols[, 1] <- RNAMES
+  }
+
+  varying.digits <- is.matrix(attr(x, "digits", exact = TRUE))
+  for(i in 1:ncol(x)) {
+    xcol <- x[, i]
+    if (is.factor(xcol)) {
+      xcol <- as.character(xcol)
+    }
+    if (is.list(xcol)) {
+      xcol <- sapply(xcol, unlist)
+    }
+    ina <- is.na(xcol)
+    is.numeric.column <- is.numeric(xcol)
+
+    if(is.character(xcol)) {
+      cols[, i+pos] <- xcol
+    } else {
+      if (is.null(format.args)){
+        format.args <- list()
+      }
+      if (is.null(format.args$decimal.mark)){
+        format.args$decimal.mark <- options()$OutDec
+      }
+      if(!varying.digits){
+        curFormatArgs <-
+          c(list(
+            x = xcol,
+            format =
+              ifelse(attr(x, "digits", exact = TRUE )[i+1] < 0, "E",
+                     attr(x, "display", exact = TRUE )[i+1]),
+            digits = abs(attr(x, "digits", exact = TRUE )[i+1])),
+            format.args)
+        cols[, i+pos] <- do.call("formatC", curFormatArgs)
+      }else{
+        # Matrix-valued digits permit a different precision for every cell.
+        for( j in 1:nrow( cols ) ) {
+          curFormatArgs <-
+            c(list(
+              x = xcol[j],
+              format =
+                ifelse(attr(x, "digits", exact = TRUE )[j, i+1] < 0,
+                       "E", attr(x, "display", exact = TRUE )[i+1]),
+              digits =
+                abs(attr(x, "digits", exact = TRUE )[j, i+1])),
+              format.args)
+          cols[j, i+pos] <- do.call("formatC", curFormatArgs)
+        }
+      }
+    }
+
+    # Missing values are replaced after formatting but before sanitisation.
+    if (any(ina)) {
+      cols[ina, i+pos] <- NA.string
+    }
+    if ( is.numeric.column ) {
+      cols[, i+pos] <-
+        sanitize.numbers(cols[, i+pos], type = type,
+                         math.style.negative = math.style.negative,
+                         math.style.exponents = math.style.exponents)
+    } else {
+      if (is.null(sanitize.text.function)) {
+        cols[, i+pos] <- sanitize(cols[, i+pos], type = type)
+      } else {
+        cols[, i+pos] <- sanitize.text.function(cols[, i+pos])
+      }
+    }
+  }
+
+  ## Return
+  cols
 }
 
 print.xtable <- function(x,
@@ -486,103 +678,10 @@ print.xtable <- function(x,
     result <- result + ETH + EROW
   }
 
-  cols <- matrix("", nrow = nrow(x), ncol = ncol(x)+pos)
-  if (include.rownames) {
-    ## David G. Whiting in e-mail 2007-10-09
-    if (is.null(sanitize.rownames.function)) {
-      RNAMES <- sanitize(row.names(x), type = type)
-    } else {
-      RNAMES <- sanitize.rownames.function(row.names(x))
-    }
-    if (rotate.rownames) {
-      ##added by Markus Loecher, 2009-11-16
-      RNAMES <- paste("\\begin{sideways}", RNAMES, "\\end{sideways}")
-    }
-    cols[, 1] <- RNAMES
-  }
-
-  ## Begin vectorizing the formatting code by Ian Fellows [ian@fellstat.com]
-  ## 06 Dec 2011
-  ##
-  ##  disp <- function(y) {
-  ##    if (is.factor(y)) {
-  ##      y <- levels(y)[y]
-  ##    }
-  ##    if (is.list(y)) {
-  ##      y <- unlist(y)
-  ##    }
-  ##    return(y)
-  ##  }
-  varying.digits <- is.matrix( attr( x, "digits", exact = TRUE ) )
-  ## Code for letting "digits" be a matrix was provided by
-  ## Arne Henningsen <ahenningsen@agric-econ.uni-kiel.de>
-  ## in e-mail dated 2005-06-04.
-  ##if( !varying.digits ) {
-  ## modified Claudio Agostinelli <claudio@unive.it> dated 2006-07-28
-  ##  attr(x,"digits") <- matrix( attr( x, "digits",exact=TRUE ),
-  ## nrow = nrow(x), ncol = ncol(x)+1, byrow = TRUE )
-  ##}
-  for(i in 1:ncol(x)) {
-    xcol <- x[, i]
-    if(is.factor(xcol))
-      xcol <- as.character(xcol)
-    if(is.list(xcol))
-      xcol <- sapply(xcol, unlist)
-    ina <- is.na(xcol)
-    is.numeric.column <- is.numeric(xcol)
-
-    if(is.character(xcol)) {
-      cols[, i+pos] <- xcol
-    } else {
-      if (is.null(format.args)){
-        format.args <- list()
-      }
-      if (is.null(format.args$decimal.mark)){
-        format.args$decimal.mark <- options()$OutDec
-      }
-      if(!varying.digits){
-        curFormatArgs <-
-          c(list(
-            x = xcol,
-            format =
-              ifelse(attr(x, "digits", exact = TRUE )[i+1] < 0, "E",
-                     attr(x, "display", exact = TRUE )[i+1]),
-            digits = abs(attr(x, "digits", exact = TRUE )[i+1])),
-            format.args)
-        cols[, i+pos] <- do.call("formatC", curFormatArgs)
-      }else{
-        for( j in 1:nrow( cols ) ) {
-          curFormatArgs <-
-            c(list(
-              x = xcol[j],
-              format =
-                ifelse(attr(x, "digits", exact = TRUE )[j, i+1] < 0,
-                       "E", attr(x, "display", exact = TRUE )[i+1]),
-              digits =
-                abs(attr(x, "digits", exact = TRUE )[j, i+1])),
-              format.args)
-          cols[j, i+pos] <- do.call("formatC", curFormatArgs)
-        }
-      }
-    }
-    ## End Ian Fellows changes
-
-    if ( any(ina) ) cols[ina, i+pos] <- NA.string
-    ## Based on contribution from Jonathan Swinton <jonathan@swintons.net>
-    ## in e-mail dated Wednesday, January 17, 2007
-    if ( is.numeric.column ) {
-      cols[, i+pos] <-
-        sanitize.numbers(cols[, i+pos], type = type,
-                         math.style.negative = math.style.negative,
-                         math.style.exponents = math.style.exponents)
-    } else {
-      if (is.null(sanitize.text.function)) {
-        cols[, i+pos] <- sanitize(cols[, i+pos], type = type)
-      } else {
-        cols[, i+pos] <- sanitize.text.function(cols[, i+pos])
-      }
-    }
-  }
+  cols <- .xtable.format.table.cells(
+    x, pos, type, NA.string, sanitize.text.function,
+    sanitize.rownames.function, math.style.negative,
+    math.style.exponents, format.args, rotate.rownames)
 
   multiplier <- 5
   full <- matrix("", nrow = nrow(x), ncol = multiplier*(ncol(x)+pos)+2)
