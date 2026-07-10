@@ -472,6 +472,74 @@
   paste(t(full), collapse = "")
 }
 
+#' Assemble the optional table column heading.
+#'
+#' This helper sanitises and optionally rotates column names before combining
+#' them with the renderer-specific row and heading delimiters prepared by
+#' [print.xtable()]. It preserves the historical blank corner cell when row
+#' names are included.
+#'
+#' @param x An object of class `xtable`.
+#' @param include.colnames Whether column names are included.
+#' @param include.rownames Whether row names are included.
+#' @param type The output type, either `"latex"` or `"html"`.
+#' @param sanitize.colnames.function An optional function used to sanitise
+#'   column names.
+#' @param rotate.colnames Whether column names are wrapped in a LaTeX sideways
+#'   environment.
+#' @param BROW Text emitted at the beginning of the heading row.
+#' @param BTH Text emitted before the first heading cell.
+#' @param STH Text emitted between heading cells.
+#' @param ETH Text emitted after the final heading cell.
+#' @param EROW Text emitted at the end of the heading row.
+#'
+#' @return A character string containing the complete column-heading row, or an
+#'   empty string when column names are excluded.
+#'
+#' @keywords internal
+.xtable.assemble.column.heading <- function(
+  x,
+  include.colnames,
+  include.rownames,
+  type,
+  sanitize.colnames.function,
+  rotate.colnames,
+  BROW,
+  BTH,
+  STH,
+  ETH,
+  EROW
+) {
+  heading <- ""
+  if (include.colnames) {
+    if (is.null(sanitize.colnames.function)) {
+      CNAMES <- sanitize(names(x), type = type)
+    } else {
+      CNAMES <- sanitize.colnames.function(names(x))
+    }
+    if (rotate.colnames) {
+      CNAMES <- paste("\\begin{sideways}", CNAMES, "\\end{sideways}")
+    }
+
+    corner <- ""
+    if (include.rownames) {
+      corner <- STH
+    }
+    heading <- paste(
+      BROW,
+      BTH,
+      corner,
+      paste(CNAMES, collapse = STH),
+      ETH,
+      EROW,
+      sep = ""
+    )
+  }
+
+  ## Return
+  heading
+}
+
 print.xtable <- function(x,
   type = getOption("xtable.type", "latex"),
   file = getOption("xtable.file", ""),
@@ -784,27 +852,11 @@ print.xtable <- function(x,
     result <- result + BSIZE
     result <- result + BTABULAR
   }
-  ## Claudio Agostinelli <claudio@unive.it> dated 2006-07-28
-  ## include.colnames, include.rownames
-  if (include.colnames) {
-    result <- result + BROW + BTH
-    if (include.rownames) {
-      result <- result + STH
-    }
-    ## David G. Whiting in e-mail 2007-10-09
-    if (is.null(sanitize.colnames.function)) {
-      CNAMES <- sanitize(names(x), type = type)
-    } else {
-      CNAMES <- sanitize.colnames.function(names(x))
-    }
-    if (rotate.colnames) {
-      ##added by Markus Loecher, 2009-11-16
-      CNAMES <- paste("\\begin{sideways}", CNAMES, "\\end{sideways}")
-    }
-    result <- result + paste(CNAMES, collapse = STH)
-
-    result <- result + ETH + EROW
-  }
+  column.heading <- .xtable.assemble.column.heading(
+    x, include.colnames, include.rownames, type,
+    sanitize.colnames.function, rotate.colnames,
+    BROW, BTH, STH, ETH, EROW)
+  result <- result + column.heading
 
   cols <- .xtable.format.table.cells(
     x, pos, type, NA.string, sanitize.text.function,
