@@ -11,7 +11,9 @@ export("caption<-", "caption", "label", "label<-",
        "xtableFtable", "print.xtableFtable",
        "toLatex.xtable",
        "autoformat", "xalign", "xdigits", "xdisplay", "xtra_table",
-       "set_caption", "set_label", "set_alignment", "format_digits",
+       "set_caption", "set_label", "include_row_names",
+       "omit_row_names", "include_column_names", "include_col_names",
+       "omit_column_names", "omit_col_names", "set_alignment", "format_digits",
        "set_display", "set_missing_value", "render_latex", "render_html",
        "sanitize", "sanitize.numbers", "sanitize.final", "as.is", "as.math")
 

@@ -228,6 +228,118 @@ set_label = function(x, label) {
   x
 }
 
+#' Include or omit xtra table row names
+#'
+#' Controls whether row names are included when an \code{xtra_table} object is
+#' rendered. The setting is renderer-independent and is honoured by both the
+#' LaTeX and HTML renderers.
+#'
+#' @param x An \code{xtra_table} object.
+#' @param include A single non-missing logical value. \code{TRUE} includes row
+#'   names and \code{FALSE} omits them.
+#'
+#' @return A modified \code{xtra_table} object. The input object is not modified
+#'   in place.
+#'
+#' @details
+#' \code{omit_row_names(x)} is a convenience wrapper equivalent to
+#' \code{include_row_names(x, FALSE)}.
+#'
+#' @examples
+#' data = data.frame(value = c(1.25, 0.75), row.names = c("A", "B"))
+#'
+#' table = xtra_table(data) |>
+#'   include_row_names(FALSE)
+#'
+#' table$table$includeRowNames
+#'
+#' table = table |>
+#'   include_row_names()
+#'
+#' table$table$includeRowNames
+#'
+#' @export
+include_row_names = function(x, include = TRUE) {
+  .xtraValidateObject(x)
+
+  if (!is.logical(include) || length(include) != 1L || is.na(include)) {
+    stop("include must be a single non-missing logical value.", call. = FALSE)
+  }
+
+  x$table$includeRowNames = include
+
+  ## Return
+  x
+}
+
+#' @rdname include_row_names
+#' @export
+omit_row_names = function(x) {
+  ## Return
+  include_row_names(x, FALSE)
+}
+
+#' Include or omit xtra table column names
+#'
+#' Controls whether column names are included when an \code{xtra_table} object
+#' is rendered. The setting is renderer-independent and is honoured by both the
+#' LaTeX and HTML renderers.
+#'
+#' @param x An \code{xtra_table} object.
+#' @param include A single non-missing logical value. \code{TRUE} includes
+#'   column names and \code{FALSE} omits them.
+#'
+#' @return A modified \code{xtra_table} object. The input object is not modified
+#'   in place.
+#'
+#' @details
+#' \code{include_col_names()} is a shorter alias for
+#' \code{include_column_names()}. \code{omit_column_names(x)} and
+#' \code{omit_col_names(x)} are convenience forms equivalent to
+#' \code{include_column_names(x, FALSE)}.
+#'
+#' @examples
+#' data = data.frame(term = c("Intercept", "Slope"))
+#'
+#' table = xtra_table(data) |>
+#'   include_col_names(FALSE)
+#'
+#' table$table$includeColumnNames
+#'
+#' table = table |>
+#'   include_column_names()
+#'
+#' table$table$includeColumnNames
+#'
+#' @export
+include_column_names = function(x, include = TRUE) {
+  .xtraValidateObject(x)
+
+  if (!is.logical(include) || length(include) != 1L || is.na(include)) {
+    stop("include must be a single non-missing logical value.", call. = FALSE)
+  }
+
+  x$table$includeColumnNames = include
+
+  ## Return
+  x
+}
+
+#' @rdname include_column_names
+#' @export
+include_col_names = include_column_names
+
+#' @rdname include_column_names
+#' @export
+omit_column_names = function(x) {
+  ## Return
+  include_column_names(x, FALSE)
+}
+
+#' @rdname include_column_names
+#' @export
+omit_col_names = omit_column_names
+
 #' Set xtra table column alignment
 #'
 #' Sets renderer-independent alignment instructions for the data columns of an
