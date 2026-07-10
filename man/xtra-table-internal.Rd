@@ -4,6 +4,10 @@
 \alias{.xtraFormatLatexCells}
 \alias{.xtraFormatLatexValue}
 \alias{.xtraEscapeLatex}
+\alias{.xtraResolveHtmlAlignment}
+\alias{.xtraFormatHtmlCells}
+\alias{.xtraFormatHtmlValue}
+\alias{.xtraEscapeHtml}
 \title{Internal xtra table helpers}
 \usage{
 .xtraValidateObject(x)
@@ -15,6 +19,14 @@
 .xtraFormatLatexValue(value, display, digits)
 
 .xtraEscapeLatex(x)
+
+.xtraResolveHtmlAlignment(x)
+
+.xtraFormatHtmlCells(x)
+
+.xtraFormatHtmlValue(value, display, digits)
+
+.xtraEscapeHtml(x)
 }
 \arguments{
   \item{x}{An object or character vector, as documented for the individual
@@ -29,6 +41,6 @@ escaped character values, depending on the helper.
 }
 \description{
 Internal helpers validate \code{xtra_table} invariants and support the initial
-side-effect-free LaTeX renderer.
+side-effect-free LaTeX and HTML renderers.
 }
 \keyword{internal}

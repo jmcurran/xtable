@@ -576,3 +576,24 @@ parallel foundation that demonstrates:
 
 A later stage can then decide whether to extend, integrate, or stop the
 parallel implementation.
+
+### Resolved Stage 17.6 HTML renderer contract
+
+Stage 17.6 confirms that the current logical table and formatting state can be
+interpreted by a second renderer without altering the object model.
+`render_html()` returns one deterministic, side-effect-free HTML `<table>`
+fragment. It supports the same current renderer-independent metadata,
+row/column-name inclusion, alignment, display, digits, and missing-value state
+as `render_latex()`, while applying HTML escaping and HTML-specific output
+syntax.
+
+The table label is rendered as the table `id`, and the caption is rendered as a
+`<caption>` element. Non-empty `x$renderers$html` state is rejected until
+HTML-specific configuration has been designed. Stage 17.6 does not add a print
+method, file writer, renderer generic, or renderer-specific configuration
+verbs.
+
+After two renderers, no additional structural stage is required. Shared
+formatting infrastructure should be introduced only when a concrete later
+feature demonstrates that the present small amount of parallel logic is a
+maintenance problem.

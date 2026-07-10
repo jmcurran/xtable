@@ -653,3 +653,239 @@ render_latex = function(x) {
   ## Return
   result
 }
+
+#' Render an xtra table as HTML
+#'
+#' Renders a validated \code{xtra_table} object as a deterministic HTML table
+#' fragment. Rendering is side-effect free: the result is returned and is
+#' neither printed nor written to a file.
+#'
+#' @param x An \code{xtra_table} object.
+#'
+#' @return A single character value containing the rendered HTML table.
+#'
+#' @details
+#' The initial renderer supports the current renderer-independent table and
+#' formatting state. It includes row and column names according to the logical
+#' table state, applies alignment, digits, display, and missing-value settings,
+#' and emits caption and label metadata when present.
+#'
+#' Renderer-specific HTML settings are not yet supported. A non-empty
+#' \code{x$renderers$html} component causes an error rather than being silently
+#' ignored. Text and attribute values are escaped for ordinary HTML table use.
+#'
+#' @examples
+#' data = data.frame(
+#'   term = c("Intercept", "Slope"),
+#'   estimate = c(1.25, 0.75)
+#' )
+#'
+#' html = xtra_table(data) |>
+#'   set_caption("Regression results") |>
+#'   render_html()
+#'
+#' cat(html)
+#'
+#' @export
+render_html = function(x) {
+  .xtraValidateObject(x)
+
+  if (length(x$renderers$html) != 0L) {
+    stop(
+      "Renderer-specific HTML settings are not supported yet.",
+      call. = FALSE
+    )
+  }
+
+  alignment = .xtraResolveHtmlAlignment(x)
+  cells = .xtraFormatHtmlCells(x)
+  tableTag = if (is.null(x$table$label)) {
+    "<table>"
+  } else {
+    paste0("<table id=\"", .xtraEscapeHtml(x$table$label), "\">")
+  }
+  lines = tableTag
+
+  if (!is.null(x$table$caption)) {
+    lines = c(
+      lines,
+      paste0("  <caption>", .xtraEscapeHtml(x$table$caption), "</caption>")
+    )
+  }
+
+  if (x$table$includeColumnNames) {
+    headings = colnames(x$data)
+    if (x$table$includeRowNames) {
+      headings = c("", headings)
+    }
+    lines = c(lines, "  <thead>", "    <tr>")
+    for (heading in headings) {
+      lines = c(
+        lines,
+        paste0("      <th>", .xtraEscapeHtml(heading), "</th>")
+      )
+    }
+    lines = c(lines, "    </tr>", "  </thead>")
+  }
+
+  lines = c(lines, "  <tbody>")
+  if (nrow(x$data) > 0L) {
+    for (i in seq_len(nrow(x$data))) {
+      row = cells[i, , drop = TRUE]
+      rowAlignment = alignment
+      if (x$table$includeRowNames) {
+        row = c(.xtraEscapeHtml(rownames(x$data)[i]), row)
+      }
+
+      lines = c(lines, "    <tr>")
+      for (j in seq_along(row)) {
+        lines = c(
+          lines,
+          paste0(
+            "      <td align=\"", rowAlignment[j], "\">",
+            row[j],
+            "</td>"
+          )
+        )
+      }
+      lines = c(lines, "    </tr>")
+    }
+  }
+  lines = c(lines, "  </tbody>", "</table>")
+
+  ## Return
+  paste(lines, collapse = "\n")
+}
+
+#' Resolve HTML alignment for an xtra table
+#'
+#' Resolves renderer-independent alignment state to a complete HTML alignment
+#' vector, including the optional row-name column.
+#'
+#' @param x A validated \code{xtra_table} object.
+#'
+#' @return A character vector of HTML alignment values.
+#'
+#' @keywords internal
+.xtraResolveHtmlAlignment = function(x) {
+  alignment = x$format$alignment
+
+  if (is.null(alignment)) {
+    alignment = vapply(
+      x$data,
+      function(column) {
+        if (is.numeric(column) || is.logical(column)) {
+          "right"
+        } else {
+          "left"
+        }
+      },
+      character(1)
+    )
+  }
+
+  if (x$table$includeRowNames) {
+    alignment = c("left", alignment)
+  }
+
+  ## Return
+  unname(alignment)
+}
+
+#' Format xtra table cells for HTML
+#'
+#' Applies renderer-independent display, digits, and missing-value state, then
+#' escapes the resulting values for ordinary HTML table use.
+#'
+#' @param x A validated \code{xtra_table} object.
+#'
+#' @return A character matrix with one row and column per source-data cell.
+#'
+#' @keywords internal
+.xtraFormatHtmlCells = function(x) {
+  result = matrix("", nrow = nrow(x$data), ncol = ncol(x$data))
+
+  for (j in seq_len(ncol(x$data))) {
+    column = x$data[[j]]
+    display = if (is.null(x$format$display)) {
+      if (is.integer(column)) {
+        "integer"
+      } else if (is.numeric(column)) {
+        "fixed"
+      } else {
+        "string"
+      }
+    } else {
+      x$format$display[j]
+    }
+    digits = if (is.null(x$format$digits)) 2L else x$format$digits[j]
+
+    formatted = vapply(
+      seq_along(column),
+      function(i) {
+        if (is.na(column[i])) {
+          x$format$missingValue
+        } else {
+          .xtraFormatHtmlValue(column[i], display, digits)
+        }
+      },
+      character(1)
+    )
+
+    result[, j] = .xtraEscapeHtml(formatted)
+  }
+
+  ## Return
+  result
+}
+
+#' Format one xtra table value for HTML
+#'
+#' @param value A single non-missing source value.
+#' @param display A validated renderer-independent display category.
+#' @param digits A validated non-negative integer.
+#'
+#' @return A single unescaped character value.
+#'
+#' @keywords internal
+.xtraFormatHtmlValue = function(value, display, digits) {
+  if (display == "string") {
+    result = as.character(value)
+  } else if (display == "integer") {
+    result = formatC(as.numeric(value), format = "d")
+  } else if (display == "fixed") {
+    result = formatC(as.numeric(value), format = "f", digits = digits)
+  } else if (display == "exponential") {
+    result = formatC(as.numeric(value), format = "e", digits = digits)
+  } else {
+    result = formatC(as.numeric(value), format = "g", digits = digits)
+  }
+
+  ## Return
+  result
+}
+
+#' Escape text for the initial xtra table HTML renderer
+#'
+#' @param x A character vector.
+#'
+#' @return A character vector with ordinary HTML special characters escaped.
+#'
+#' @keywords internal
+.xtraEscapeHtml = function(x) {
+  escapeOne = function(value) {
+    value = gsub("&", "&amp;", as.character(value), fixed = TRUE)
+    value = gsub("<", "&lt;", value, fixed = TRUE)
+    value = gsub(">", "&gt;", value, fixed = TRUE)
+    value = gsub("\"", "&quot;", value, fixed = TRUE)
+    value = gsub("'", "&#39;", value, fixed = TRUE)
+
+    ## Return
+    value
+  }
+
+  result = vapply(x, escapeOne, character(1), USE.NAMES = FALSE)
+
+  ## Return
+  result
+}
