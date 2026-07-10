@@ -3,3 +3,7 @@
 .RData
 .Ruserdata
 *.zip
+build*.tar.gz
+*.Rcheck/
+.Rcheck/
+.Rproj.user/

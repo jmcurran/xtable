@@ -1,4 +1,13 @@
-1-8-7 (2023-12-06) not submitted to CRAN
+1.8-9 (2026-07-09)
+
+  * Began an initial package review to identify areas where the package
+    structure, tests, documentation workflow, and rendering internals could be
+    improved while preserving existing user-facing behaviour.
+
+  * Updated package metadata and NEWS in preparation for conservative
+    maintenance work.
+
+1.8-7 (2023-12-06) not submitted to CRAN
   * Responding to emails from Ripley on 16 November 2023 and 17 November 2023
     advising that update 3.01 to xcolor.sty does not support option 'usenames',
     which will break xtable
