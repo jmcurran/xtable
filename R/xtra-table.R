@@ -427,10 +427,17 @@ xtra_table = function(x) {
     length(x$format$missingValue) == 1L &&
     !is.na(x$format$missingValue)
 
+  validLatexNames = all(
+    names(x$renderers$latex) %in% c(
+      "floating", "floatingEnvironment", "tablePlacement",
+      "environments", "alignment", "tableCommands", "captionPosition"
+    )
+  )
   validRenderers = is.list(x$renderers) &&
     identical(names(x$renderers), c("latex", "html")) &&
     is.list(x$renderers$latex) &&
-    is.list(x$renderers$html)
+    is.list(x$renderers$html) &&
+    validLatexNames
 
   if (!is.data.frame(x$data) || !validNames || !validTable ||
       !validFormat || !validRenderers) {
@@ -821,6 +828,142 @@ set_missing_value = function(x, missingValue) {
 }
 
 
+#' Configure xtra table LaTeX output
+#'
+#' These functions set renderer-specific LaTeX configuration while leaving the
+#' logical table and HTML renderer state unchanged.
+#'
+#' @param x An \code{xtra_table} object.
+#' @param floating A single non-missing logical value.
+#' @param environment A single non-empty character value naming the floating
+#'   environment.
+#' @param placement \code{NULL}, or a single character value containing only
+#'   \code{h}, \code{t}, \code{b}, \code{p}, and \code{!}.
+#' @param environments \code{NULL}, or a character vector of nested LaTeX
+#'   environments. The special value \code{"center"} emits \code{\\centering};
+#'   an empty string emits nothing.
+#' @param alignment \code{NULL}, or a single non-empty raw LaTeX tabular
+#'   alignment specification.
+#' @param commands \code{NULL}, or a character vector of table-level LaTeX
+#'   commands inserted before the tabular environment.
+#' @param position Either \code{"bottom"} or \code{"top"}.
+#'
+#' @return A modified \code{xtra_table} object.
+#'
+#' @examples
+#' table = xtra_table(data.frame(x = 1:2)) |>
+#'   set_latex_floating(TRUE) |>
+#'   set_latex_placement("ht") |>
+#'   set_latex_environments("center") |>
+#'   set_latex_alignment("|r|r|")
+#'
+#' @export
+set_latex_floating = function(x, floating = TRUE) {
+  .xtraValidateObject(x)
+  if (!is.logical(floating) || length(floating) != 1L || is.na(floating)) {
+    stop("floating must be a single non-missing logical value.", call. = FALSE)
+  }
+  x$renderers$latex$floating = floating
+  ## Return
+  x
+}
+
+#' @rdname set_latex_floating
+#' @export
+set_latex_floating_environment = function(x, environment = "table") {
+  .xtraValidateObject(x)
+  if (!is.character(environment) || length(environment) != 1L ||
+      is.na(environment) || !nzchar(environment)) {
+    stop("environment must be a single non-empty character value.", call. = FALSE)
+  }
+  x$renderers$latex$floatingEnvironment = environment
+  ## Return
+  x
+}
+
+#' @rdname set_latex_floating
+#' @export
+set_latex_placement = function(x, placement = "ht") {
+  .xtraValidateObject(x)
+  if (!is.null(placement) &&
+      (!is.character(placement) || length(placement) != 1L ||
+       is.na(placement) || grepl("[^htbp!]", placement))) {
+    stop("placement must be NULL or contain only h, t, b, p, and !.", call. = FALSE)
+  }
+  x$renderers$latex["tablePlacement"] = list(placement)
+  ## Return
+  x
+}
+
+#' @rdname set_latex_floating
+#' @export
+set_latex_environments = function(x, environments = "center") {
+  .xtraValidateObject(x)
+  if (!is.null(environments) &&
+      (!is.character(environments) || anyNA(environments))) {
+    stop("environments must be NULL or a character vector.", call. = FALSE)
+  }
+  x$renderers$latex["environments"] = list(environments)
+  ## Return
+  x
+}
+
+#' @rdname set_latex_floating
+#' @export
+set_latex_alignment = function(x, alignment) {
+  .xtraValidateObject(x)
+  if (!is.null(alignment) &&
+      (!is.character(alignment) || length(alignment) != 1L ||
+       is.na(alignment) || !nzchar(alignment))) {
+    stop("alignment must be NULL or a single non-empty character value.", call. = FALSE)
+  }
+  x$renderers$latex["alignment"] = list(alignment)
+  ## Return
+  x
+}
+
+#' @rdname set_latex_floating
+#' @export
+set_latex_table_commands = function(x, commands = NULL) {
+  .xtraValidateObject(x)
+  if (!is.null(commands) && (!is.character(commands) || anyNA(commands))) {
+    stop("commands must be NULL or a character vector.", call. = FALSE)
+  }
+  x$renderers$latex["tableCommands"] = list(commands)
+  ## Return
+  x
+}
+
+#' @rdname set_latex_floating
+#' @export
+set_latex_caption_position = function(x, position = c("bottom", "top")) {
+  .xtraValidateObject(x)
+  position = match.arg(position)
+  x$renderers$latex$captionPosition = position
+  ## Return
+  x
+}
+
+#' Resolve xtra table LaTeX renderer configuration
+#'
+#' @param x A validated \code{xtra_table} object.
+#' @return A complete list of supported LaTeX renderer settings.
+#' @keywords internal
+.xtraResolveLatexConfiguration = function(x) {
+  defaults = list(
+    floating = TRUE,
+    floatingEnvironment = "table",
+    tablePlacement = NULL,
+    environments = "center",
+    alignment = NULL,
+    tableCommands = NULL,
+    captionPosition = "bottom"
+  )
+  defaults[names(x$renderers$latex)] = x$renderers$latex
+  ## Return
+  defaults
+}
+
 #' Render an xtra table as LaTeX
 #'
 #' Renders a validated \code{xtra_table} object as a deterministic LaTeX table
@@ -837,9 +980,9 @@ set_missing_value = function(x, missingValue) {
 #' table state, applies alignment, digits, display, and missing-value settings,
 #' and emits caption and label metadata when present.
 #'
-#' Renderer-specific LaTeX settings are not yet supported. A non-empty
-#' \code{x$renderers$latex} component causes an error rather than being silently
-#' ignored. Text values are escaped for ordinary LaTeX table use.
+#' Supported renderer-specific settings control floating output, placement,
+#' nested environments, raw tabular alignment, table-level commands, and
+#' caption position. Text values are escaped for ordinary LaTeX table use.
 #'
 #' @examples
 #' data = data.frame(
@@ -857,19 +1000,49 @@ set_missing_value = function(x, missingValue) {
 render_latex = function(x) {
   .xtraValidateObject(x)
 
-  if (length(x$renderers$latex) != 0L) {
-    stop(
-      "Renderer-specific LaTeX settings are not supported yet.",
-      call. = FALSE
+  config = .xtraResolveLatexConfiguration(x)
+  alignment = if (is.null(config$alignment)) {
+    paste0(.xtraResolveLatexAlignment(x), collapse = "")
+  } else {
+    config$alignment
+  }
+  cells = .xtraFormatLatexCells(x)
+  lines = character()
+
+  if (config$floating) {
+    placement = if (is.null(config$tablePlacement)) "" else {
+      paste0("[", config$tablePlacement, "]")
+    }
+    lines = c(
+      lines,
+      paste0("\\begin{", config$floatingEnvironment, "}", placement)
     )
+    if (!is.null(config$environments)) {
+      for (environment in config$environments) {
+        if (environment == "") {
+          next
+        } else if (environment == "center") {
+          lines = c(lines, "\\centering")
+        } else {
+          lines = c(lines, paste0("\\begin{", environment, "}"))
+        }
+      }
+    }
   }
 
-  alignment = .xtraResolveLatexAlignment(x)
-  cells = .xtraFormatLatexCells(x)
+  if (!is.null(config$tableCommands)) {
+    lines = c(lines, config$tableCommands)
+  }
+  if (!is.null(x$table$caption) && config$captionPosition == "top") {
+    lines = c(lines, paste0("\\caption{", .xtraEscapeLatex(x$table$caption), "}"))
+  }
+  if (!is.null(x$table$label) && config$captionPosition == "top") {
+    lines = c(lines, paste0("\\label{", .xtraEscapeLatex(x$table$label), "}"))
+  }
+
   lines = c(
-    "\\begin{table}",
-    "\\centering",
-    paste0("\\begin{tabular}{", paste0(alignment, collapse = ""), "}"),
+    lines,
+    paste0("\\begin{tabular}{", alignment, "}"),
     "  \\hline"
   )
 
@@ -897,14 +1070,23 @@ render_latex = function(x) {
 
   lines = c(lines, "  \\hline", "\\end{tabular}")
 
-  if (!is.null(x$table$caption)) {
+  if (!is.null(x$table$caption) && config$captionPosition == "bottom") {
     lines = c(lines, paste0("\\caption{", .xtraEscapeLatex(x$table$caption), "}"))
   }
-  if (!is.null(x$table$label)) {
+  if (!is.null(x$table$label) && config$captionPosition == "bottom") {
     lines = c(lines, paste0("\\label{", .xtraEscapeLatex(x$table$label), "}"))
   }
 
-  lines = c(lines, "\\end{table}")
+  if (config$floating) {
+    if (!is.null(config$environments)) {
+      for (environment in rev(config$environments)) {
+        if (environment != "" && environment != "center") {
+          lines = c(lines, paste0("\\end{", environment, "}"))
+        }
+      }
+    }
+    lines = c(lines, paste0("\\end{", config$floatingEnvironment, "}"))
+  }
 
   ## Return
   paste(lines, collapse = "\n")

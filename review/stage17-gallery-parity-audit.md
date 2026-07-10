@@ -74,3 +74,21 @@ structure.
 
 Stage 17.10 should add focused renderer-specific LaTeX configuration under
 `x$renderers$latex`.
+
+## Stage 17.10: renderer-specific LaTeX configuration
+
+| Original gallery example | Stage 17.10 status | Remaining blocker |
+|---|---|---|
+| Adding a centering environment | Reproducible | None |
+| Basic and ruled LaTeX column alignment | Reproducible | None |
+| Fixed-width `p{}` column alignment | Reproducible | None |
+| Row-name suppression with a leading vertical rule | Reproducible | None |
+| Simple table-level commands | Reproducible | None |
+| Statistical-source row-name alignment | Alignment blocker removed | Heading sanitisation remains Stage 17.11 |
+| `tabularx`, longtable, sidewaystable, scaling and width | Not included | Stage 17.13 |
+
+Stage 17.10 does not add sanitisation, raw cell markup, rules, headings, row insertion or advanced whole-table environments.
+
+## Next boundary after Stage 17.10
+
+Stage 17.11 should add explicit sanitisation, raw markup and richer cell-level formatting.

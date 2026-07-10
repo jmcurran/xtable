@@ -83,7 +83,7 @@ unsupported$renderers$latex$booktabs = TRUE
 stopifnot(
   identical(
     captureError(render_latex(unsupported)),
-    "Renderer-specific LaTeX settings are not supported yet."
+    "x is not a valid xtra_table object."
   ),
   identical(
     captureError(render_latex(data.frame(x = 1))),
