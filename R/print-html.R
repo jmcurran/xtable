@@ -90,7 +90,7 @@
   }
 
   ## Based on contribution from Jonathan Swinton <jonathan@swintons.net>
-  ## in e-mail dated Wednesday, January 17, 2007
+  ## Row-name suppression shifts the alignment lookup by one table column.
   BTD2[regexpr("^p", BTD2) > 0] <- "left"
   BTD2[BTD2 == "r"] <- "right"
   BTD2[BTD2 == "l"] <- "left"
