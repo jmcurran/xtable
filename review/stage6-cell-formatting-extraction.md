@@ -77,3 +77,19 @@ check. The required result is exactly:
 ```
 
 - Marks each implicit helper return with a `## Return` comment.
+
+## Formatting follow-up
+
+After the initial Stage 6 commit, the extracted helpers were reformatted without
+changing their expressions or behaviour. The cleanup:
+
+* removes avoidable whitespace warnings and awkward inherited line breaks;
+* uses braces for every conditional and loop body;
+* formats long conditions and function calls consistently;
+* keeps implicit return values marked with `## Return`;
+* leaves `print.xtable()` outside the extracted helper region unchanged;
+* does not run roxygen2 or regenerate `NAMESPACE` or `.Rd` files.
+
+The complete script-style test suite and the strict no-vignettes development
+check must still report exactly `0 errors | 0 warnings | 0 notes` before the
+formatting follow-up is committed.
