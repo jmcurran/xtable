@@ -1,0 +1,39 @@
+\name{render_latex}
+\alias{render_latex}
+\title{Render an xtra table as LaTeX}
+\usage{
+render_latex(x)
+}
+\arguments{
+  \item{x}{An \code{xtra_table} object.}
+}
+\value{
+A single character value containing the rendered LaTeX table.
+}
+\description{
+Renders a validated \code{xtra_table} object as a deterministic LaTeX table
+fragment. Rendering is side-effect free: the result is returned and is neither
+printed nor written to a file.
+}
+\details{
+The initial renderer supports the current renderer-independent table and
+formatting state. It includes row and column names according to logical table
+state, applies alignment, digits, display, and missing-value settings, and emits
+caption and label metadata when present.
+
+Renderer-specific LaTeX settings are not yet supported. A non-empty
+\code{x$renderers$latex} component causes an error rather than being silently
+ignored. Text values are escaped for ordinary LaTeX table use.
+}
+\examples{
+data = data.frame(
+  term = c("Intercept", "Slope"),
+  estimate = c(1.25, 0.75)
+)
+
+latex = xtra_table(data) |>
+  set_caption("Regression results") |>
+  render_latex()
+
+cat(latex)
+}

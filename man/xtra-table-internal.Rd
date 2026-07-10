@@ -1,18 +1,34 @@
 \name{xtra-table-internal}
 \alias{.xtraValidateObject}
+\alias{.xtraResolveLatexAlignment}
+\alias{.xtraFormatLatexCells}
+\alias{.xtraFormatLatexValue}
+\alias{.xtraEscapeLatex}
 \title{Internal xtra table helpers}
 \usage{
 .xtraValidateObject(x)
+
+.xtraResolveLatexAlignment(x)
+
+.xtraFormatLatexCells(x)
+
+.xtraFormatLatexValue(value, display, digits)
+
+.xtraEscapeLatex(x)
 }
 \arguments{
-\item{x}{An object to validate.}
+  \item{x}{An object or character vector, as documented for the individual
+  helper.}
+  \item{value}{A single non-missing source value.}
+  \item{display}{A validated renderer-independent display category.}
+  \item{digits}{A validated non-negative integer.}
 }
 \value{
-\code{x}, invisibly, when the object is valid. Otherwise an error is raised.
+The validated object, resolved alignment codes, formatted cell values, or
+escaped character values, depending on the helper.
 }
 \description{
-Checks the internal invariants currently established for an
-\code{xtra_table} object. This helper is used by configuration verbs before
-modifying table state.
+Internal helpers validate \code{xtra_table} invariants and support the initial
+side-effect-free LaTeX renderer.
 }
 \keyword{internal}

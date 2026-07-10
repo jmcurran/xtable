@@ -417,3 +417,239 @@ set_missing_value = function(x, missingValue) {
   ## Return
   x
 }
+
+
+#' Render an xtra table as LaTeX
+#'
+#' Renders a validated \code{xtra_table} object as a deterministic LaTeX table
+#' fragment. Rendering is side-effect free: the result is returned as a single
+#' character value and is neither printed nor written to a file.
+#'
+#' @param x An \code{xtra_table} object.
+#'
+#' @return A single character value containing the rendered LaTeX table.
+#'
+#' @details
+#' The initial renderer supports the current renderer-independent table and
+#' formatting state. It includes row and column names according to the logical
+#' table state, applies alignment, digits, display, and missing-value settings,
+#' and emits caption and label metadata when present.
+#'
+#' Renderer-specific LaTeX settings are not yet supported. A non-empty
+#' \code{x$renderers$latex} component causes an error rather than being silently
+#' ignored. Text values are escaped for ordinary LaTeX table use.
+#'
+#' @examples
+#' data = data.frame(
+#'   term = c("Intercept", "Slope"),
+#'   estimate = c(1.25, 0.75)
+#' )
+#'
+#' latex = xtra_table(data) |>
+#'   set_caption("Regression results") |>
+#'   render_latex()
+#'
+#' cat(latex)
+#'
+#' @export
+render_latex = function(x) {
+  .xtraValidateObject(x)
+
+  if (length(x$renderers$latex) != 0L) {
+    stop(
+      "Renderer-specific LaTeX settings are not supported yet.",
+      call. = FALSE
+    )
+  }
+
+  alignment = .xtraResolveLatexAlignment(x)
+  cells = .xtraFormatLatexCells(x)
+  lines = c(
+    "\\begin{table}",
+    "\\centering",
+    paste0("\\begin{tabular}{", paste0(alignment, collapse = ""), "}"),
+    "  \\hline"
+  )
+
+  if (x$table$includeColumnNames) {
+    headings = colnames(x$data)
+    if (x$table$includeRowNames) {
+      headings = c("", headings)
+    }
+    lines = c(
+      lines,
+      paste0("  ", paste(.xtraEscapeLatex(headings), collapse = " & "), " \\\\"),
+      "  \\hline"
+    )
+  }
+
+  if (nrow(x$data) > 0L) {
+    for (i in seq_len(nrow(x$data))) {
+      row = cells[i, , drop = TRUE]
+      if (x$table$includeRowNames) {
+        row = c(.xtraEscapeLatex(rownames(x$data)[i]), row)
+      }
+      lines = c(lines, paste0("  ", paste(row, collapse = " & "), " \\\\"))
+    }
+  }
+
+  lines = c(lines, "  \\hline", "\\end{tabular}")
+
+  if (!is.null(x$table$caption)) {
+    lines = c(lines, paste0("\\caption{", .xtraEscapeLatex(x$table$caption), "}"))
+  }
+  if (!is.null(x$table$label)) {
+    lines = c(lines, paste0("\\label{", .xtraEscapeLatex(x$table$label), "}"))
+  }
+
+  lines = c(lines, "\\end{table}")
+
+  ## Return
+  paste(lines, collapse = "\n")
+}
+
+#' Resolve LaTeX alignment for an xtra table
+#'
+#' Maps renderer-independent alignment state to a complete LaTeX tabular
+#' alignment vector, including the optional row-name column.
+#'
+#' @param x A validated \code{xtra_table} object.
+#'
+#' @return A character vector of LaTeX alignment codes.
+#'
+#' @keywords internal
+.xtraResolveLatexAlignment = function(x) {
+  alignment = x$format$alignment
+
+  if (is.null(alignment)) {
+    alignment = vapply(
+      x$data,
+      function(column) {
+        if (is.numeric(column) || is.logical(column)) {
+          "right"
+        } else {
+          "left"
+        }
+      },
+      character(1)
+    )
+  }
+
+  alignment = c(left = "l", center = "c", right = "r")[alignment]
+  unname(alignment) -> alignment
+
+  if (x$table$includeRowNames) {
+    alignment = c("l", alignment)
+  }
+
+  ## Return
+  alignment
+}
+
+#' Format xtra table cells for LaTeX
+#'
+#' Applies renderer-independent display, digits, and missing-value state, then
+#' escapes the resulting values for ordinary LaTeX table use.
+#'
+#' @param x A validated \code{xtra_table} object.
+#'
+#' @return A character matrix with one row and column per source-data cell.
+#'
+#' @keywords internal
+.xtraFormatLatexCells = function(x) {
+  result = matrix("", nrow = nrow(x$data), ncol = ncol(x$data))
+
+  for (j in seq_len(ncol(x$data))) {
+    column = x$data[[j]]
+    display = if (is.null(x$format$display)) {
+      if (is.integer(column)) {
+        "integer"
+      } else if (is.numeric(column)) {
+        "fixed"
+      } else {
+        "string"
+      }
+    } else {
+      x$format$display[j]
+    }
+    digits = if (is.null(x$format$digits)) 2L else x$format$digits[j]
+
+    formatted = vapply(
+      seq_along(column),
+      function(i) {
+        if (is.na(column[i])) {
+          x$format$missingValue
+        } else {
+          .xtraFormatLatexValue(column[i], display, digits)
+        }
+      },
+      character(1)
+    )
+
+    result[, j] = .xtraEscapeLatex(formatted)
+  }
+
+  ## Return
+  result
+}
+
+#' Format one xtra table value for LaTeX
+#'
+#' @param value A single non-missing source value.
+#' @param display A validated renderer-independent display category.
+#' @param digits A validated non-negative integer.
+#'
+#' @return A single unescaped character value.
+#'
+#' @keywords internal
+.xtraFormatLatexValue = function(value, display, digits) {
+  if (display == "string") {
+    result = as.character(value)
+  } else if (display == "integer") {
+    result = formatC(as.numeric(value), format = "d")
+  } else if (display == "fixed") {
+    result = formatC(as.numeric(value), format = "f", digits = digits)
+  } else if (display == "exponential") {
+    result = formatC(as.numeric(value), format = "e", digits = digits)
+  } else {
+    result = formatC(as.numeric(value), format = "g", digits = digits)
+  }
+
+  ## Return
+  result
+}
+
+#' Escape text for the initial xtra table LaTeX renderer
+#'
+#' @param x A character vector.
+#'
+#' @return A character vector with ordinary LaTeX special characters escaped.
+#'
+#' @keywords internal
+.xtraEscapeLatex = function(x) {
+  escapeOne = function(value) {
+    characters = strsplit(as.character(value), "", fixed = TRUE)[[1]]
+    replacements = c(
+      "\\" = "\\textbackslash{}",
+      "{" = "\\{",
+      "}" = "\\}",
+      "&" = "\\&",
+      "%" = "\\%",
+      "$" = "\\$",
+      "#" = "\\#",
+      "_" = "\\_",
+      "^" = "\\textasciicircum{}",
+      "~" = "\\textasciitilde{}"
+    )
+    matched = characters %in% names(replacements)
+    characters[matched] = replacements[characters[matched]]
+
+    ## Return
+    paste0(characters, collapse = "")
+  }
+
+  result = vapply(x, escapeOne, character(1), USE.NAMES = FALSE)
+
+  ## Return
+  result
+}

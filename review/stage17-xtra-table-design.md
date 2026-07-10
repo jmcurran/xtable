@@ -527,10 +527,19 @@ No production functions are added.
 
 ### 17.5: minimal LaTeX renderer
 
+* add `render_latex()` as an explicit side-effect-free renderer;
 * render the supported logical and formatting state to deterministic LaTeX;
-* return text without printing or writing files;
+* return one character value without printing or writing files;
+* escape ordinary LaTeX special characters;
 * add exact-output tests; and
-* reject unsupported state explicitly.
+* reject non-empty renderer-specific LaTeX state explicitly.
+
+The initial renderer always emits a complete `table` and `tabular` fragment.
+Default alignment is left for non-numeric columns and right for numeric and
+logical columns. Default display is string for non-numeric columns, integer for
+integer columns, and fixed with two digits for other numeric columns. Explicit
+formatting state overrides these defaults. Caption and label commands are
+omitted when their metadata are `NULL`.
 
 ### 17.6: minimal HTML renderer
 
