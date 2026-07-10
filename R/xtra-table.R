@@ -117,9 +117,22 @@ xtra_table = function(x) {
       names(x$format),
       c("alignment", "digits", "display", "missingValue")
     ) &&
-    is.null(x$format$alignment) &&
-    is.null(x$format$digits) &&
-    is.null(x$format$display) &&
+    (is.null(x$format$alignment) ||
+       (is.character(x$format$alignment) &&
+          length(x$format$alignment) == ncol(x$data) &&
+          !anyNA(x$format$alignment) &&
+          all(x$format$alignment %in% c("left", "center", "right")))) &&
+    (is.null(x$format$digits) ||
+       (is.integer(x$format$digits) &&
+          length(x$format$digits) == ncol(x$data) &&
+          !anyNA(x$format$digits) &&
+          all(x$format$digits >= 0))) &&
+    (is.null(x$format$display) ||
+       (is.character(x$format$display) &&
+          length(x$format$display) == ncol(x$data) &&
+          !anyNA(x$format$display) &&
+          all(x$format$display %in%
+                c("string", "integer", "fixed", "exponential", "general")))) &&
     is.character(x$format$missingValue) &&
     length(x$format$missingValue) == 1L &&
     !is.na(x$format$missingValue)
@@ -210,6 +223,196 @@ set_label = function(x, label) {
   }
 
   x$table["label"] = list(label)
+
+  ## Return
+  x
+}
+
+#' Set xtra table column alignment
+#'
+#' Sets renderer-independent alignment instructions for the data columns of an
+#' \code{xtra_table} object. Alignment values are stored as logical table
+#' formatting state and are not rendered by this function.
+#'
+#' @param x An \code{xtra_table} object.
+#' @param alignment \code{NULL}, or a character vector containing one value per
+#'   data column. Permitted values are \code{"left"}, \code{"center"}, and
+#'   \code{"right"}. A single value is recycled across all data columns.
+#'
+#' @return A modified \code{xtra_table} object. The input object is not modified
+#'   in place.
+#'
+#' @examples
+#' data = data.frame(term = c("Intercept", "Slope"), estimate = c(1.25, 0.75))
+#'
+#' table = xtra_table(data) |>
+#'   set_alignment(c("left", "right"))
+#'
+#' table$format$alignment
+#'
+#' @export
+set_alignment = function(x, alignment) {
+  .xtraValidateObject(x)
+
+  if (!is.null(alignment)) {
+    if (!is.character(alignment) || anyNA(alignment) ||
+        !(length(alignment) %in% c(1L, ncol(x$data))) ||
+        !all(alignment %in% c("left", "center", "right"))) {
+      stop(
+        paste0(
+          "alignment must be NULL or a character vector of length one or ",
+          "the number of data columns, containing only left, center, or right."
+        ),
+        call. = FALSE
+      )
+    }
+
+    alignment = rep(alignment, length.out = ncol(x$data))
+  }
+
+  x$format["alignment"] = list(alignment)
+
+  ## Return
+  x
+}
+
+#' Set xtra table digits
+#'
+#' Sets renderer-independent digit instructions for the data columns of an
+#' \code{xtra_table} object. Digit values are stored as formatting state and are
+#' not applied by this function.
+#'
+#' @param x An \code{xtra_table} object.
+#' @param digits \code{NULL}, or a non-negative integer vector containing one
+#'   value per data column. A single value is recycled across all data columns.
+#'
+#' @return A modified \code{xtra_table} object. The input object is not modified
+#'   in place.
+#'
+#' @examples
+#' data = data.frame(term = c("Intercept", "Slope"), estimate = c(1.25, 0.75))
+#'
+#' table = xtra_table(data) |>
+#'   format_digits(c(0, 2))
+#'
+#' table$format$digits
+#'
+#' @export
+format_digits = function(x, digits) {
+  .xtraValidateObject(x)
+
+  if (!is.null(digits)) {
+    validDigits = is.numeric(digits) &&
+      !anyNA(digits) &&
+      length(digits) %in% c(1L, ncol(x$data)) &&
+      all(is.finite(digits)) &&
+      all(digits >= 0) &&
+      all(digits == as.integer(digits))
+
+    if (!validDigits) {
+      stop(
+        paste0(
+          "digits must be NULL or a non-negative integer vector of length ",
+          "one or the number of data columns."
+        ),
+        call. = FALSE
+      )
+    }
+
+    digits = rep(as.integer(digits), length.out = ncol(x$data))
+  }
+
+  x$format["digits"] = list(digits)
+
+  ## Return
+  x
+}
+
+#' Set xtra table display formats
+#'
+#' Sets renderer-independent display-format instructions for the data columns
+#' of an \code{xtra_table} object. Display formats are stored as formatting
+#' state and are not applied by this function.
+#'
+#' @param x An \code{xtra_table} object.
+#' @param display \code{NULL}, or a character vector containing one value per
+#'   data column. Permitted values are \code{"string"}, \code{"integer"},
+#'   \code{"fixed"}, \code{"exponential"}, and \code{"general"}. A single
+#'   value is recycled across all data columns.
+#'
+#' @return A modified \code{xtra_table} object. The input object is not modified
+#'   in place.
+#'
+#' @examples
+#' data = data.frame(term = c("Intercept", "Slope"), estimate = c(1.25, 0.75))
+#'
+#' table = xtra_table(data) |>
+#'   set_display(c("string", "fixed"))
+#'
+#' table$format$display
+#'
+#' @export
+set_display = function(x, display) {
+  .xtraValidateObject(x)
+
+  allowedDisplay = c("string", "integer", "fixed", "exponential", "general")
+
+  if (!is.null(display)) {
+    if (!is.character(display) || anyNA(display) ||
+        !(length(display) %in% c(1L, ncol(x$data))) ||
+        !all(display %in% allowedDisplay)) {
+      stop(
+        paste0(
+          "display must be NULL or a character vector of length one or the ",
+          "number of data columns, containing only string, integer, fixed, ",
+          "exponential, or general."
+        ),
+        call. = FALSE
+      )
+    }
+
+    display = rep(display, length.out = ncol(x$data))
+  }
+
+  x$format["display"] = list(display)
+
+  ## Return
+  x
+}
+
+#' Set the xtra table missing-value representation
+#'
+#' Sets the renderer-independent character value used to represent missing data
+#' in an \code{xtra_table} object. The value is stored as formatting state and is
+#' not rendered by this function.
+#'
+#' @param x An \code{xtra_table} object.
+#' @param missingValue A single non-missing character value.
+#'
+#' @return A modified \code{xtra_table} object. The input object is not modified
+#'   in place.
+#'
+#' @examples
+#' data = data.frame(value = c(1, NA))
+#'
+#' table = xtra_table(data) |>
+#'   set_missing_value("NA")
+#'
+#' table$format$missingValue
+#'
+#' @export
+set_missing_value = function(x, missingValue) {
+  .xtraValidateObject(x)
+
+  if (!is.character(missingValue) || length(missingValue) != 1L ||
+      is.na(missingValue)) {
+    stop(
+      "missingValue must be a non-missing character value.",
+      call. = FALSE
+    )
+  }
+
+  x$format$missingValue = missingValue
 
   ## Return
   x

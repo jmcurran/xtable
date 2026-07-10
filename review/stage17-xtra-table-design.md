@@ -221,6 +221,22 @@ This keeps malformed state from flowing into later configuration or rendering
 steps. The invariant validator is internal and must evolve deliberately as
 later stages add supported formatting and renderer state.
 
+### Resolved Stage 17.4 formatting verbs
+
+Stage 17.4 adds `set_alignment()`, `format_digits()`, `set_display()`, and
+`set_missing_value()` as ordinary composable functions. Column-level values
+apply to data columns only. A single alignment, digits, or display value is
+expanded across all data columns; a full vector must have exactly one value per
+data column. `NULL` clears those three optional instructions.
+
+Alignment uses the renderer-independent values `left`, `center`, and `right`.
+Display uses the renderer-independent categories `string`, `integer`, `fixed`,
+`exponential`, and `general`. Digits are stored as non-negative integers.
+Missing-value representation is a single non-missing character value.
+
+These verbs store validated formatting state only. They do not determine final
+renderer syntax or produce output.
+
 ### Formatting state
 
 The `format` component may contain properties such as:

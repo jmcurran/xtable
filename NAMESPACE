@@ -11,7 +11,8 @@ export("caption<-", "caption", "label", "label<-",
        "xtableFtable", "print.xtableFtable",
        "toLatex.xtable",
        "autoformat", "xalign", "xdigits", "xdisplay", "xtra_table",
-       "set_caption", "set_label",
+       "set_caption", "set_label", "set_alignment", "format_digits",
+       "set_display", "set_missing_value",
        "sanitize", "sanitize.numbers", "sanitize.final", "as.is", "as.math")
 
 S3method("print", "xtable")
