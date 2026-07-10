@@ -1,11 +1,70 @@
-1.8-9 (2026-07-09)
+1.8-9 (2026-07-10)
 
-  * Began an initial package review to identify areas where the package
-    structure, tests, documentation workflow, and rendering internals could be
-    improved while preserving existing user-facing behaviour.
+  * Stage 1 established a repeatable no-vignettes development check and a
+    conservative staged maintenance workflow, with a required clean result of
+    zero errors, warnings, and notes.
 
-  * Updated package metadata and NEWS in preparation for conservative
-    maintenance work.
+  * Stage 2 added exact-output characterisation tests for representative
+    LaTeX and HTML output from print.xtable(), including row and column names,
+    booktabs, sanitisation functions, and content-only output.
+
+  * Stage 3 added characterisation tests for print.xtableList(),
+    print.xtableFtable(), and print.xtableMatharray(), including their current
+    specialised output and unsupported-HTML errors.
+
+  * Stage 4 began the conservative decomposition of print.xtable() by
+    extracting internal helpers for caption handling, add.to.row validation,
+    and row-command preparation.
+
+  * Stage 5 extracted print-argument validation and longtable floating
+    adjustment, with exact tests for the existing validation errors, warnings,
+    and their ordering.
+
+  * Stage 6 extracted table-cell formatting into an internal helper and added
+    source documentation for the internal print helpers, including notes on
+    matrix-valued digits and the ordering of missing-value replacement and
+    sanitisation.
+
+  * Stage 7 extracted renderer-independent table-row assembly while retaining
+    the existing fragment order, inserted row commands, and exact LaTeX and
+    HTML output.
+
+  * Stage 8 extracted optional column-heading construction, including heading
+    sanitisation, rotation, renderer delimiters, and the blank corner cell used
+    when row names are included.
+
+  * Stage 9 renamed the extracted internal helpers to leading-dot camel-case
+    names so that ordinary internal functions are clearly distinguished from
+    S3 methods.
+
+  * Stage 10 added exact-output tests for LaTeX table-envelope behaviour,
+    including floating and non-floating tables, longtable captions and labels,
+    tabularx widths, scaling, nested environments, and unsupported-width
+    warnings.
+
+  * Stage 11 extracted LaTeX table-envelope preparation into
+    .xtablePrepareLatexEnvelope(), retaining existing floating, width, caption,
+    label, scaling, size, and nested-environment behaviour.
+
+  * Stage 12 added exact-output tests for HTML renderer preparation, including
+    custom table attributes, caption placement, mixed alignments, omitted row
+    names, zero-row tables, and content-only output.
+
+  * Stage 13 extracted HTML renderer preparation into
+    .xtablePrepareHtmlRenderer(), retaining the historical alignment mapping,
+    row-name offset, and zero-row special case.
+
+  * Stage 14 reorganised the print implementation into focused source files
+    for the public method, renderer-independent helpers, LaTeX preparation,
+    HTML preparation, and string utilities.
+
+  * Stage 15 applied a parsed-expression-equivalent readability pass across
+    the R source tree, improving whitespace, indentation, wrapping, and
+    explanatory comments without changing executable R code.
+
+  * Across all stages, public interfaces, S3 dispatch, defaults, warnings,
+    errors, documentation files, NAMESPACE, and exact rendered output were
+    preserved.
 
 1.8-7 (2023-12-06) not submitted to CRAN
   * Responding to emails from Ripley on 16 November 2023 and 17 November 2023
