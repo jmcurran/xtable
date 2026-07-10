@@ -71,8 +71,8 @@ stopifnot(
   identical(
     captureError(format_digits(original, -1)),
     paste0(
-      "digits must be NULL or a non-negative integer vector of length ",
-      "one or the number of data columns."
+      "digits must be NULL, a non-negative integer vector of length ",
+      "one or the number of data columns, or a matrix matching the data."
     )
   ),
   identical(

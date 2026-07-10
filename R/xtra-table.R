@@ -414,9 +414,12 @@ xtra_table = function(x) {
           all(x$format$alignment %in% c("left", "center", "right")))) &&
     (is.null(x$format$digits) ||
        (is.integer(x$format$digits) &&
-          length(x$format$digits) == ncol(x$data) &&
           !anyNA(x$format$digits) &&
-          all(x$format$digits >= 0))) &&
+          all(x$format$digits >= 0) &&
+          ((is.null(dim(x$format$digits)) &&
+              length(x$format$digits) == ncol(x$data)) ||
+             (is.matrix(x$format$digits) &&
+                identical(dim(x$format$digits), dim(x$data)))))) &&
     (is.null(x$format$display) ||
        (is.character(x$format$display) &&
           length(x$format$display) == ncol(x$data) &&
@@ -430,7 +433,9 @@ xtra_table = function(x) {
   validLatexNames = all(
     names(x$renderers$latex) %in% c(
       "floating", "floatingEnvironment", "tablePlacement",
-      "environments", "alignment", "tableCommands", "captionPosition"
+      "environments", "alignment", "tableCommands", "captionPosition",
+      "sanitizeText", "sanitizeRowNames", "sanitizeColumnNames",
+      "mathStyleExponents"
     )
   )
   validRenderers = is.list(x$renderers) &&
@@ -711,24 +716,30 @@ format_digits = function(x, digits) {
   .xtraValidateObject(x)
 
   if (!is.null(digits)) {
-    validDigits = is.numeric(digits) &&
-      !anyNA(digits) &&
-      length(digits) %in% c(1L, ncol(x$data)) &&
-      all(is.finite(digits)) &&
-      all(digits >= 0) &&
+    validValues = is.numeric(digits) && !anyNA(digits) &&
+      all(is.finite(digits)) && all(digits >= 0) &&
       all(digits == as.integer(digits))
+    validShape = if (is.matrix(digits)) {
+      identical(dim(digits), dim(x$data))
+    } else {
+      length(digits) %in% c(1L, ncol(x$data))
+    }
 
-    if (!validDigits) {
+    if (!validValues || !validShape) {
       stop(
         paste0(
-          "digits must be NULL or a non-negative integer vector of length ",
-          "one or the number of data columns."
+          "digits must be NULL, a non-negative integer vector of length ",
+          "one or the number of data columns, or a matrix matching the data."
         ),
         call. = FALSE
       )
     }
 
-    digits = rep(as.integer(digits), length.out = ncol(x$data))
+    if (is.matrix(digits)) {
+      storage.mode(digits) = "integer"
+    } else {
+      digits = rep(as.integer(digits), length.out = ncol(x$data))
+    }
   }
 
   x$format["digits"] = list(digits)
@@ -944,6 +955,108 @@ set_latex_caption_position = function(x, position = c("bottom", "top")) {
   x
 }
 
+#' Configure LaTeX sanitisation and exponent formatting
+#'
+#' Sets explicit LaTeX sanitisation functions for ordinary cells, row names,
+#' and column names. Supplying \code{identity} deliberately opts the selected
+#' scope into raw LaTeX markup. Math-style exponents are applied before text
+#' sanitisation.
+#'
+#' @param x An \code{xtra_table} object.
+#' @param text A function used for ordinary cell text and metadata.
+#' @param rowNames A function used for row names.
+#' @param columnNames A function used for column names.
+#' @param style One of \code{"off"}, \code{"dollar"},
+#'   \code{"ensuremath"}, or \code{"UTF-8"}.
+#'
+#' @return A modified \code{xtra_table} object.
+#'
+#' @examples
+#' table = xtra_table(data.frame(value = "Value_is $10^{-2}$")) |>
+#'   set_latex_sanitizers(text = identity)
+#'
+#' @export
+set_latex_sanitizers = function(x, text = .xtraEscapeLatex,
+                                 rowNames = .xtraEscapeLatex,
+                                 columnNames = .xtraEscapeLatex) {
+  .xtraValidateObject(x)
+  values = list(text = text, rowNames = rowNames, columnNames = columnNames)
+  if (!all(vapply(values, is.function, logical(1)))) {
+    stop("sanitizers must be functions.", call. = FALSE)
+  }
+  x$renderers$latex$sanitizeText = text
+  x$renderers$latex$sanitizeRowNames = rowNames
+  x$renderers$latex$sanitizeColumnNames = columnNames
+  ## Return
+  x
+}
+
+#' @rdname set_latex_sanitizers
+#' @export
+set_latex_math_style_exponents = function(
+    x, style = c("off", "dollar", "ensuremath", "UTF-8")) {
+  .xtraValidateObject(x)
+  style = match.arg(style)
+  x$renderers$latex$mathStyleExponents = style
+  ## Return
+  x
+}
+
+#' Apply math-style exponent formatting
+#'
+#' @param x A character vector of formatted values.
+#' @param style A validated exponent style.
+#' @param sanitizer A function used for ordinary text.
+#' @return A character vector.
+#' @keywords internal
+.xtraApplyMathStyleExponents = function(
+    x, style, sanitizer = .xtraEscapeLatex) {
+  convertOne = function(value) {
+    pattern = "^([+-]?[0-9.]+)[eE]([+-]?)([0-9]+)$"
+    if (!grepl(pattern, value)) {
+      return(sanitizer(value))
+    }
+
+    mantissa = sanitizer(sub(pattern, "\\1", value))
+    sign = sub(pattern, "\\2", value)
+    exponent = sub(pattern, "\\3", value)
+    exponent = sub("^0+", "", exponent)
+    if (exponent == "") {
+      exponent = "0"
+    }
+    if (sign == "-") {
+      exponent = paste0("-", exponent)
+    }
+
+    if (style == "off") {
+      result = sanitizer(value)
+    } else if (style == "UTF-8") {
+      symbols = c(
+        "-" = "\u207b", "0" = "\u2070", "1" = "\u00b9",
+        "2" = "\u00b2", "3" = "\u00b3", "4" = "\u2074",
+        "5" = "\u2075", "6" = "\u2076", "7" = "\u2077",
+        "8" = "\u2078", "9" = "\u2079"
+      )
+      characters = strsplit(exponent, "", fixed = TRUE)[[1]]
+      superscript = paste0(unname(symbols[characters]), collapse = "")
+      result = paste0(mantissa, " \u00d7 10", superscript)
+    } else {
+      expression = paste0(mantissa, " \\times 10^{", exponent, "}")
+      if (style == "ensuremath") {
+        result = paste0("\\ensuremath{", expression, "}")
+      } else {
+        result = paste0("$", expression, "$")
+      }
+    }
+
+    ## Return
+    result
+  }
+
+  ## Return
+  vapply(x, convertOne, character(1))
+}
+
 #' Resolve xtra table LaTeX renderer configuration
 #'
 #' @param x A validated \code{xtra_table} object.
@@ -957,7 +1070,11 @@ set_latex_caption_position = function(x, position = c("bottom", "top")) {
     environments = "center",
     alignment = NULL,
     tableCommands = NULL,
-    captionPosition = "bottom"
+    captionPosition = "bottom",
+    sanitizeText = .xtraEscapeLatex,
+    sanitizeRowNames = .xtraEscapeLatex,
+    sanitizeColumnNames = .xtraEscapeLatex,
+    mathStyleExponents = "off"
   )
   defaults[names(x$renderers$latex)] = x$renderers$latex
   ## Return
@@ -1006,7 +1123,7 @@ render_latex = function(x) {
   } else {
     config$alignment
   }
-  cells = .xtraFormatLatexCells(x)
+  cells = .xtraFormatLatexCells(x, config)
   lines = character()
 
   if (config$floating) {
@@ -1034,10 +1151,10 @@ render_latex = function(x) {
     lines = c(lines, config$tableCommands)
   }
   if (!is.null(x$table$caption) && config$captionPosition == "top") {
-    lines = c(lines, paste0("\\caption{", .xtraEscapeLatex(x$table$caption), "}"))
+    lines = c(lines, paste0("\\caption{", config$sanitizeText(x$table$caption), "}"))
   }
   if (!is.null(x$table$label) && config$captionPosition == "top") {
-    lines = c(lines, paste0("\\label{", .xtraEscapeLatex(x$table$label), "}"))
+    lines = c(lines, paste0("\\label{", config$sanitizeText(x$table$label), "}"))
   }
 
   lines = c(
@@ -1053,7 +1170,7 @@ render_latex = function(x) {
     }
     lines = c(
       lines,
-      paste0("  ", paste(.xtraEscapeLatex(headings), collapse = " & "), " \\\\"),
+      paste0("  ", paste(config$sanitizeColumnNames(headings), collapse = " & "), " \\\\"),
       "  \\hline"
     )
   }
@@ -1062,7 +1179,7 @@ render_latex = function(x) {
     for (i in seq_len(nrow(x$data))) {
       row = cells[i, , drop = TRUE]
       if (x$table$includeRowNames) {
-        row = c(.xtraEscapeLatex(rownames(x$data)[i]), row)
+        row = c(config$sanitizeRowNames(rownames(x$data)[i]), row)
       }
       lines = c(lines, paste0("  ", paste(row, collapse = " & "), " \\\\"))
     }
@@ -1071,10 +1188,10 @@ render_latex = function(x) {
   lines = c(lines, "  \\hline", "\\end{tabular}")
 
   if (!is.null(x$table$caption) && config$captionPosition == "bottom") {
-    lines = c(lines, paste0("\\caption{", .xtraEscapeLatex(x$table$caption), "}"))
+    lines = c(lines, paste0("\\caption{", config$sanitizeText(x$table$caption), "}"))
   }
   if (!is.null(x$table$label) && config$captionPosition == "bottom") {
-    lines = c(lines, paste0("\\label{", .xtraEscapeLatex(x$table$label), "}"))
+    lines = c(lines, paste0("\\label{", config$sanitizeText(x$table$label), "}"))
   }
 
   if (config$floating) {
@@ -1140,7 +1257,7 @@ render_latex = function(x) {
 #' @return A character matrix with one row and column per source-data cell.
 #'
 #' @keywords internal
-.xtraFormatLatexCells = function(x) {
+.xtraFormatLatexCells = function(x, config = .xtraResolveLatexConfiguration(x)) {
   result = matrix("", nrow = nrow(x$data), ncol = ncol(x$data))
 
   for (j in seq_len(ncol(x$data))) {
@@ -1156,7 +1273,13 @@ render_latex = function(x) {
     } else {
       x$format$display[j]
     }
-    digits = if (is.null(x$format$digits)) 2L else x$format$digits[j]
+    digits = if (is.null(x$format$digits)) {
+      rep(2L, length(column))
+    } else if (is.matrix(x$format$digits)) {
+      x$format$digits[, j]
+    } else {
+      rep(x$format$digits[j], length(column))
+    }
 
     formatted = vapply(
       seq_along(column),
@@ -1164,13 +1287,17 @@ render_latex = function(x) {
         if (is.na(column[i])) {
           x$format$missingValue
         } else {
-          .xtraFormatLatexValue(column[i], display, digits)
+          .xtraFormatLatexValue(column[i], display, digits[i])
         }
       },
       character(1)
     )
 
-    result[, j] = .xtraEscapeLatex(formatted)
+    result[, j] = .xtraApplyMathStyleExponents(
+      formatted,
+      config$mathStyleExponents,
+      config$sanitizeText
+    )
   }
 
   ## Return
@@ -1402,7 +1529,13 @@ render_html = function(x) {
     } else {
       x$format$display[j]
     }
-    digits = if (is.null(x$format$digits)) 2L else x$format$digits[j]
+    digits = if (is.null(x$format$digits)) {
+      rep(2L, length(column))
+    } else if (is.matrix(x$format$digits)) {
+      x$format$digits[, j]
+    } else {
+      rep(x$format$digits[j], length(column))
+    }
 
     formatted = vapply(
       seq_along(column),
@@ -1410,7 +1543,7 @@ render_html = function(x) {
         if (is.na(column[i])) {
           x$format$missingValue
         } else {
-          .xtraFormatHtmlValue(column[i], display, digits)
+          .xtraFormatHtmlValue(column[i], display, digits[i])
         }
       },
       character(1)

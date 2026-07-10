@@ -92,3 +92,14 @@ Stage 17.10 does not add sanitisation, raw cell markup, rules, headings, row ins
 ## Next boundary after Stage 17.10
 
 Stage 17.11 should add explicit sanitisation, raw markup and richer cell-level formatting.
+
+## Stage 17.11
+
+| Original gallery area | Status after Stage 17.11 | Remaining blocker |
+|---|---|---|
+| Math-Style Exponents | Reproducible | None |
+| General sanitisation | Reproducible | None |
+| Custom text sanitiser | Reproducible | None |
+| Row/column-name sanitisation | API reproducible | Booktabs styling remains Stage 17.12 |
+| Raw markup in cells and names | Reproducible | None |
+| Full per-cell digit matrix | Reproducible | None |

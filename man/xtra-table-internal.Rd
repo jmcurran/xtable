@@ -3,6 +3,8 @@
 \alias{.xtraTableData}
 \alias{.xtraTimeSeriesData}
 \alias{.xtraValidateObject}
+\alias{.xtraApplyMathStyleExponents}
+\alias{.xtraResolveLatexConfiguration}
 \alias{.xtraResolveLatexAlignment}
 \alias{.xtraFormatLatexCells}
 \alias{.xtraFormatLatexValue}
@@ -26,9 +28,13 @@
 
 .xtraValidateObject(x)
 
+.xtraApplyMathStyleExponents(x, style, sanitizer = .xtraEscapeLatex)
+
+.xtraResolveLatexConfiguration(x)
+
 .xtraResolveLatexAlignment(x)
 
-.xtraFormatLatexCells(x)
+.xtraFormatLatexCells(x, config = .xtraResolveLatexConfiguration(x))
 
 .xtraFormatLatexValue(value, display, digits)
 
@@ -45,6 +51,9 @@
 \arguments{
   \item{x}{A source object, validated \code{xtra_table}, or character vector,
   as documented for the individual helper.}
+  \item{config}{A resolved LaTeX renderer configuration list.}
+  \item{style}{A validated math-style exponent setting.}
+  \item{sanitizer}{A function used to sanitise ordinary text.}
   \item{value}{A single non-missing source value.}
   \item{display}{A validated renderer-independent display category.}
   \item{digits}{A validated non-negative integer.}
