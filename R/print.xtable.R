@@ -756,6 +756,112 @@
   )
 }
 
+
+#' Prepare HTML renderer fragments and cell alignments.
+#'
+#' This helper prepares the HTML-specific table wrapper, caption, heading, row,
+#' and cell fragments used by [print.xtable()]. It also converts xtable column
+#' alignments to the HTML alignment values used when assembling table cells,
+#' including paragraph columns, omitted row names, and zero-row tables.
+#'
+#' @param x An object of class `xtable`.
+#' @param html.table.attributes HTML attributes inserted in the opening table
+#'   tag.
+#' @param caption.placement The requested caption position.
+#' @param include.rownames Whether row names are included in the table.
+#'
+#' @return A list containing the HTML fragments and cell-alignment matrix used
+#'   to assemble the rendered table.
+#'
+#' @keywords internal
+.xtablePrepareHtmlRenderer <- function(
+  x,
+  html.table.attributes,
+  caption.placement,
+  include.rownames
+) {
+  pos <- 0
+  if (include.rownames) {
+    pos <- 1
+  }
+
+  BCOMMENT <- "<!-- "
+  ECOMMENT <- " -->\n"
+  BTABLE <- paste("<table ", html.table.attributes, ">\n", sep = "")
+  ETABLE <- "</table>\n"
+  BENVIRONMENT <- ""
+  EENVIRONMENT <- ""
+  BTABULAR <- ""
+  ETABULAR <- ""
+  BSIZE <- ""
+  ESIZE <- ""
+  BLABEL <- "<a name="
+  ELABEL <- "></a>\n"
+  BCAPTION <- paste(
+    "<caption align=\"",
+    caption.placement,
+    "\"> ",
+    sep = ""
+  )
+  ECAPTION <- " </caption>\n"
+  BROW <- "<tr>"
+  EROW <- " </tr>\n"
+  BTH <- " <th> "
+  ETH <- " </th> "
+  STH <- " </th> <th> "
+  BTD1 <- " <td align=\""
+
+  align.tmp <- attr(x, "align", exact = TRUE)
+  align.tmp <- align.tmp[align.tmp != "|"]
+  if (nrow(x) == 0) {
+    BTD2 <- matrix(nrow = 0, ncol = ncol(x) + pos)
+  } else {
+    BTD2 <- matrix(
+      align.tmp[(2 - pos):(ncol(x) + 1)],
+      nrow = nrow(x),
+      ncol = ncol(x) + pos,
+      byrow = TRUE
+    )
+  }
+
+  ## Based on contribution from Jonathan Swinton <jonathan@swintons.net>
+  ## in e-mail dated Wednesday, January 17, 2007
+  BTD2[regexpr("^p", BTD2) > 0] <- "left"
+  BTD2[BTD2 == "r"] <- "right"
+  BTD2[BTD2 == "l"] <- "left"
+  BTD2[BTD2 == "c"] <- "center"
+
+  BTD3 <- "\"> "
+  ETD <- " </td>"
+
+  ## Return
+  list(
+    BCOMMENT = BCOMMENT,
+    ECOMMENT = ECOMMENT,
+    BTABLE = BTABLE,
+    ETABLE = ETABLE,
+    BENVIRONMENT = BENVIRONMENT,
+    EENVIRONMENT = EENVIRONMENT,
+    BTABULAR = BTABULAR,
+    ETABULAR = ETABULAR,
+    BSIZE = BSIZE,
+    ESIZE = ESIZE,
+    BLABEL = BLABEL,
+    ELABEL = ELABEL,
+    BCAPTION = BCAPTION,
+    ECAPTION = ECAPTION,
+    BROW = BROW,
+    EROW = EROW,
+    BTH = BTH,
+    ETH = ETH,
+    STH = STH,
+    BTD1 = BTD1,
+    BTD2 = BTD2,
+    BTD3 = BTD3,
+    ETD = ETD
+  )
+}
+
 print.xtable <- function(x,
   type = getOption("xtable.type", "latex"),
   file = getOption("xtable.file", ""),
@@ -889,45 +995,37 @@ print.xtable <- function(x,
     BTD2 <- ""
     BTD3 <- ""
     ETD  <- ""
-    } else {
-      BCOMMENT <- "<!-- "
-      ECOMMENT <- " -->\n"
-      BTABLE <- paste("<table ", html.table.attributes, ">\n", sep = "")
-      ETABLE <- "</table>\n"
-      BENVIRONMENT <- ""
-      EENVIRONMENT <- ""
-      BTABULAR <- ""
-      ETABULAR <- ""
-      BSIZE <- ""
-      ESIZE <- ""
-      BLABEL <- "<a name="
-      ELABEL <- "></a>\n"
-      BCAPTION <- paste("<caption align=\"", caption.placement, "\"> ",
-                        sep = "")
-      ECAPTION <- " </caption>\n"
-      BROW <- "<tr>"
-      EROW <- " </tr>\n"
-      BTH <- " <th> "
-      ETH <- " </th> "
-      STH <- " </th> <th> "
-      BTD1 <- " <td align=\""
-      align.tmp <- attr(x, "align", exact = TRUE)
-      align.tmp <- align.tmp[align.tmp!="|"]
-      if (nrow(x) == 0) {
-        BTD2 <- matrix(nrow = 0, ncol = ncol(x)+pos)
-      } else {
-        BTD2 <- matrix(align.tmp[(2-pos):(ncol(x)+1)],
-                       nrow = nrow(x), ncol = ncol(x)+pos, byrow = TRUE)
-      }
-      ## Based on contribution from Jonathan Swinton <jonathan@swintons.net>
-      ## in e-mail dated Wednesday, January 17, 2007
-      BTD2[regexpr("^p", BTD2)>0] <- "left"
-      BTD2[BTD2 == "r"] <- "right"
-      BTD2[BTD2 == "l"] <- "left"
-      BTD2[BTD2 == "c"] <- "center"
-      BTD3 <- "\"> "
-      ETD  <- " </td>"
-    }
+  } else {
+    html.renderer <- .xtablePrepareHtmlRenderer(
+      x,
+      html.table.attributes,
+      caption.placement,
+      include.rownames
+    )
+    BCOMMENT <- html.renderer$BCOMMENT
+    ECOMMENT <- html.renderer$ECOMMENT
+    BTABLE <- html.renderer$BTABLE
+    ETABLE <- html.renderer$ETABLE
+    BENVIRONMENT <- html.renderer$BENVIRONMENT
+    EENVIRONMENT <- html.renderer$EENVIRONMENT
+    BTABULAR <- html.renderer$BTABULAR
+    ETABULAR <- html.renderer$ETABULAR
+    BSIZE <- html.renderer$BSIZE
+    ESIZE <- html.renderer$ESIZE
+    BLABEL <- html.renderer$BLABEL
+    ELABEL <- html.renderer$ELABEL
+    BCAPTION <- html.renderer$BCAPTION
+    ECAPTION <- html.renderer$ECAPTION
+    BROW <- html.renderer$BROW
+    EROW <- html.renderer$EROW
+    BTH <- html.renderer$BTH
+    ETH <- html.renderer$ETH
+    STH <- html.renderer$STH
+    BTD1 <- html.renderer$BTD1
+    BTD2 <- html.renderer$BTD2
+    BTD3 <- html.renderer$BTD3
+    ETD <- html.renderer$ETD
+  }
 
   result <- string("", file = file, append = append)
   info <- R.Version()
