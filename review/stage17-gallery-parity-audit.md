@@ -103,3 +103,19 @@ Stage 17.11 should add explicit sanitisation, raw markup and richer cell-level f
 | Row/column-name sanitisation | API reproducible | Booktabs styling remains Stage 17.12 |
 | Raw markup in cells and names | Reproducible | None |
 | Full per-cell digit matrix | Reproducible | None |
+
+## Stage 17.12: rules, headings and table structure
+
+| Original gallery area | Status after Stage 17.12 | Remaining blocker |
+|---|---|---|
+| Custom `hline.after` positions | Reproducible through `set_horizontal_rules()` | None |
+| `booktabs` top, mid and bottom rules | Reproducible | LaTeX preamble still requires `booktabs` |
+| Rotated row and column names | Reproducible through `set_name_rotation()` | LaTeX preamble still requires `rotating` |
+| Simple grouped headings used for `Cohort` | Reproducible through repeated `add_heading_row()` calls | None |
+| Basic flat-table multi-level headings | Structurally enabled when represented as rectangular data plus heading rows | A dedicated `ftable` source adapter remains outside Stage 17.12 |
+| Longtable continuation commands | Not included | Stage 17.13 advanced structures |
+| Arbitrary `add.to.row` command injection | Deliberately not included | Stage 17.13 only where a structured API is justified |
+
+The seven-stage roadmap boundary remains appropriate. Stage 17.12 adds logical
+structure only; whole-table environments, scaling, width, output side effects
+and the exact parallel vignette remain assigned to Stage 17.13.

@@ -64,7 +64,11 @@ xtra_table = function(x) {
         caption = NULL,
         label = NULL,
         includeRowNames = TRUE,
-        includeColumnNames = TRUE
+        includeColumnNames = TRUE,
+        rules = list(positions = c(-1L, 0L, nrow(specification$data)), style = "standard"),
+        rotateRowNames = FALSE,
+        rotateColumnNames = FALSE,
+        headingRows = list()
       ),
       format = list(
         alignment = specification$alignment,
@@ -385,7 +389,8 @@ xtra_table = function(x) {
   validTable = is.list(x$table) &&
     identical(
       names(x$table),
-      c("caption", "label", "includeRowNames", "includeColumnNames")
+      c("caption", "label", "includeRowNames", "includeColumnNames", "rules",
+        "rotateRowNames", "rotateColumnNames", "headingRows")
     ) &&
     (is.null(x$table$caption) ||
        (is.character(x$table$caption) &&
@@ -400,7 +405,20 @@ xtra_table = function(x) {
     !is.na(x$table$includeRowNames) &&
     is.logical(x$table$includeColumnNames) &&
     length(x$table$includeColumnNames) == 1L &&
-    !is.na(x$table$includeColumnNames)
+    !is.na(x$table$includeColumnNames) &&
+    is.list(x$table$rules) &&
+    identical(names(x$table$rules), c("positions", "style")) &&
+    is.integer(x$table$rules$positions) &&
+    !anyNA(x$table$rules$positions) &&
+    all(x$table$rules$positions >= -1L & x$table$rules$positions <= nrow(x$data)) &&
+    x$table$rules$style %in% c("standard", "booktabs") &&
+    is.logical(x$table$rotateRowNames) && length(x$table$rotateRowNames) == 1L &&
+    !is.na(x$table$rotateRowNames) &&
+    is.logical(x$table$rotateColumnNames) && length(x$table$rotateColumnNames) == 1L &&
+    !is.na(x$table$rotateColumnNames) &&
+    is.list(x$table$headingRows) &&
+    all(vapply(x$table$headingRows, .xtraValidHeadingRow, logical(1),
+      columnCount = ncol(x$data) + as.integer(x$table$includeRowNames)))
 
   validFormat = is.list(x$format) &&
     identical(
@@ -1057,6 +1075,156 @@ set_latex_math_style_exponents = function(
   vapply(x, convertOne, character(1))
 }
 
+#' Set horizontal rules for an xtra table
+#'
+#' Stores logical row boundaries at which renderers should draw horizontal
+#' rules. Position \code{-1} is before the heading area, position \code{0} is
+#' after the heading area, and positive positions are after data rows.
+#'
+#' @param x An \code{xtra_table} object.
+#' @param positions Integer rule positions between \code{-1} and the number of
+#'   data rows. Use \code{integer()} to suppress all rules.
+#' @param style Either \code{"standard"} or \code{"booktabs"}.
+#' @return A modified \code{xtra_table} object.
+#' @examples
+#' table = xtra_table(data.frame(a = 1:3)) |>
+#'   set_horizontal_rules(c(-1, 0, 1, 3), style = "booktabs")
+#' cat(render_latex(table))
+#' @export
+set_horizontal_rules = function(x, positions, style = c("standard", "booktabs")) {
+  .xtraValidateObject(x)
+  style = match.arg(style)
+  if (!is.numeric(positions) || anyNA(positions) ||
+      any(positions != as.integer(positions))) {
+    stop("positions must contain whole numbers.", call. = FALSE)
+  }
+  positions = as.integer(positions)
+  if (any(positions < -1L | positions > nrow(x$data))) {
+    stop("positions must be between -1 and the number of data rows.", call. = FALSE)
+  }
+  x$table$rules = list(positions = unique(positions), style = style)
+  ## Return
+  x
+}
+
+#' Rotate displayed row and column names
+#'
+#' @param x An \code{xtra_table} object.
+#' @param rowNames Whether displayed row names are rotated.
+#' @param columnNames Whether displayed column names are rotated.
+#' @return A modified \code{xtra_table} object.
+#' @examples
+#' table = xtra_table(data.frame(value = 1:2)) |>
+#'   set_name_rotation(rowNames = TRUE, columnNames = TRUE)
+#' cat(render_latex(table))
+#' @export
+set_name_rotation = function(x, rowNames = FALSE, columnNames = FALSE) {
+  .xtraValidateObject(x)
+  values = list(rowNames = rowNames, columnNames = columnNames)
+  if (!all(vapply(values, function(value) {
+    is.logical(value) && length(value) == 1L && !is.na(value)
+  }, logical(1)))) {
+    stop("rowNames and columnNames must be single logical values.", call. = FALSE)
+  }
+  x$table$rotateRowNames = rowNames
+  x$table$rotateColumnNames = columnNames
+  ## Return
+  x
+}
+
+#' Add a structured heading row
+#'
+#' Adds a renderer-independent heading row made from labelled cells and column
+#' spans. This supports simple grouped headings without accepting raw renderer
+#' commands.
+#'
+#' @param x An \code{xtra_table} object.
+#' @param labels Character labels for the heading cells.
+#' @param spans Positive integer column spans. Their sum must equal the number
+#'   of displayed columns, including the row-name column when present.
+#' @param position Either \code{"before"} or \code{"after"}, relative to the
+#'   ordinary column-name row.
+#' @return A modified \code{xtra_table} object.
+#' @examples
+#' table = xtra_table(matrix(1:4, nrow = 2)) |>
+#'   add_heading_row(c("", "Measurements"), c(1, 2), "before")
+#' cat(render_html(table))
+#' @export
+add_heading_row = function(x, labels, spans, position = c("before", "after")) {
+  .xtraValidateObject(x)
+  position = match.arg(position)
+  if (!is.character(labels) || anyNA(labels) || !is.numeric(spans) ||
+      anyNA(spans) || any(spans != as.integer(spans)) || any(spans < 1L) ||
+      length(labels) != length(spans)) {
+    stop("labels and spans must define matching non-missing heading cells.", call. = FALSE)
+  }
+  spans = as.integer(spans)
+  columnCount = ncol(x$data) + as.integer(x$table$includeRowNames)
+  if (sum(spans) != columnCount) {
+    stop("spans must cover every displayed column.", call. = FALSE)
+  }
+  x$table$headingRows[[length(x$table$headingRows) + 1L]] = list(
+    labels = labels, spans = spans, position = position
+  )
+  ## Return
+  x
+}
+
+#' Validate one structured heading row
+#' @param x A prospective heading-row specification.
+#' @param columnCount Number of displayed columns.
+#' @return A single logical value.
+#' @keywords internal
+.xtraValidHeadingRow = function(x, columnCount) {
+  is.list(x) && identical(names(x), c("labels", "spans", "position")) &&
+    is.character(x$labels) && !anyNA(x$labels) &&
+    is.integer(x$spans) && !anyNA(x$spans) && all(x$spans > 0L) &&
+    length(x$labels) == length(x$spans) && sum(x$spans) == columnCount &&
+    x$position %in% c("before", "after")
+}
+
+#' Render a logical LaTeX rule
+#' @param position Logical rule position.
+#' @param rowCount Number of data rows.
+#' @param style Rule style.
+#' @return A LaTeX rule command.
+#' @keywords internal
+.xtraLatexRule = function(position, rowCount, style) {
+  if (style == "standard") {
+    rule = "  \\hline"
+  } else if (position == -1L) {
+    rule = "  \\toprule"
+  } else if (position == rowCount) {
+    rule = "  \\bottomrule"
+  } else {
+    rule = "  \\midrule"
+  }
+  ## Return
+  rule
+}
+
+#' Render structured LaTeX heading rows
+#' @param x A validated \code{xtra_table} object.
+#' @param position Heading-row position.
+#' @param config Resolved LaTeX configuration.
+#' @return Character vector of rendered rows.
+#' @keywords internal
+.xtraLatexHeadingRows = function(x, position, config) {
+  rows = x$table$headingRows[vapply(x$table$headingRows, function(row) {
+    row$position == position
+  }, logical(1))]
+  result = character()
+  for (row in rows) {
+    cells = mapply(function(label, span) {
+      value = config$sanitizeColumnNames(label)
+      if (span == 1L) value else paste0("\\multicolumn{", span, "}{c}{", value, "}")
+    }, row$labels, row$spans, USE.NAMES = FALSE)
+    result = c(result, paste0("  ", paste(cells, collapse = " & "), " \\\\"))
+  }
+  ## Return
+  result
+}
+
 #' Resolve xtra table LaTeX renderer configuration
 #'
 #' @param x A validated \code{xtra_table} object.
@@ -1116,7 +1284,6 @@ set_latex_math_style_exponents = function(
 #' @export
 render_latex = function(x) {
   .xtraValidateObject(x)
-
   config = .xtraResolveLatexConfiguration(x)
   alignment = if (is.null(config$alignment)) {
     paste0(.xtraResolveLatexAlignment(x), collapse = "")
@@ -1127,13 +1294,8 @@ render_latex = function(x) {
   lines = character()
 
   if (config$floating) {
-    placement = if (is.null(config$tablePlacement)) "" else {
-      paste0("[", config$tablePlacement, "]")
-    }
-    lines = c(
-      lines,
-      paste0("\\begin{", config$floatingEnvironment, "}", placement)
-    )
+    placement = if (is.null(config$tablePlacement)) "" else paste0("[", config$tablePlacement, "]")
+    lines = c(lines, paste0("\\begin{", config$floatingEnvironment, "}", placement))
     if (!is.null(config$environments)) {
       for (environment in config$environments) {
         if (environment == "") {
@@ -1146,10 +1308,7 @@ render_latex = function(x) {
       }
     }
   }
-
-  if (!is.null(config$tableCommands)) {
-    lines = c(lines, config$tableCommands)
-  }
+  if (!is.null(config$tableCommands)) lines = c(lines, config$tableCommands)
   if (!is.null(x$table$caption) && config$captionPosition == "top") {
     lines = c(lines, paste0("\\caption{", config$sanitizeText(x$table$caption), "}"))
   }
@@ -1157,35 +1316,37 @@ render_latex = function(x) {
     lines = c(lines, paste0("\\label{", config$sanitizeText(x$table$label), "}"))
   }
 
-  lines = c(
-    lines,
-    paste0("\\begin{tabular}{", alignment, "}"),
-    "  \\hline"
-  )
-
+  lines = c(lines, paste0("\\begin{tabular}{", alignment, "}"))
+  if (-1L %in% x$table$rules$positions) {
+    lines = c(lines, .xtraLatexRule(-1L, nrow(x$data), x$table$rules$style))
+  }
+  lines = c(lines, .xtraLatexHeadingRows(x, "before", config))
   if (x$table$includeColumnNames) {
     headings = colnames(x$data)
+    headings = config$sanitizeColumnNames(headings)
+    if (x$table$rotateColumnNames) headings = paste0("\\begin{sideways}", headings, "\\end{sideways}")
+    if (x$table$includeRowNames) headings = c("", headings)
+    lines = c(lines, paste0("  ", paste(headings, collapse = " & "), " \\\\"))
+  }
+  lines = c(lines, .xtraLatexHeadingRows(x, "after", config))
+  hasHeadingRegion = x$table$includeColumnNames || length(x$table$headingRows) > 0L
+  ## Boundary zero follows the heading region and is omitted when no headings exist.
+  if (hasHeadingRegion && 0L %in% x$table$rules$positions) {
+    lines = c(lines, .xtraLatexRule(0L, nrow(x$data), x$table$rules$style))
+  }
+  for (i in seq_len(nrow(x$data))) {
+    row = cells[i, , drop = TRUE]
     if (x$table$includeRowNames) {
-      headings = c("", headings)
+      rowName = config$sanitizeRowNames(rownames(x$data)[i])
+      if (x$table$rotateRowNames) rowName = paste0("\\begin{sideways}", rowName, "\\end{sideways}")
+      row = c(rowName, row)
     }
-    lines = c(
-      lines,
-      paste0("  ", paste(config$sanitizeColumnNames(headings), collapse = " & "), " \\\\"),
-      "  \\hline"
-    )
-  }
-
-  if (nrow(x$data) > 0L) {
-    for (i in seq_len(nrow(x$data))) {
-      row = cells[i, , drop = TRUE]
-      if (x$table$includeRowNames) {
-        row = c(config$sanitizeRowNames(rownames(x$data)[i]), row)
-      }
-      lines = c(lines, paste0("  ", paste(row, collapse = " & "), " \\\\"))
+    lines = c(lines, paste0("  ", paste(row, collapse = " & "), " \\\\"))
+    if (i %in% x$table$rules$positions) {
+      lines = c(lines, .xtraLatexRule(i, nrow(x$data), x$table$rules$style))
     }
   }
-
-  lines = c(lines, "  \\hline", "\\end{tabular}")
+  lines = c(lines, "\\end{tabular}")
 
   if (!is.null(x$table$caption) && config$captionPosition == "bottom") {
     lines = c(lines, paste0("\\caption{", config$sanitizeText(x$table$caption), "}"))
@@ -1193,18 +1354,14 @@ render_latex = function(x) {
   if (!is.null(x$table$label) && config$captionPosition == "bottom") {
     lines = c(lines, paste0("\\label{", config$sanitizeText(x$table$label), "}"))
   }
-
   if (config$floating) {
     if (!is.null(config$environments)) {
       for (environment in rev(config$environments)) {
-        if (environment != "" && environment != "center") {
-          lines = c(lines, paste0("\\end{", environment, "}"))
-        }
+        if (environment != "" && environment != "center") lines = c(lines, paste0("\\end{", environment, "}"))
       }
     }
     lines = c(lines, paste0("\\end{", config$floatingEnvironment, "}"))
   }
-
   ## Return
   paste(lines, collapse = "\n")
 }
@@ -1365,6 +1522,28 @@ render_latex = function(x) {
   result
 }
 
+#' Render structured HTML heading rows
+#' @param x A validated \code{xtra_table} object.
+#' @param position Heading-row position.
+#' @return Character vector of rendered HTML lines.
+#' @keywords internal
+.xtraHtmlHeadingRows = function(x, position) {
+  rows = x$table$headingRows[vapply(x$table$headingRows, function(row) {
+    row$position == position
+  }, logical(1))]
+  result = character()
+  for (row in rows) {
+    result = c(result, "    <tr class=\"xtra-heading-row\">")
+    for (i in seq_along(row$labels)) {
+      result = c(result, paste0("      <th colspan=\"", row$spans[i], "\">",
+        .xtraEscapeHtml(row$labels[i]), "</th>"))
+    }
+    result = c(result, "    </tr>")
+  }
+  ## Return
+  result
+}
+
 #' Render an xtra table as HTML
 #'
 #' Renders a validated \code{xtra_table} object as a deterministic HTML table
@@ -1400,70 +1579,48 @@ render_latex = function(x) {
 #' @export
 render_html = function(x) {
   .xtraValidateObject(x)
-
-  if (length(x$renderers$html) != 0L) {
-    stop(
-      "Renderer-specific HTML settings are not supported yet.",
-      call. = FALSE
-    )
-  }
-
+  if (length(x$renderers$html) != 0L) stop("Renderer-specific HTML settings are not supported yet.", call. = FALSE)
   alignment = .xtraResolveHtmlAlignment(x)
   cells = .xtraFormatHtmlCells(x)
-  tableTag = if (is.null(x$table$label)) {
-    "<table>"
-  } else {
-    paste0("<table id=\"", .xtraEscapeHtml(x$table$label), "\">")
-  }
+  tableTag = if (is.null(x$table$label)) "<table>" else paste0("<table id=\"", .xtraEscapeHtml(x$table$label), "\">")
   lines = tableTag
+  if (!is.null(x$table$caption)) lines = c(lines, paste0("  <caption>", .xtraEscapeHtml(x$table$caption), "</caption>"))
 
-  if (!is.null(x$table$caption)) {
-    lines = c(
-      lines,
-      paste0("  <caption>", .xtraEscapeHtml(x$table$caption), "</caption>")
-    )
-  }
-
-  if (x$table$includeColumnNames) {
-    headings = colnames(x$data)
-    if (x$table$includeRowNames) {
-      headings = c("", headings)
+  if (x$table$includeColumnNames || length(x$table$headingRows) > 0L) {
+    lines = c(lines, "  <thead>", .xtraHtmlHeadingRows(x, "before"))
+    if (x$table$includeColumnNames) {
+      headings = colnames(x$data)
+      if (x$table$includeRowNames) headings = c("", headings)
+      headingClass = if (x$table$rotateColumnNames) " class=\"xtra-rotated\"" else ""
+      lines = c(lines, "    <tr>")
+      for (heading in headings) lines = c(lines, paste0("      <th", headingClass, ">", .xtraEscapeHtml(heading), "</th>"))
+      lines = c(lines, "    </tr>")
     }
-    lines = c(lines, "  <thead>", "    <tr>")
-    for (heading in headings) {
-      lines = c(
-        lines,
-        paste0("      <th>", .xtraEscapeHtml(heading), "</th>")
-      )
-    }
-    lines = c(lines, "    </tr>", "  </thead>")
+    lines = c(lines, .xtraHtmlHeadingRows(x, "after"), "  </thead>")
   }
 
   lines = c(lines, "  <tbody>")
-  if (nrow(x$data) > 0L) {
-    for (i in seq_len(nrow(x$data))) {
-      row = cells[i, , drop = TRUE]
-      rowAlignment = alignment
-      if (x$table$includeRowNames) {
-        row = c(.xtraEscapeHtml(rownames(x$data)[i]), row)
-      }
-
-      lines = c(lines, "    <tr>")
-      for (j in seq_along(row)) {
-        lines = c(
-          lines,
-          paste0(
-            "      <td align=\"", rowAlignment[j], "\">",
-            row[j],
-            "</td>"
-          )
-        )
-      }
-      lines = c(lines, "    </tr>")
+  for (i in seq_len(nrow(x$data))) {
+    row = cells[i, , drop = TRUE]
+    rowAlignment = alignment
+    if (x$table$includeRowNames) row = c(.xtraEscapeHtml(rownames(x$data)[i]), row)
+    defaultRules = identical(
+      x$table$rules,
+      list(positions = c(-1L, 0L, nrow(x$data)), style = "standard")
+    )
+    rowClass = if (!defaultRules && i %in% x$table$rules$positions) {
+      " class=\"xtra-rule-after\""
+    } else {
+      ""
     }
+    lines = c(lines, paste0("    <tr", rowClass, ">"))
+    for (j in seq_along(row)) {
+      cellClass = if (j == 1L && x$table$includeRowNames && x$table$rotateRowNames) " class=\"xtra-rotated\"" else ""
+      lines = c(lines, paste0("      <td", cellClass, " align=\"", rowAlignment[j], "\">", row[j], "</td>"))
+    }
+    lines = c(lines, "    </tr>")
   }
   lines = c(lines, "  </tbody>", "</table>")
-
   ## Return
   paste(lines, collapse = "\n")
 }
