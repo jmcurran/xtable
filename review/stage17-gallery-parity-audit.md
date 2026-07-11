@@ -137,3 +137,13 @@ and the exact parallel vignette remain assigned to Stage 17.13.
 
 The seven-stage roadmap is complete. The separate finish/tag/merge workflow is
 not part of Stage 17.13.
+
+## Stage 18.1: exact parallel gallery audit
+
+The Stage 17 API remains sufficient for the full parallel vignette. Stage 18.1
+classified 64 original setup or output examples and established a section-complete
+`xtraTableGallery.Rnw` skeleton. No new public API is required. Historical-only
+cases will be explained rather than reproduced through legacy attribute mutation.
+The full implementation remains Stage 18.2, followed by build and visual validation
+in Stage 18.3.
+

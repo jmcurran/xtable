@@ -9,100 +9,245 @@
 \begin{document}
 \maketitle
 
-This vignette runs in parallel with \texttt{xtableGallery.Rnw}. It expresses
-its table capabilities through the side-effect-free \texttt{xtra\_table} API.
+This Stage 18.1 skeleton preserves the section order of
+\texttt{xtableGallery.Rnw}. Stage 18.2 will replace the audit markers with
+parallel \texttt{xtra\_table} examples.
 
 <<setup, include=FALSE>>=
 library(xtable)
 data(tli)
 @
 
-\section{Basic tables and formatting}
-<<basic, results='asis'>>=
-cat(xtra_table(tli[1:10, ]) |> render_latex())
-@
+\section{Introduction}
 
-<<formatting, results='asis'>>=
-cat(xtra_table(tli[1:10, ]) |>
-      omit_row_names() |>
-      format_digits(c(0, 0, 0, 0, 0)) |>
-      render_latex())
-@
+% STAGE18-EXAMPLE: E01
+% Stage 18.2 implementation placeholder.
 
-\section{Statistical sources}
-<<models, results='asis'>>=
-fit <- lm(mpg ~ wt + hp, data = mtcars)
-cat(xtra_table(fit) |>
-      set_latex_sanitizers(columnNames = identity) |>
-      render_latex())
-@
+\section{Gallery}
 
-\section{Flat tables}
-<<ftable, results='asis'>>=
-tbl <- ftable(mtcars$cyl, mtcars$vs, mtcars$am, mtcars$gear,
-              row.vars = c(2, 4), col.vars = c(1, 3))
-cat(xtra_table(tbl, ftableMethod = "compact") |>
-      set_horizontal_rules(c(-1, nrow(xtra_table(tbl, ftableMethod = "compact")$data)),
-                           style = "booktabs") |>
-      render_latex())
-@
+\subsection{Data frame}
 
-\section{Rules, headings and sanitisation}
-<<structure, results='asis'>>=
-cohort <- table(
-  Grade3 = c("A", "B", "B", "A"),
-  Grade6 = c("A", "A", "B", "B")
-)
-cat(xtra_table(cohort) |>
-      omit_col_names() |>
-      add_heading_row(c("", "Grade 6"), c(1, 2)) |>
-      add_heading_row(c("Grade 3", "A", "B"), c(1, 1, 1)) |>
-      set_horizontal_rules(c(-1, 0, nrow(cohort)), "booktabs") |>
-      render_latex())
-@
+% STAGE18-EXAMPLE: E02
+% Stage 18.2 implementation placeholder.
 
-\section{Advanced LaTeX structures}
-<<longtable, results='asis'>>=
-large <- matrix(rnorm(1000), ncol = 10)
-cat(xtra_table(large) |>
-      set_caption("A longtable spanning several pages") |>
-      set_latex_tabular_environment("longtable") |>
-      set_latex_longtable_continuation() |>
-      set_horizontal_rules(c(-1, 0)) |>
-      render_latex())
-@
+\subsection{Matrix}
 
-<<sideways, results='asis'>>=
-cat(xtra_table(large[1:30, ]) |>
-      set_caption("A sideways table") |>
-      set_latex_floating_environment("sidewaystable") |>
-      render_latex())
-@
+% STAGE18-EXAMPLE: E03
+% Stage 18.2 implementation placeholder.
 
-<<scaled, results='asis'>>=
-cat(xtra_table(large[1:20, ]) |>
-      set_latex_scalebox(0.7) |>
-      render_latex())
-@
+\subsection{aov}
 
-<<width, results='asis'>>=
-widthData <- data.frame(
-  One = c("item 1", "A"), Two = c("item 2", "B"),
-  Three = c("item 3", "C"), Four = c("item 4", "D")
-)
-cat(xtra_table(widthData) |>
-      set_latex_alignment("|l|X|l|l|l|") |>
-      set_latex_tabular_environment("tabularx") |>
-      set_latex_width("\\textwidth") |>
-      render_latex())
-@
+% STAGE18-EXAMPLE: E04
+% Stage 18.2 implementation placeholder.
 
-\section{Output workflow}
-<<output>>=
-object <- xtra_table(tli[1:5, ])
-captured <- print_xtra_table(object, printResults = FALSE)
-latexObject <- as_latex(object)
-class(latexObject)
-@
+\subsection{lm}
+
+% STAGE18-EXAMPLE: E05
+% Stage 18.2 implementation placeholder.
+
+\subsubsection{Anova table (one model)}
+
+% STAGE18-EXAMPLE: E06
+% Stage 18.2 implementation placeholder.
+
+\subsubsection{Anova table (two models)}
+
+% STAGE18-EXAMPLE: E07
+% Stage 18.2 implementation placeholder.
+
+\subsubsection{Anova list}
+
+% STAGE18-EXAMPLE: E08
+% STAGE18-EXAMPLE: E09
+% Stage 18.2 implementation placeholder.
+
+\subsection{glm}
+
+% STAGE18-EXAMPLE: E10
+% Stage 18.2 implementation placeholder.
+
+\subsubsection{Analysis of deviance}
+
+% STAGE18-EXAMPLE: E11
+% Stage 18.2 implementation placeholder.
+
+\subsection{prcomp}
+
+% STAGE18-EXAMPLE: E12
+% STAGE18-EXAMPLE: E13
+% Stage 18.2 implementation placeholder.
+
+\subsection{Time series}
+
+% STAGE18-EXAMPLE: E14
+% Stage 18.2 implementation placeholder.
+
+\subsection{Flat tables}
+
+% STAGE18-EXAMPLE: E15
+% STAGE18-EXAMPLE: E16
+% STAGE18-EXAMPLE: E17
+% STAGE18-EXAMPLE: E18
+% STAGE18-EXAMPLE: E19
+% STAGE18-EXAMPLE: E20
+% Stage 18.2 implementation placeholder.
+
+\section{Automatic formatting}
+
+\subsection{Suggest alignment, digits, and display}
+
+% STAGE18-EXAMPLE: E21
+% STAGE18-EXAMPLE: E22
+% Stage 18.2 implementation placeholder.
+
+\subsection{Shorthand notation}
+
+% STAGE18-EXAMPLE: E23
+% STAGE18-EXAMPLE: E24
+% Stage 18.2 implementation placeholder.
+
+\subsection{Math-Style Exponents}
+
+% STAGE18-EXAMPLE: E25
+% Stage 18.2 implementation placeholder.
+
+\section{Sanitization}
+
+% STAGE18-EXAMPLE: E26
+% STAGE18-EXAMPLE: E27
+% STAGE18-EXAMPLE: E28
+% STAGE18-EXAMPLE: E29
+% Stage 18.2 implementation placeholder.
+
+\subsection{Markup in tables}
+
+% STAGE18-EXAMPLE: E30
+% STAGE18-EXAMPLE: E31
+% Stage 18.2 implementation placeholder.
+
+\section{Format examples}
+
+\subsection{Adding a centering environment}
+
+% STAGE18-EXAMPLE: E32
+% Stage 18.2 implementation placeholder.
+
+\subsection{Column alignment}
+
+% STAGE18-EXAMPLE: E33
+% Stage 18.2 implementation placeholder.
+
+\subsubsection{Left aligned strings with column lines}
+
+% STAGE18-EXAMPLE: E34
+% Stage 18.2 implementation placeholder.
+
+\subsubsection{Fixed width columns}
+
+% STAGE18-EXAMPLE: E35
+% Stage 18.2 implementation placeholder.
+
+\subsection{Number of digits}
+
+% STAGE18-EXAMPLE: E36
+% STAGE18-EXAMPLE: E37
+% STAGE18-EXAMPLE: E38
+% Stage 18.2 implementation placeholder.
+
+\subsection{Suppress row/column names}
+
+\subsubsection{Suppress row names}
+
+% STAGE18-EXAMPLE: E39
+% STAGE18-EXAMPLE: E40
+% STAGE18-EXAMPLE: E41
+% Stage 18.2 implementation placeholder.
+
+\subsubsection{Suppress column names}
+
+% STAGE18-EXAMPLE: E42
+% STAGE18-EXAMPLE: E43
+% Stage 18.2 implementation placeholder.
+
+\subsubsection{Suppress row and column names}
+
+% STAGE18-EXAMPLE: E44
+% Stage 18.2 implementation placeholder.
+
+\subsection{Rotate row/column names}
+
+% STAGE18-EXAMPLE: E45
+% Stage 18.2 implementation placeholder.
+
+\subsection{Horizontal lines}
+
+\subsubsection{Line locations}
+
+% STAGE18-EXAMPLE: E46
+% Stage 18.2 implementation placeholder.
+
+\subsubsection{Line styles}
+
+% STAGE18-EXAMPLE: E47
+% STAGE18-EXAMPLE: E48
+% Stage 18.2 implementation placeholder.
+
+\subsection{Table level commands}
+
+% STAGE18-EXAMPLE: E49
+% STAGE18-EXAMPLE: E50
+% Stage 18.2 implementation placeholder.
+
+\subsection{Long tables}
+
+% STAGE18-EXAMPLE: E51
+% STAGE18-EXAMPLE: E52
+% Stage 18.2 implementation placeholder.
+
+\subsection{Use of \code{add.to.row} argument}
+
+% STAGE18-EXAMPLE: E53
+% STAGE18-EXAMPLE: E54
+% STAGE18-EXAMPLE: E55
+% Stage 18.2 implementation placeholder.
+
+\subsection{Sideways tables}
+
+% STAGE18-EXAMPLE: E56
+% Stage 18.2 implementation placeholder.
+
+\subsection{Rescaled tables}
+
+% STAGE18-EXAMPLE: E57
+% Stage 18.2 implementation placeholder.
+
+\subsection{Aligning fixed width columns}
+
+% STAGE18-EXAMPLE: E58
+% Stage 18.2 implementation placeholder.
+
+\subsection{Table width}
+
+% STAGE18-EXAMPLE: E59
+% Stage 18.2 implementation placeholder.
+
+\subsection{Using \texttt{glue} to create captions}
+
+% STAGE18-EXAMPLE: E60
+% STAGE18-EXAMPLE: E61
+% Stage 18.2 implementation placeholder.
+
+\section{Suppressing printing}
+
+% STAGE18-EXAMPLE: E62
+% STAGE18-EXAMPLE: E63
+% Stage 18.2 implementation placeholder.
+
+\section{Acknowledgements}
+
+\section{Session information}
+
+% STAGE18-EXAMPLE: E64
+% Stage 18.2 implementation placeholder.
 
 \end{document}
