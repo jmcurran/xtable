@@ -1,253 +1,650 @@
+%\VignetteIndexEntry{xtra_table Gallery}
+%\VignetteDepends{xtable}
+%\VignetteKeywords{LaTeX, HTML, table}
+%\VignettePackage{xtable}
+% !Rnw weave = knitr
+% \VignetteEngine{knitr::knitr}
 \documentclass{article}
+\usepackage[a4paper,height=24cm]{geometry}
+\usepackage{array}
 \usepackage{booktabs}
 \usepackage{longtable}
+\usepackage{parskip}
 \usepackage{rotating}
-\usepackage{graphicx}
 \usepackage{tabularx}
-\title{The xtra table gallery}
-\author{xtable maintainers}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\titleformat\subsubsection{\bfseries\itshape}{}{0pt}{}
+\newcommand\p{\vspace{2ex}}
+\newcommand\code[1]{\texttt{#1}}
+\newcommand\pkg[1]{\textbf{#1}}
+\setcounter{tocdepth}{2}
 \begin{document}
-\maketitle
 
-This Stage 18.1 skeleton preserves the section order of
-\texttt{xtableGallery.Rnw}. Stage 18.2 will replace the audit markers with
-parallel \texttt{xtra\_table} examples.
+\title{The \pkg{xtra\_table} Gallery}
+\author{xtable maintainers}
+\maketitle
+\tableofcontents
+\newpage
 
 <<setup, include=FALSE>>=
+library(knitr)
+opts_chunk$set(fig.path = "figdir/fig", echo = TRUE)
+set.seed(1234)
 library(xtable)
 data(tli)
 @
 
 \section{Introduction}
 
+This document is a parallel gallery for the verb-based \code{xtra\_table}
+interface. It follows the structure of \code{xtableGallery.Rnw} while using
+renderer-independent table objects and explicit rendering functions.
+
 % STAGE18-EXAMPLE: E01
-% Stage 18.2 implementation placeholder.
+<<e01, results='asis'>>=
+firstTable = xtra_table(tli[1:10, ])
+cat(render_latex(firstTable))
+@
 
 \section{Gallery}
-
 \subsection{Data frame}
 
 % STAGE18-EXAMPLE: E02
-% Stage 18.2 implementation placeholder.
+<<e02, results='asis'>>=
+cat(render_latex(xtra_table(tli[1:10, ])))
+@
 
 \subsection{Matrix}
 
 % STAGE18-EXAMPLE: E03
-% Stage 18.2 implementation placeholder.
+<<e03, results='asis'>>=
+designMatrix = model.matrix(~ sex * grade, data = tli[1:10, ])
+designTable = xtra_table(designMatrix) |>
+  format_digits(0)
+cat(render_latex(designTable))
+@
 
+\newpage
 \subsection{aov}
 
 % STAGE18-EXAMPLE: E04
-% Stage 18.2 implementation placeholder.
+<<e04, results='asis'>>=
+fm1 = aov(tlimth ~ sex + ethnicty + grade + disadvg, data = tli)
+cat(render_latex(xtra_table(fm1)))
+@
 
 \subsection{lm}
 
 % STAGE18-EXAMPLE: E05
-% Stage 18.2 implementation placeholder.
+<<e05, results='asis'>>=
+fm2 = lm(tlimth ~ sex * ethnicty, data = tli)
+cat(render_latex(xtra_table(fm2)))
+@
 
 \subsubsection{Anova table (one model)}
 
 % STAGE18-EXAMPLE: E06
-% Stage 18.2 implementation placeholder.
+<<e06, results='asis'>>=
+cat(render_latex(xtra_table(anova(fm2))))
+@
 
 \subsubsection{Anova table (two models)}
 
 % STAGE18-EXAMPLE: E07
-% Stage 18.2 implementation placeholder.
+<<e07, results='asis'>>=
+fm2b = lm(tlimth ~ ethnicty, data = tli)
+cat(render_latex(xtra_table(anova(fm2b, fm2))))
+@
 
 \subsubsection{Anova list}
 
 % STAGE18-EXAMPLE: E08
-% STAGE18-EXAMPLE: E09
-% Stage 18.2 implementation placeholder.
+<<e08>>=
+Block = gl(8, 4)
+A = factor(rep(c(0, 1), 16))
+B = factor(c(0,0,1,1,0,0,1,1,0,1,0,1,1,0,1,0,
+             0,0,1,1,0,0,1,1,0,0,1,1,0,0,1,1))
+C = factor(c(0,1,1,0,1,0,0,1,0,0,1,1,0,0,1,1,
+             0,1,0,1,1,0,1,0,0,0,1,1,1,1,0,0))
+Yield = c(101,373,398,291,312,106,265,450,106,306,324,449,272,89,407,338,
+          87,324,279,471,323,128,423,334,131,103,445,437,324,361,302,272)
+aovData = data.frame(Block, A, B, C, Yield)
+oldContrasts = getOption("contrasts")
+options(contrasts = c("contr.helmert", "contr.poly"))
+fit = aov(Yield ~ A * B * C + Error(Block), data = aovData)
+options(contrasts = oldContrasts)
+@
 
+% STAGE18-EXAMPLE: E09
+<<e09, results='asis'>>=
+cat(render_latex(xtra_table(fit)))
+@
+
+\newpage
 \subsection{glm}
 
 % STAGE18-EXAMPLE: E10
-% Stage 18.2 implementation placeholder.
+<<e10, results='asis'>>=
+fm3 = glm(disadvg ~ ethnicty * grade, data = tli, family = binomial)
+cat(render_latex(xtra_table(fm3)))
+@
 
 \subsubsection{Analysis of deviance}
 
 % STAGE18-EXAMPLE: E11
-% Stage 18.2 implementation placeholder.
+<<e11, results='asis'>>=
+cat(render_latex(xtra_table(anova(fm3))))
+@
 
 \subsection{prcomp}
 
 % STAGE18-EXAMPLE: E12
-% STAGE18-EXAMPLE: E13
-% Stage 18.2 implementation placeholder.
+<<e12, results='asis'>>=
+pr1 = prcomp(USArrests)
+cat(render_latex(xtra_table(pr1)))
+@
 
+% STAGE18-EXAMPLE: E13
+<<e13, results='asis'>>=
+cat(render_latex(xtra_table(summary(pr1))))
+@
+
+\newpage
 \subsection{Time series}
 
 % STAGE18-EXAMPLE: E14
-% Stage 18.2 implementation placeholder.
+<<e14, results='asis'>>=
+tempTs = ts(cumsum(1 + round(rnorm(100), 0)),
+            start = c(1954, 7), frequency = 12)
+tempTable = xtra_table(tempTs) |>
+  format_digits(0)
+cat(render_latex(tempTable))
+@
 
 \subsection{Flat tables}
+\label{sec:flat-tables}
+
+Flat tables are accepted directly. The \code{ftableMethod} argument selects
+the same compactness choices used by the historical specialised interface.
 
 % STAGE18-EXAMPLE: E15
+<<e15>>=
+data(mtcars)
+mtcars$cyl = factor(mtcars$cyl, levels = c(4, 6, 8),
+                    labels = c("four", "six", "eight"))
+tbl = ftable(mtcars$cyl, mtcars$vs, mtcars$am, mtcars$gear,
+             row.vars = c(2, 4),
+             dnn = c("Cylinders", "V/S", "Transmission", "Gears"))
+tbl
+@
+
 % STAGE18-EXAMPLE: E16
+The original gallery inspects an intermediate \code{xtableFtable} object.
+The parallel API deliberately hides that renderer-specific representation;
+users construct an \code{xtra\_table} directly from the \code{ftable}.
+
 % STAGE18-EXAMPLE: E17
+<<e17, results='asis'>>=
+cat(render_latex(xtra_table(tbl, ftableMethod = "non.compact")))
+@
+
 % STAGE18-EXAMPLE: E18
+<<e18, results='asis'>>=
+flatColumnCompact = xtra_table(tbl, ftableMethod = "col.compact") |>
+  set_name_rotation(rowNames = TRUE)
+cat(render_latex(flatColumnCompact))
+@
+
 % STAGE18-EXAMPLE: E19
+<<e19, results='asis'>>=
+flatCompact = xtra_table(tbl, ftableMethod = "compact") |>
+  set_horizontal_rules(c(-1, 0, nrow(tbl)),
+                       style = "booktabs")
+cat(render_latex(flatCompact))
+@
+
 % STAGE18-EXAMPLE: E20
-% Stage 18.2 implementation placeholder.
+<<e20, results='asis'>>=
+italic = function(x) paste0("{\\emph{", x, "}}")
+large = function(x) paste0("{\\Large ", x, "}")
+bold = function(x) paste0("{\\bfseries ", x, "}")
+flatStyled = xtra_table(tbl, ftableMethod = "row.compact") |>
+  set_latex_sanitizers(text = identity,
+                       rowNames = large,
+                       columnNames = bold) |>
+  set_name_rotation(rowNames = TRUE, columnNames = TRUE)
+cat(render_latex(flatStyled))
+@
 
+\newpage
 \section{Automatic formatting}
-
 \subsection{Suggest alignment, digits, and display}
 
+The parallel constructor stores sensible defaults without requiring mutation of
+legacy attributes.
+
 % STAGE18-EXAMPLE: E21
+<<e21, results='asis'>>=
+data(mtcars)
+dat = mtcars[1:3, 1:6]
+autoTable = xtra_table(dat)
+cat(render_latex(autoTable))
+@
+
 % STAGE18-EXAMPLE: E22
-% Stage 18.2 implementation placeholder.
+The historical \code{xalign()}, \code{xdigits()}, and \code{xdisplay()}
+functions mutate \code{xtable} attributes. Their parallel equivalents are the
+explicit verbs \code{set\_alignment()}, \code{format\_digits()}, and
+\code{set\_display()}.
 
 \subsection{Shorthand notation}
 
 % STAGE18-EXAMPLE: E23
+The historical \code{auto = TRUE} shorthand is intentionally not reproduced.
+The constructor defaults and explicit formatting verbs make the resulting state
+visible in the pipeline.
+
 % STAGE18-EXAMPLE: E24
-% Stage 18.2 implementation placeholder.
+Likewise, there is no mutating \code{autoformat()} equivalent for
+\code{xtra\_table}; the object is transformed by ordinary verbs and returned.
 
 \subsection{Math-Style Exponents}
 
 % STAGE18-EXAMPLE: E25
-% Stage 18.2 implementation placeholder.
+<<e25, results='asis'>>=
+exponentTable = xtra_table(data.frame(
+  text = c("foo", "bar"),
+  googols = c(10e10, 50e10),
+  small = c(8e-24, 7e-5),
+  row.names = c("A", "B")
+)) |>
+  set_display(c("string", "general", "general")) |>
+  set_latex_math_style_exponents("dollar")
+cat(render_latex(exponentTable))
+@
+
+The modes \code{"ensuremath"} and \code{"UTF-8"} are also available.
 
 \section{Sanitization}
 
 % STAGE18-EXAMPLE: E26
-% STAGE18-EXAMPLE: E27
-% STAGE18-EXAMPLE: E28
-% STAGE18-EXAMPLE: E29
-% Stage 18.2 implementation placeholder.
+<<e26, results='asis'>>=
+insane = data.frame(
+  Name = c("Ampersand", "Greater than", "Less than", "Underscore",
+           "Per cent", "Dollar", "Backslash", "Hash", "Caret", "Tilde",
+           "Left brace", "Right brace"),
+  Character = I(c("&", ">", "<", "_", "%", "$", "\\", "#", "^", "~", "{", "}"))
+)
+colnames(insane)[2] = paste(insane[, 2], collapse = "")
+cat(render_latex(xtra_table(insane)))
+@
 
+% STAGE18-EXAMPLE: E27
+<<e27, results='asis'>>=
+underscoreOnly = function(x) gsub("_", "\\\\_", x, fixed = TRUE)
+wantTex = xtra_table(data.frame(Column = paste0("Value_is $10^{-", 1:3, "}$"))) |>
+  set_latex_sanitizers(text = underscoreOnly)
+cat(render_latex(wantTex))
+@
+
+% STAGE18-EXAMPLE: E28
+<<e28>>=
+dat = mtcars[1:3, 1:6]
+largeBold = function(x) paste0("{\\Large{\\bfseries ", x, "}}")
+italicNames = function(x) paste0("{\\emph{ ", x, "}}")
+@
+
+% STAGE18-EXAMPLE: E29
+<<e29, results='asis'>>=
+sanitizedNames = xtra_table(dat) |>
+  set_latex_sanitizers(rowNames = italicNames,
+                       columnNames = largeBold) |>
+  set_horizontal_rules(c(-1, 0, nrow(dat)), style = "booktabs")
+cat(render_latex(sanitizedNames))
+@
+
+\newpage
 \subsection{Markup in tables}
 
 % STAGE18-EXAMPLE: E30
+<<e30, results='asis'>>=
+markupMatrix = round(matrix(c(0.9, 0.89, 200, 0.045, 2.0), nrow = 1), 4)
+rownames(markupMatrix) = "$y_{t-1}$"
+colnames(markupMatrix) = c("$R^2$", "$\\bar{x}$", "F-stat", "S.E.E", "DW")
+markupTable = xtra_table(markupMatrix) |>
+  set_latex_sanitizers(text = identity,
+                       rowNames = identity,
+                       columnNames = identity)
+cat(render_latex(markupTable))
+@
+
 % STAGE18-EXAMPLE: E31
-% Stage 18.2 implementation placeholder.
+<<e31, results='asis'>>=
+money = matrix(c("$1,000", "$900", "$100"), ncol = 3,
+               dimnames = list("$\\alpha$",
+                               c("Income (US$)", "Expenses (US$)", "Profit (US$)")))
+moneyTable = xtra_table(money) |>
+  set_latex_sanitizers(rowNames = identity)
+cat(render_latex(moneyTable))
+@
 
 \section{Format examples}
-
 \subsection{Adding a centering environment}
 
 % STAGE18-EXAMPLE: E32
-% Stage 18.2 implementation placeholder.
+<<e32, results='asis'>>=
+centered = xtra_table(anova(fm3)) |>
+  set_caption("latex environments = center") |>
+  set_latex_floating(TRUE) |>
+  set_latex_environments("center")
+cat(render_latex(centered))
+@
 
+\newpage
 \subsection{Column alignment}
 
 % STAGE18-EXAMPLE: E33
-% Stage 18.2 implementation placeholder.
+<<e33, results='asis'>>=
+tliTable = xtra_table(tli[1:10, ]) |>
+  set_latex_alignment("rrrrrr")
+cat(render_latex(tliTable))
+@
 
 \subsubsection{Left aligned strings with column lines}
 
 % STAGE18-EXAMPLE: E34
-% Stage 18.2 implementation placeholder.
+<<e34, results='asis'>>=
+ruledTable = tliTable |>
+  set_latex_alignment("|rrl|l|lr|")
+cat(render_latex(ruledTable))
+@
 
 \subsubsection{Fixed width columns}
 
 % STAGE18-EXAMPLE: E35
-% Stage 18.2 implementation placeholder.
+<<e35, results='asis'>>=
+fixedWidth = tliTable |>
+  set_latex_alignment("|rr|lp{3cm}l|r|")
+cat(render_latex(fixedWidth))
+@
 
+\newpage
 \subsection{Number of digits}
 
 % STAGE18-EXAMPLE: E36
+<<e36, results='asis'>>=
+digitsAll = fixedWidth |>
+  set_display(c("integer", "string", "string", "integer", "fixed")) |>
+  format_digits(3)
+cat(render_latex(digitsAll))
+@
+
 % STAGE18-EXAMPLE: E37
+<<e37, results='asis'>>=
+digitsColumns = fixedWidth |>
+  format_digits(1:ncol(tli))
+cat(render_latex(digitsColumns))
+@
+
 % STAGE18-EXAMPLE: E38
-% Stage 18.2 implementation placeholder.
+<<e38, results='asis'>>=
+digitMatrix = matrix(0:4, nrow = 10, ncol = ncol(tli))
+digitsCells = fixedWidth |>
+  format_digits(digitMatrix)
+cat(render_latex(digitsCells))
+@
 
+\newpage
 \subsection{Suppress row/column names}
-
 \subsubsection{Suppress row names}
 
 % STAGE18-EXAMPLE: E39
-% STAGE18-EXAMPLE: E40
-% STAGE18-EXAMPLE: E41
-% Stage 18.2 implementation placeholder.
+<<e39, results='asis'>>=
+withoutRows = xtra_table(tli[1:10, ]) |>
+  omit_row_names()
+cat(render_latex(withoutRows))
+@
 
+% STAGE18-EXAMPLE: E40
+<<e40, results='asis'>>=
+withoutRowsRuled = withoutRows |>
+  set_latex_alignment("|r|r|lp{3cm}l|r|")
+cat(render_latex(withoutRowsRuled))
+@
+
+% STAGE18-EXAMPLE: E41
+The historical gallery reassigns the \code{align} attribute to restore state.
+With immutable-style verbs, the original \code{xtra\_table} object remains
+available unchanged, so no restoration step is required.
+
+\newpage
 \subsubsection{Suppress column names}
 
 % STAGE18-EXAMPLE: E42
+<<e42, results='asis'>>=
+withoutColumns = fixedWidth |>
+  omit_column_names()
+cat(render_latex(withoutColumns))
+@
+
 % STAGE18-EXAMPLE: E43
-% Stage 18.2 implementation placeholder.
+<<e43, results='asis'>>=
+withoutColumnsRules = withoutColumns |>
+  set_horizontal_rules(c(0, nrow(tli[1:10, ])))
+cat(render_latex(withoutColumnsRules))
+@
 
 \subsubsection{Suppress row and column names}
 
 % STAGE18-EXAMPLE: E44
-% Stage 18.2 implementation placeholder.
+<<e44, results='asis'>>=
+withoutNames = fixedWidth |>
+  omit_row_names() |>
+  omit_column_names()
+cat(render_latex(withoutNames))
+@
 
+\newpage
 \subsection{Rotate row/column names}
 
 % STAGE18-EXAMPLE: E45
-% Stage 18.2 implementation placeholder.
+<<e45, results='asis'>>=
+rotatedNames = fixedWidth |>
+  set_name_rotation(rowNames = TRUE, columnNames = TRUE)
+cat(render_latex(rotatedNames))
+@
 
+\newpage
 \subsection{Horizontal lines}
-
 \subsubsection{Line locations}
 
 % STAGE18-EXAMPLE: E46
-% Stage 18.2 implementation placeholder.
+<<e46, results='asis'>>=
+anovaRule = xtra_table(anova(fm3)) |>
+  set_horizontal_rules(1)
+cat(render_latex(anovaRule))
+@
 
 \subsubsection{Line styles}
 
 % STAGE18-EXAMPLE: E47
+The parallel structural model deliberately supports standard and
+\code{booktabs} rules rather than arbitrary injected rule strings. Rule
+positions remain renderer-independent.
+
 % STAGE18-EXAMPLE: E48
-% Stage 18.2 implementation placeholder.
+<<e48, results='asis'>>=
+bktbs = xtra_table(matrix(1:10, ncol = 2)) |>
+  set_horizontal_rules(c(-1, 0, 1, 5), style = "booktabs")
+cat(render_latex(bktbs))
+@
 
 \subsection{Table level commands}
 
 % STAGE18-EXAMPLE: E49
+<<e49, results='asis'>>=
+largeTable = xtra_table(anova(fm3)) |>
+  set_latex_table_commands("\\large")
+cat(render_latex(largeTable))
+@
+
 % STAGE18-EXAMPLE: E50
-% Stage 18.2 implementation placeholder.
+<<e50, results='asis'>>=
+spacedTable = xtra_table(anova(fm3)) |>
+  set_latex_table_commands("\\setlength{\\tabcolsep}{12pt}")
+cat(render_latex(spacedTable))
+@
 
 \subsection{Long tables}
 
 % STAGE18-EXAMPLE: E51
-% STAGE18-EXAMPLE: E52
-% Stage 18.2 implementation placeholder.
+<<e51, results='asis'>>=
+bigMatrix = matrix(rnorm(1000), ncol = 10)
+bigTable = xtra_table(bigMatrix) |>
+  set_caption("A longtable spanning several pages") |>
+  set_latex_tabular_environment("longtable") |>
+  set_horizontal_rules(c(-1, 0))
+cat(render_latex(bigTable))
+@
 
+% STAGE18-EXAMPLE: E52
+<<e52, results='asis'>>=
+continuedTable = bigTable |>
+  set_latex_longtable_continuation(text = "Continued on next page") |>
+  set_horizontal_rules(-1)
+cat(render_latex(continuedTable))
+@
+
+\newpage
 \subsection{Use of \code{add.to.row} argument}
 
 % STAGE18-EXAMPLE: E53
+<<e53>>=
+Grade3 = c("A","B","B","A","B","C","C","D","A","B",
+           "C","C","C","D","B","B","D","C","C","D")
+Grade6 = c("A","A","A","B","B","B","B","B","C","C",
+           "A","C","C","C","D","D","D","D","D","D")
+Cohort = table(Grade3, Grade6)
+Cohort
+@
+
 % STAGE18-EXAMPLE: E54
+<<e54, results='asis'>>=
+cat(render_latex(xtra_table(Cohort)))
+@
+
 % STAGE18-EXAMPLE: E55
-% Stage 18.2 implementation placeholder.
+<<e55, results='asis'>>=
+cohortHeadings = xtra_table(Cohort) |>
+  omit_column_names() |>
+  add_heading_row(c("", "Grade 6"), c(1, 4), position = "before") |>
+  add_heading_row(c("Grade 3", "A", "B", "C", "D"),
+                  c(1, 1, 1, 1, 1), position = "before")
+cat(render_latex(cohortHeadings))
+@
 
 \subsection{Sideways tables}
 
 % STAGE18-EXAMPLE: E56
-% Stage 18.2 implementation placeholder.
+<<e56, results='asis'>>=
+sideTable = xtra_table(bigMatrix[1:30, ]) |>
+  set_caption("A sideways table") |>
+  set_latex_floating(TRUE) |>
+  set_latex_floating_environment("sidewaystable")
+cat(render_latex(sideTable))
+@
+\clearpage
 
 \subsection{Rescaled tables}
 
 % STAGE18-EXAMPLE: E57
-% Stage 18.2 implementation placeholder.
+<<e57, results='asis'>>=
+scaledTable = xtra_table(bigMatrix[1:20, ]) |>
+  set_latex_scalebox(0.7)
+cat(render_latex(scaledTable))
+@
 
 \subsection{Aligning fixed width columns}
 
-% STAGE18-EXAMPLE: E58
-% Stage 18.2 implementation placeholder.
+The \pkg{array} package can define left-, centre-, and right-aligned fixed-width
+column types. The final alignment is supplied directly to the LaTeX renderer.
 
+\newcolumntype{L}[1]{>{\raggedright\let\newline\\
+    \arraybackslash\hspace{0pt}}m{#1}}
+\newcolumntype{C}[1]{>{\centering\let\newline\\
+    \arraybackslash\hspace{0pt}}m{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\let\newline\\
+    \arraybackslash\hspace{0pt}}m{#1}}
+
+% STAGE18-EXAMPLE: E58
+<<e58, results='asis'>>=
+fixedData = data.frame(name = c("A", "B"), right = c(1.4, 34.6),
+                       left = c(1.4, 34.6), text = c("txt1", "txt2"))
+fixedAligned = xtra_table(fixedData) |>
+  omit_row_names() |>
+  set_latex_alignment("|c|R{3cm}|L{3cm}|p{3cm}|")
+cat(render_latex(fixedAligned))
+@
+
+\newpage
 \subsection{Table width}
 
 % STAGE18-EXAMPLE: E59
-% Stage 18.2 implementation placeholder.
+<<e59, results='asis'>>=
+widthData = data.frame(One = c("item 1", "A"), Two = c("item 2", "B"),
+                       Three = c("item 3", "C"), Four = c("item 4", "D"))
+widthTable = xtra_table(widthData) |>
+  set_latex_alignment("|l|X|l|l|l|") |>
+  set_latex_tabular_environment("tabularx") |>
+  set_latex_width("\\textwidth")
+cat(render_latex(widthTable))
+@
 
 \subsection{Using \texttt{glue} to create captions}
 
 % STAGE18-EXAMPLE: E60
-% STAGE18-EXAMPLE: E61
-% Stage 18.2 implementation placeholder.
+A computed caption does not require an additional package. Here it is created
+with base R so that the vignette keeps no optional runtime dependency.
 
+% STAGE18-EXAMPLE: E61
+<<e61, results='asis'>>=
+now = format(as.Date(Sys.Date()), "%d %B, %Y")
+computedCaption = paste("Printed on", now)
+captionTable = xtra_table(Cohort) |>
+  set_caption(computedCaption) |>
+  set_latex_floating(TRUE) |>
+  set_latex_environments("center")
+cat(render_latex(captionTable))
+@
+
+\newpage
 \section{Suppressing printing}
 
 % STAGE18-EXAMPLE: E62
-% STAGE18-EXAMPLE: E63
-% Stage 18.2 implementation placeholder.
+<<e62>>=
+xOut = print_xtra_table(fixedWidth, printResults = FALSE)
+length(xOut)
+@
 
+% STAGE18-EXAMPLE: E63
+<<e63>>=
+xLtx = as_latex(fixedWidth)
+class(xLtx)
+xLtx
+@
+
+\newpage
 \section{Acknowledgements}
+Most examples are parallel adaptations of examples in
+\code{xtableGallery.Rnw}. Historical attribute-mutation examples are described
+rather than imitated because the new API stores table state explicitly.
 
 \section{Session information}
 
 % STAGE18-EXAMPLE: E64
-% Stage 18.2 implementation placeholder.
+<<e64>>=
+sessionInfo()
+@
 
 \end{document}
