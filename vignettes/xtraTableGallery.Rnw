@@ -1,0 +1,108 @@
+\documentclass{article}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{rotating}
+\usepackage{graphicx}
+\usepackage{tabularx}
+\title{The xtra table gallery}
+\author{xtable maintainers}
+\begin{document}
+\maketitle
+
+This vignette runs in parallel with \texttt{xtableGallery.Rnw}. It expresses
+its table capabilities through the side-effect-free \texttt{xtra\_table} API.
+
+<<setup, include=FALSE>>=
+library(xtable)
+data(tli)
+@
+
+\section{Basic tables and formatting}
+<<basic, results='asis'>>=
+cat(xtra_table(tli[1:10, ]) |> render_latex())
+@
+
+<<formatting, results='asis'>>=
+cat(xtra_table(tli[1:10, ]) |>
+      omit_row_names() |>
+      format_digits(c(0, 0, 0, 0, 0)) |>
+      render_latex())
+@
+
+\section{Statistical sources}
+<<models, results='asis'>>=
+fit <- lm(mpg ~ wt + hp, data = mtcars)
+cat(xtra_table(fit) |>
+      set_latex_sanitizers(columnNames = identity) |>
+      render_latex())
+@
+
+\section{Flat tables}
+<<ftable, results='asis'>>=
+tbl <- ftable(mtcars$cyl, mtcars$vs, mtcars$am, mtcars$gear,
+              row.vars = c(2, 4), col.vars = c(1, 3))
+cat(xtra_table(tbl, ftableMethod = "compact") |>
+      set_horizontal_rules(c(-1, nrow(xtra_table(tbl, ftableMethod = "compact")$data)),
+                           style = "booktabs") |>
+      render_latex())
+@
+
+\section{Rules, headings and sanitisation}
+<<structure, results='asis'>>=
+cohort <- table(
+  Grade3 = c("A", "B", "B", "A"),
+  Grade6 = c("A", "A", "B", "B")
+)
+cat(xtra_table(cohort) |>
+      omit_col_names() |>
+      add_heading_row(c("", "Grade 6"), c(1, 2)) |>
+      add_heading_row(c("Grade 3", "A", "B"), c(1, 1, 1)) |>
+      set_horizontal_rules(c(-1, 0, nrow(cohort)), "booktabs") |>
+      render_latex())
+@
+
+\section{Advanced LaTeX structures}
+<<longtable, results='asis'>>=
+large <- matrix(rnorm(1000), ncol = 10)
+cat(xtra_table(large) |>
+      set_caption("A longtable spanning several pages") |>
+      set_latex_tabular_environment("longtable") |>
+      set_latex_longtable_continuation() |>
+      set_horizontal_rules(c(-1, 0)) |>
+      render_latex())
+@
+
+<<sideways, results='asis'>>=
+cat(xtra_table(large[1:30, ]) |>
+      set_caption("A sideways table") |>
+      set_latex_floating_environment("sidewaystable") |>
+      render_latex())
+@
+
+<<scaled, results='asis'>>=
+cat(xtra_table(large[1:20, ]) |>
+      set_latex_scalebox(0.7) |>
+      render_latex())
+@
+
+<<width, results='asis'>>=
+widthData <- data.frame(
+  One = c("item 1", "A"), Two = c("item 2", "B"),
+  Three = c("item 3", "C"), Four = c("item 4", "D")
+)
+cat(xtra_table(widthData) |>
+      set_latex_alignment("|l|X|l|l|l|") |>
+      set_latex_tabular_environment("tabularx") |>
+      set_latex_width("\\textwidth") |>
+      render_latex())
+@
+
+\section{Output workflow}
+<<output>>=
+object <- xtra_table(tli[1:5, ])
+captured <- print_xtra_table(object, printResults = FALSE)
+latexObject <- as_latex(object)
+class(latexObject)
+@
+
+\end{document}

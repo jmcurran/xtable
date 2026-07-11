@@ -119,3 +119,21 @@ Stage 17.11 should add explicit sanitisation, raw markup and richer cell-level f
 The seven-stage roadmap boundary remains appropriate. Stage 17.12 adds logical
 structure only; whole-table environments, scaling, width, output side effects
 and the exact parallel vignette remain assigned to Stage 17.13.
+
+## Stage 17.13: advanced structures, output workflow and parallel gallery
+
+| Original gallery area | Status after Stage 17.13 | New-API expression |
+|---|---|---|
+| Longtable | Reproducible | `set_latex_tabular_environment("longtable")` |
+| Longtable continuation footer | Reproducible through structured state | `set_latex_longtable_continuation()` |
+| Sideways table | Reproducible | `set_latex_floating_environment("sidewaystable")` |
+| Rescaled table | Reproducible | `set_latex_scalebox()` |
+| Tabularx and explicit width | Reproducible | `set_latex_tabular_environment("tabularx")` plus `set_latex_width()` |
+| Flat-table layouts | Supported | `xtra_table(ftableObject, ftableMethod = ...)` |
+| Suppressed console printing | Reproducible | `print_xtra_table(printResults = FALSE)` |
+| File output | Reproducible | `write_xtra_table()` |
+| `toLatex()`-style returned object | Reproducible | `as_latex()` |
+| Parallel gallery | Added | `vignettes/xtraTableGallery.Rnw` |
+
+The seven-stage roadmap is complete. The separate finish/tag/merge workflow is
+not part of Stage 17.13.

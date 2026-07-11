@@ -8,11 +8,13 @@
 #' alter or replace the existing \code{xtable()} constructor or
 #' \code{print.xtable()} method.
 #'
-#' @param x A supported rectangular source or statistical object. Supported
-#'   statistical classes are \code{anova}, \code{aov}, \code{summary.aov},
+#' @param x A supported rectangular source, flat table, or statistical object.
+#'   Supported statistical classes are \code{anova}, \code{aov}, \code{summary.aov},
 #'   \code{aovlist}, \code{summary.aovlist}, \code{lm}, \code{summary.lm},
 #'   \code{glm}, \code{summary.glm}, \code{prcomp}, and
 #'   \code{summary.prcomp}.
+#' @param ftableMethod Layout method used when \code{x} is an \code{ftable}.
+#' @param ftableSeparator Separator used by compact flat-table layouts.
 #'
 #' @return An object of class \code{xtra_table}. The object contains the
 #'   components \code{data}, \code{table}, \code{format}, and
@@ -37,8 +39,9 @@
 #'   \item empty LaTeX and HTML renderer settings.
 #' }
 #'
-#' Model objects, flat tables, arrays without a supported rectangular adapter,
-#' and tables of more than two dimensions remain outside this constructor.
+#' Arrays without a supported rectangular adapter and tables of more than two
+#' dimensions remain outside this constructor. Flat tables are converted through
+#' the base \code{format.ftable()} layout and preserve compact-layout choices.
 #'
 #' @examples
 #' data = data.frame(
@@ -54,8 +57,12 @@
 #' matrixTable$data
 #'
 #' @export
-xtra_table = function(x) {
-  specification = .xtraSourceSpecification(x)
+xtra_table = function(
+    x,
+    ftableMethod = c("non.compact", "row.compact", "col.compact", "compact"),
+    ftableSeparator = " $\\vert$ ") {
+  ftableMethod = match.arg(ftableMethod)
+  specification = .xtraSourceSpecification(x, ftableMethod, ftableSeparator)
 
   structure(
     list(
@@ -63,12 +70,12 @@ xtra_table = function(x) {
       table = list(
         caption = NULL,
         label = NULL,
-        includeRowNames = TRUE,
-        includeColumnNames = TRUE,
-        rules = list(positions = c(-1L, 0L, nrow(specification$data)), style = "standard"),
+        includeRowNames = specification$table$includeRowNames,
+        includeColumnNames = specification$table$includeColumnNames,
+        rules = specification$table$rules,
         rotateRowNames = FALSE,
         rotateColumnNames = FALSE,
-        headingRows = list()
+        headingRows = specification$table$headingRows
       ),
       format = list(
         alignment = specification$alignment,
@@ -97,8 +104,11 @@ xtra_table = function(x) {
 #'   \code{display}.
 #'
 #' @keywords internal
-.xtraSourceSpecification = function(x) {
-  if (inherits(x, "summary.aovlist")) {
+.xtraSourceSpecification = function(
+    x, ftableMethod = "non.compact", ftableSeparator = " $\\vert$ ") {
+  if (inherits(x, "ftable")) {
+    specification = .xtraFtableSpecification(x, ftableMethod, ftableSeparator)
+  } else if (inherits(x, "summary.aovlist")) {
     specification = .xtraAovListSpecification(x)
   } else if (inherits(x, "aovlist")) {
     specification = .xtraAovListSpecification(summary(x))
@@ -121,12 +131,80 @@ xtra_table = function(x) {
       data = .xtraRectangularData(x),
       alignment = NULL,
       digits = NULL,
-      display = NULL
+      display = NULL,
+      table = NULL
+    )
+  }
+
+  if (is.null(specification$table)) {
+    specification$table = list(
+      includeRowNames = TRUE,
+      includeColumnNames = TRUE,
+      rules = list(
+        positions = c(-1L, 0L, nrow(specification$data)),
+        style = "standard"
+      ),
+      headingRows = list()
     )
   }
 
   ## Return
   specification
+}
+
+#' Build a flat-table source specification
+#'
+#' Converts the display matrix produced by the base flat-table formatter into
+#' explicit table data. This preserves the established compact-layout choices
+#' without calling \code{xtableFtable()} or scraping rendered LaTeX.
+#'
+#' @param x An \code{ftable} object.
+#' @param method One of the base flat-table formatting methods.
+#' @param separator Character separator used by compact layouts.
+#'
+#' @return An xtra table source specification.
+#'
+#' @keywords internal
+.xtraFtableSpecification = function(x, method, separator) {
+  formatted = format(x, quote = FALSE, method = method, lsep = separator)
+  data = data.frame(formatted, check.names = FALSE, stringsAsFactors = FALSE)
+  names(data) = rep("", ncol(data))
+  rownames(data) = as.character(seq_len(nrow(data)))
+
+  rowVariableCount = length(attr(x, "row.vars"))
+  columnVariableCount = length(attr(x, "col.vars"))
+  if (method == "non.compact") {
+    headingRows = columnVariableCount + 1L
+    characterColumns = rowVariableCount + 2L
+  } else if (method == "row.compact") {
+    headingRows = columnVariableCount
+    characterColumns = rowVariableCount + 2L
+  } else if (method == "col.compact") {
+    headingRows = columnVariableCount + 1L
+    characterColumns = rowVariableCount + 1L
+  } else {
+    headingRows = columnVariableCount
+    characterColumns = rowVariableCount + 1L
+  }
+
+  alignment = c(rep("left", characterColumns), rep("right", ncol(data) - characterColumns))
+
+  ## Return
+  list(
+    data = data,
+    alignment = alignment,
+    digits = rep(0L, ncol(data)),
+    display = rep("string", ncol(data)),
+    table = list(
+      includeRowNames = FALSE,
+      includeColumnNames = FALSE,
+      rules = list(
+        positions = unique(c(-1L, headingRows, nrow(data))),
+        style = "standard"
+      ),
+      headingRows = list()
+    )
+  )
 }
 
 #' Build an analysis-of-variance source specification
@@ -453,7 +531,8 @@ xtra_table = function(x) {
       "floating", "floatingEnvironment", "tablePlacement",
       "environments", "alignment", "tableCommands", "captionPosition",
       "sanitizeText", "sanitizeRowNames", "sanitizeColumnNames",
-      "mathStyleExponents"
+      "mathStyleExponents", "tabularEnvironment", "width", "scalebox",
+      "longtableContinuation"
     )
   )
   validRenderers = is.list(x$renderers) &&
@@ -973,6 +1052,83 @@ set_latex_caption_position = function(x, position = c("bottom", "top")) {
   x
 }
 
+#' Configure advanced xtra table LaTeX structures
+#'
+#' Sets whole-table LaTeX structures needed by advanced gallery examples. The
+#' settings remain isolated under the LaTeX renderer and do not affect HTML.
+#'
+#' @param x An \code{xtra_table} object.
+#' @param environment A single non-empty LaTeX tabular environment name.
+#' @param width \code{NULL}, or a single non-empty raw LaTeX width expression.
+#' @param scale \code{NULL}, or a single positive finite numeric scale.
+#' @param enabled A single non-missing logical value.
+#' @param text Text shown in the longtable continuation footer.
+#'
+#' @return A modified \code{xtra_table} object.
+#'
+#' @examples
+#' table = xtra_table(data.frame(x = 1:3)) |>
+#'   set_latex_tabular_environment("longtable") |>
+#'   set_latex_longtable_continuation()
+#' cat(render_latex(table))
+#'
+#' @export
+set_latex_tabular_environment = function(x, environment = "tabular") {
+  .xtraValidateObject(x)
+  if (!is.character(environment) || length(environment) != 1L ||
+      is.na(environment) || !nzchar(environment)) {
+    stop("environment must be a single non-empty character value.", call. = FALSE)
+  }
+  x$renderers$latex$tabularEnvironment = environment
+  if (identical(environment, "longtable")) {
+    x$renderers$latex$floating = FALSE
+  }
+  ## Return
+  x
+}
+
+#' @rdname set_latex_tabular_environment
+#' @export
+set_latex_width = function(x, width = NULL) {
+  .xtraValidateObject(x)
+  if (!is.null(width) && (!is.character(width) || length(width) != 1L ||
+      is.na(width) || !nzchar(width))) {
+    stop("width must be NULL or a single non-empty character value.", call. = FALSE)
+  }
+  x$renderers$latex["width"] = list(width)
+  ## Return
+  x
+}
+
+#' @rdname set_latex_tabular_environment
+#' @export
+set_latex_scalebox = function(x, scale = NULL) {
+  .xtraValidateObject(x)
+  if (!is.null(scale) && (!is.numeric(scale) || length(scale) != 1L ||
+      is.na(scale) || !is.finite(scale) || scale <= 0)) {
+    stop("scale must be NULL or a single positive finite number.", call. = FALSE)
+  }
+  x$renderers$latex["scalebox"] = list(scale)
+  ## Return
+  x
+}
+
+#' @rdname set_latex_tabular_environment
+#' @export
+set_latex_longtable_continuation = function(
+    x, enabled = TRUE, text = "Continued on next page") {
+  .xtraValidateObject(x)
+  if (!is.logical(enabled) || length(enabled) != 1L || is.na(enabled)) {
+    stop("enabled must be a single non-missing logical value.", call. = FALSE)
+  }
+  if (!is.character(text) || length(text) != 1L || is.na(text)) {
+    stop("text must be a single non-missing character value.", call. = FALSE)
+  }
+  x$renderers$latex$longtableContinuation = list(enabled = enabled, text = text)
+  ## Return
+  x
+}
+
 #' Configure LaTeX sanitisation and exponent formatting
 #'
 #' Sets explicit LaTeX sanitisation functions for ordinary cells, row names,
@@ -1237,6 +1393,10 @@ add_heading_row = function(x, labels, spans, position = c("before", "after")) {
     tablePlacement = NULL,
     environments = "center",
     alignment = NULL,
+    tabularEnvironment = "tabular",
+    width = NULL,
+    scalebox = NULL,
+    longtableContinuation = list(enabled = FALSE, text = "Continued on next page"),
     tableCommands = NULL,
     captionPosition = "bottom",
     sanitizeText = .xtraEscapeLatex,
@@ -1316,7 +1476,15 @@ render_latex = function(x) {
     lines = c(lines, paste0("\\label{", config$sanitizeText(x$table$label), "}"))
   }
 
-  lines = c(lines, paste0("\\begin{tabular}{", alignment, "}"))
+  if (!is.null(config$scalebox)) {
+    lines = c(lines, paste0("\\scalebox{", config$scalebox, "}{"))
+  }
+  if (is.null(config$width)) {
+    lines = c(lines, paste0("\\begin{", config$tabularEnvironment, "}{", alignment, "}"))
+  } else {
+    lines = c(lines, paste0("\\begin{", config$tabularEnvironment, "}{",
+      config$width, "}{", alignment, "}"))
+  }
   if (-1L %in% x$table$rules$positions) {
     lines = c(lines, .xtraLatexRule(-1L, nrow(x$data), x$table$rules$style))
   }
@@ -1334,6 +1502,19 @@ render_latex = function(x) {
   if (hasHeadingRegion && 0L %in% x$table$rules$positions) {
     lines = c(lines, .xtraLatexRule(0L, nrow(x$data), x$table$rules$style))
   }
+  if (identical(config$tabularEnvironment, "longtable") &&
+      isTRUE(config$longtableContinuation$enabled)) {
+    displayedColumns = ncol(x$data) + as.integer(x$table$includeRowNames)
+    lines = c(
+      lines,
+      "\\endhead",
+      "  \\hline",
+      paste0("  \\multicolumn{", displayedColumns, "}{l}{\\footnotesize ",
+        config$sanitizeText(config$longtableContinuation$text), "} \\\\"),
+      "\\endfoot",
+      "\\endlastfoot"
+    )
+  }
   for (i in seq_len(nrow(x$data))) {
     row = cells[i, , drop = TRUE]
     if (x$table$includeRowNames) {
@@ -1346,7 +1527,10 @@ render_latex = function(x) {
       lines = c(lines, .xtraLatexRule(i, nrow(x$data), x$table$rules$style))
     }
   }
-  lines = c(lines, "\\end{tabular}")
+  lines = c(lines, paste0("\\end{", config$tabularEnvironment, "}"))
+  if (!is.null(config$scalebox)) {
+    lines = c(lines, "}")
+  }
 
   if (!is.null(x$table$caption) && config$captionPosition == "bottom") {
     lines = c(lines, paste0("\\caption{", config$sanitizeText(x$table$caption), "}"))
@@ -1520,6 +1704,87 @@ render_latex = function(x) {
 
   ## Return
   result
+}
+
+#' Render, print, or write an xtra table
+#'
+#' These convenience operations keep side effects separate from the pure
+#' renderers. \code{render_table()} returns text, \code{print_xtra_table()}
+#' optionally writes it to standard output, and \code{write_xtra_table()}
+#' writes it to a file.
+#'
+#' @param x An \code{xtra_table} object.
+#' @param format Either \code{"latex"} or \code{"html"}.
+#' @param printResults Whether \code{print_xtra_table()} writes to standard
+#'   output.
+#' @param file A file path.
+#' @param append Whether to append to an existing file.
+#'
+#' @return \code{render_table()} and \code{print_xtra_table()} return the
+#'   rendered character value, invisibly for \code{print_xtra_table()}.
+#'   \code{write_xtra_table()} returns the normalised file path invisibly.
+#'
+#' @examples
+#' table = xtra_table(data.frame(x = 1:2))
+#' output = print_xtra_table(table, printResults = FALSE)
+#' tempfile = tempfile(fileext = ".tex")
+#' write_xtra_table(table, tempfile)
+#'
+#' @export
+render_table = function(x, format = c("latex", "html")) {
+  format = match.arg(format)
+  if (format == "latex") {
+    rendered = render_latex(x)
+  } else {
+    rendered = render_html(x)
+  }
+  ## Return
+  rendered
+}
+
+#' @rdname render_table
+#' @export
+print_xtra_table = function(
+    x, format = c("latex", "html"), printResults = TRUE) {
+  if (!is.logical(printResults) || length(printResults) != 1L ||
+      is.na(printResults)) {
+    stop("printResults must be a single non-missing logical value.", call. = FALSE)
+  }
+  rendered = render_table(x, match.arg(format))
+  if (printResults) {
+    cat(rendered, "\n", sep = "")
+  }
+  ## Return
+  invisible(rendered)
+}
+
+#' @rdname render_table
+#' @export
+write_xtra_table = function(
+    x, file, format = c("latex", "html"), append = FALSE) {
+  if (!is.character(file) || length(file) != 1L || is.na(file) || !nzchar(file)) {
+    stop("file must be a single non-empty character path.", call. = FALSE)
+  }
+  if (!is.logical(append) || length(append) != 1L || is.na(append)) {
+    stop("append must be a single non-missing logical value.", call. = FALSE)
+  }
+  rendered = render_table(x, match.arg(format))
+  cat(rendered, "\n", file = file, append = append, sep = "")
+  ## Return
+  invisible(normalizePath(file, mustWork = TRUE))
+}
+
+#' Return xtra table LaTeX with a Latex class
+#'
+#' @param x An \code{xtra_table} object.
+#' @return A character value of class \code{"Latex"}.
+#' @examples
+#' result = as_latex(xtra_table(data.frame(x = 1:2)))
+#' class(result)
+#' @export
+as_latex = function(x) {
+  ## Return
+  structure(render_latex(x), class = c("Latex", "character"))
 }
 
 #' Render structured HTML heading rows

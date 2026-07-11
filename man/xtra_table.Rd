@@ -2,11 +2,16 @@
 \alias{xtra_table}
 \title{Construct an xtra table}
 \usage{
-xtra_table(x)
+xtra_table(
+  x,
+  ftableMethod = c("non.compact", "row.compact", "col.compact", "compact"),
+  ftableSeparator = " $\\\\vert$ "
+)
 }
 \arguments{
-  \item{x}{A data frame, matrix, one- or two-dimensional \code{table}, or
-  \code{ts} object containing values to be represented as a table.}
+  \item{x}{A supported rectangular source, flat table, or statistical object.}
+  \item{ftableMethod}{Layout method used when \code{x} is an \code{ftable}.}
+  \item{ftableSeparator}{Separator used by compact flat-table layouts.}
 }
 \value{
 An object of class \code{xtra_table}. The object contains the components
@@ -40,8 +45,7 @@ The initial object has the following defaults:
   \item empty LaTeX and HTML renderer settings.
 }
 
-Model objects, flat tables, arrays without a supported rectangular adapter,
-and tables of more than two dimensions remain outside this constructor.
+Flat tables use the base \code{format.ftable()} layout. Arrays without a supported rectangular adapter and tables of more than two dimensions remain outside this constructor.
 }
 \examples{
 data = data.frame(
