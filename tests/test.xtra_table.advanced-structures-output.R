@@ -7,11 +7,46 @@ longtable = xtra_table(data) |>
   set_latex_tabular_environment("longtable") |>
   set_latex_longtable_continuation()
 longtableOutput = render_latex(longtable)
+expectedLongtable = paste(
+  "\\begin{longtable}{lrr}",
+  "  \\hline",
+  paste0("   & A & B ", "\\\\"),
+  "  \\hline",
+  "\\endhead",
+  "  \\hline",
+  paste0(
+    "  \\multicolumn{3}{l}{\\footnotesize Continued on next page} ",
+    "\\\\"
+  ),
+  "\\endfoot",
+  "\\endlastfoot",
+  paste0("  1 & 1 & 3 ", "\\\\"),
+  paste0("  2 & 2 & 4 ", "\\\\"),
+  "  \\hline",
+  paste0("\\caption{Long table} ", "\\\\"),
+  "\\end{longtable}",
+  sep = "\n"
+)
 stopifnot(
-  startsWith(longtableOutput, "\\begin{longtable}"),
-  grepl("\\endhead", longtableOutput, fixed = TRUE),
-  grepl("Continued on next page", longtableOutput, fixed = TRUE),
-  endsWith(longtableOutput, "\\caption{Long table}")
+  inherits(longtableOutput, "xtra_table_latex"),
+  identical(unclass(longtableOutput), expectedLongtable)
+)
+
+topLongtable = longtable |>
+  set_latex_caption_position("top") |>
+  set_label("tab:long")
+topLongtableOutput = render_latex(topLongtable)
+stopifnot(
+  grepl(
+    paste0(
+      "\\begin{longtable}{lrr}\n\\caption{Long table} ",
+      "\\\\",
+      "\n\\label{tab:long}"
+    ),
+    topLongtableOutput,
+    fixed = TRUE
+  ),
+  endsWith(topLongtableOutput, "\\end{longtable}")
 )
 
 sideways = xtra_table(data) |>

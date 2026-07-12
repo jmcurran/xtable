@@ -1,0 +1,2091 @@
+%\VignetteIndexEntry{xtable Gallery}
+%\VignetteDepends{xtable}
+%\VignetteKeywords{LaTeX, HTML, table}
+%\VignettePackage{xtable}
+% !Rnw weave = knitr
+% \VignetteEngine{knitr::knitr}
+%**************************************************************************
+\documentclass{article}\usepackage[]{graphicx}\usepackage[]{xcolor}
+% maxwidth is the original width if it is less than linewidth
+% otherwise use linewidth (to make sure the graphics do not exceed the margin)
+\makeatletter
+\def\maxwidth{ %
+  \ifdim\Gin@nat@width>\linewidth
+    \linewidth
+  \else
+    \Gin@nat@width
+  \fi
+}
+\makeatother
+
+\definecolor{fgcolor}{rgb}{0.345, 0.345, 0.345}
+\newcommand{\hlnum}[1]{\textcolor[rgb]{0.686,0.059,0.569}{#1}}%
+\newcommand{\hlsng}[1]{\textcolor[rgb]{0.192,0.494,0.8}{#1}}%
+\newcommand{\hlcom}[1]{\textcolor[rgb]{0.678,0.584,0.686}{\textit{#1}}}%
+\newcommand{\hlopt}[1]{\textcolor[rgb]{0,0,0}{#1}}%
+\newcommand{\hldef}[1]{\textcolor[rgb]{0.345,0.345,0.345}{#1}}%
+\newcommand{\hlkwa}[1]{\textcolor[rgb]{0.161,0.373,0.58}{\textbf{#1}}}%
+\newcommand{\hlkwb}[1]{\textcolor[rgb]{0.69,0.353,0.396}{#1}}%
+\newcommand{\hlkwc}[1]{\textcolor[rgb]{0.333,0.667,0.333}{#1}}%
+\newcommand{\hlkwd}[1]{\textcolor[rgb]{0.737,0.353,0.396}{\textbf{#1}}}%
+\let\hlipl\hlkwb
+
+\usepackage{framed}
+\makeatletter
+\newenvironment{kframe}{%
+ \def\at@end@of@kframe{}%
+ \ifinner\ifhmode%
+  \def\at@end@of@kframe{\end{minipage}}%
+  \begin{minipage}{\columnwidth}%
+ \fi\fi%
+ \def\FrameCommand##1{\hskip\@totalleftmargin \hskip-\fboxsep
+ \colorbox{shadecolor}{##1}\hskip-\fboxsep
+     % There is no \\@totalrightmargin, so:
+     \hskip-\linewidth \hskip-\@totalleftmargin \hskip\columnwidth}%
+ \MakeFramed {\advance\hsize-\width
+   \@totalleftmargin\z@ \linewidth\hsize
+   \@setminipage}}%
+ {\par\unskip\endMakeFramed%
+ \at@end@of@kframe}
+\makeatother
+
+\definecolor{shadecolor}{rgb}{.97, .97, .97}
+\definecolor{messagecolor}{rgb}{0, 0, 0}
+\definecolor{warningcolor}{rgb}{1, 0, 1}
+\definecolor{errorcolor}{rgb}{1, 0, 0}
+\newenvironment{knitrout}{}{} % an empty environment to be redefined in TeX
+
+\usepackage{alltt}
+\usepackage[a4paper,height=24cm]{geometry} % geometry first
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{parskip}
+\usepackage{rotating}
+\usepackage{tabularx}
+\usepackage{titlesec}
+\usepackage{hyperref} % hyperref last
+\titleformat\subsubsection{\bfseries\itshape}{}{0pt}{}
+\newcommand\p{\vspace{2ex}}
+\newcommand\code[1]{\texttt{#1}}
+\newcommand\pkg[1]{\textbf{#1}}
+\setcounter{tocdepth}{2}
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\begin{document}
+
+\title{The \pkg{xtable} Gallery}
+\author{Jonathan Swinton and others}
+\maketitle
+
+\tableofcontents
+
+\newpage
+
+\section{Introduction}
+This document gives a gallery of tables which can be made using the
+\pkg{xtable} package to create \LaTeX\ output. It doubles as a
+regression check for the package.
+
+
+
+The first step is to load the package and set an option for this document.
+\begin{kframe}
+\begin{alltt}
+\hlkwd{library}\hldef{(xtable)}
+\end{alltt}
+
+
+{\ttfamily\noindent\itshape\color{messagecolor}{\#\# \\\#\# Attaching package: 'xtable'}}
+
+{\ttfamily\noindent\itshape\color{messagecolor}{\#\# The following objects are masked from 'package:knitr':\\\#\# \\\#\# \ \ \ \ render\_html, render\_latex}}\begin{alltt}
+\hlkwd{options}\hldef{(}\hlkwc{xtable.floating} \hldef{=} \hlnum{FALSE}\hldef{)}
+\hlkwd{options}\hldef{(}\hlkwc{xtable.timestamp} \hldef{=} \hlsng{""}\hldef{)}
+\end{alltt}
+\end{kframe}
+
+\section{Gallery}
+\subsection{Data frame}
+\begin{kframe}
+\begin{alltt}
+\hlkwd{data}\hldef{(tli)}
+\hlkwd{xtable}\hldef{(tli[}\hlnum{1}\hlopt{:}\hlnum{10}\hldef{, ])}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{tabular}{rrlllr}
+  \hline
+ & grade & sex & disadvg & ethnicty & tlimth \\ 
+  \hline
+1 &   6 & M & YES & HISPANIC &  43 \\ 
+  2 &   7 & M & NO & BLACK &  88 \\ 
+  3 &   5 & F & YES & HISPANIC &  34 \\ 
+  4 &   3 & M & YES & HISPANIC &  65 \\ 
+  5 &   8 & M & YES & WHITE &  75 \\ 
+  6 &   5 & M & NO & BLACK &  74 \\ 
+  7 &   8 & F & YES & HISPANIC &  72 \\ 
+  8 &   4 & M & YES & BLACK &  79 \\ 
+  9 &   6 & M & NO & WHITE &  88 \\ 
+  10 &   7 & M & YES & HISPANIC &  87 \\ 
+   \hline
+\end{tabular}
+
+
+\subsection{Matrix}
+\begin{kframe}
+\begin{alltt}
+\hldef{design.matrix} \hlkwb{<-} \hlkwd{model.matrix}\hldef{(}\hlopt{~} \hldef{sex}\hlopt{*}\hldef{grade,} \hlkwc{data} \hldef{= tli[}\hlnum{1}\hlopt{:}\hlnum{10}\hldef{, ])}
+\hlkwd{xtable}\hldef{(design.matrix,} \hlkwc{digits} \hldef{=} \hlnum{0}\hldef{)}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{tabular}{rrrrr}
+  \hline
+ & (Intercept) & sexM & grade & sexM:grade \\ 
+  \hline
+1 & 1 & 1 & 6 & 6 \\ 
+  2 & 1 & 1 & 7 & 7 \\ 
+  3 & 1 & 0 & 5 & 0 \\ 
+  4 & 1 & 1 & 3 & 3 \\ 
+  5 & 1 & 1 & 8 & 8 \\ 
+  6 & 1 & 1 & 5 & 5 \\ 
+  7 & 1 & 0 & 8 & 0 \\ 
+  8 & 1 & 1 & 4 & 4 \\ 
+  9 & 1 & 1 & 6 & 6 \\ 
+  10 & 1 & 1 & 7 & 7 \\ 
+   \hline
+\end{tabular}
+
+
+\newpage
+\subsection{aov}
+\begin{kframe}
+\begin{alltt}
+\hldef{fm1} \hlkwb{<-} \hlkwd{aov}\hldef{(tlimth} \hlopt{~} \hldef{sex} \hlopt{+} \hldef{ethnicty} \hlopt{+} \hldef{grade} \hlopt{+} \hldef{disadvg,} \hlkwc{data} \hldef{= tli)}
+\hlkwd{xtable}\hldef{(fm1)}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{tabular}{lrrrrr}
+  \hline
+ & Df & Sum Sq & Mean Sq & F value & Pr($>$F) \\ 
+  \hline
+sex & 1 & 75.37 & 75.37 & 0.38 & 0.5417 \\ 
+  ethnicty & 3 & 2572.15 & 857.38 & 4.27 & 0.0072 \\ 
+  grade & 1 & 36.31 & 36.31 & 0.18 & 0.6717 \\ 
+  disadvg & 1 & 59.30 & 59.30 & 0.30 & 0.5882 \\ 
+  Residuals & 93 & 18682.87 & 200.89 &  &  \\ 
+   \hline
+\end{tabular}
+
+
+\subsection{lm}
+\begin{kframe}
+\begin{alltt}
+\hldef{fm2} \hlkwb{<-} \hlkwd{lm}\hldef{(tlimth} \hlopt{~} \hldef{sex}\hlopt{*}\hldef{ethnicty,} \hlkwc{data} \hldef{= tli)}
+\hlkwd{xtable}\hldef{(fm2)}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{tabular}{rrrrr}
+  \hline
+ & Estimate & Std. Error & t value & Pr($>$$|$t$|$) \\ 
+  \hline
+(Intercept) & 73.6364 & 4.2502 & 17.33 & 0.0000 \\ 
+  sexM & -1.6364 & 5.8842 & -0.28 & 0.7816 \\ 
+  ethnictyHISPANIC & -9.7614 & 6.5501 & -1.49 & 0.1395 \\ 
+  ethnictyOTHER & 15.8636 & 10.8360 & 1.46 & 0.1466 \\ 
+  ethnictyWHITE & 4.7970 & 4.9687 & 0.97 & 0.3368 \\ 
+  sexM:ethnictyHISPANIC & 10.6780 & 8.7190 & 1.22 & 0.2238 \\ 
+  sexM:ethnictyWHITE & 5.1230 & 7.0140 & 0.73 & 0.4670 \\ 
+   \hline
+\end{tabular}
+
+
+\subsubsection{Anova table (one model)}
+\begin{kframe}
+\begin{alltt}
+\hlkwd{xtable}\hldef{(}\hlkwd{anova}\hldef{(fm2))}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{tabular}{lrrrrr}
+  \hline
+ & Df & Sum Sq & Mean Sq & F value & Pr($>$F) \\ 
+  \hline
+sex & 1 & 75.37 & 75.37 & 0.38 & 0.5395 \\ 
+  ethnicty & 3 & 2572.15 & 857.38 & 4.31 & 0.0068 \\ 
+  sex:ethnicty & 2 & 298.43 & 149.22 & 0.75 & 0.4748 \\ 
+  Residuals & 93 & 18480.04 & 198.71 &  &  \\ 
+   \hline
+\end{tabular}
+
+
+\subsubsection{Anova table (two models)}
+\begin{kframe}
+\begin{alltt}
+\hldef{fm2b} \hlkwb{<-} \hlkwd{lm}\hldef{(tlimth} \hlopt{~} \hldef{ethnicty,} \hlkwc{data} \hldef{= tli)}
+\hlkwd{xtable}\hldef{(}\hlkwd{anova}\hldef{(fm2b, fm2))}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{tabular}{lrrrrrr}
+  \hline
+ & Res.Df & RSS & Df & Sum of Sq & F & Pr($>$F) \\ 
+  \hline
+1 & 96 & 19053.59 &  &  &  &  \\ 
+  2 & 93 & 18480.04 & 3 & 573.55 & 0.96 & 0.4141 \\ 
+   \hline
+\end{tabular}
+
+
+\subsubsection{Anova list}
+
+\begin{knitrout}
+\definecolor{shadecolor}{rgb}{0.969, 0.969, 0.969}\color{fgcolor}\begin{kframe}
+\begin{alltt}
+\hldef{Block} \hlkwb{<-} \hlkwd{gl}\hldef{(}\hlnum{8}\hldef{,} \hlnum{4}\hldef{)}
+\hldef{A} \hlkwb{<-} \hlkwd{factor}\hldef{(}\hlkwd{c}\hldef{(}\hlnum{0}\hldef{,}\hlnum{1}\hldef{,}\hlnum{0}\hldef{,}\hlnum{1}\hldef{,}\hlnum{0}\hldef{,}\hlnum{1}\hldef{,}\hlnum{0}\hldef{,}\hlnum{1}\hldef{,}\hlnum{0}\hldef{,}\hlnum{1}\hldef{,}\hlnum{0}\hldef{,}\hlnum{1}\hldef{,}\hlnum{0}\hldef{,}\hlnum{1}\hldef{,}\hlnum{0}\hldef{,}\hlnum{1}\hldef{,}\hlnum{0}\hldef{,}\hlnum{1}\hldef{,}\hlnum{0}\hldef{,}\hlnum{1}\hldef{,}
+              \hlnum{0}\hldef{,}\hlnum{1}\hldef{,}\hlnum{0}\hldef{,}\hlnum{1}\hldef{,}\hlnum{0}\hldef{,}\hlnum{1}\hldef{,}\hlnum{0}\hldef{,}\hlnum{1}\hldef{,}\hlnum{0}\hldef{,}\hlnum{1}\hldef{,}\hlnum{0}\hldef{,}\hlnum{1}\hldef{))}
+\hldef{B} \hlkwb{<-} \hlkwd{factor}\hldef{(}\hlkwd{c}\hldef{(}\hlnum{0}\hldef{,}\hlnum{0}\hldef{,}\hlnum{1}\hldef{,}\hlnum{1}\hldef{,}\hlnum{0}\hldef{,}\hlnum{0}\hldef{,}\hlnum{1}\hldef{,}\hlnum{1}\hldef{,}\hlnum{0}\hldef{,}\hlnum{1}\hldef{,}\hlnum{0}\hldef{,}\hlnum{1}\hldef{,}\hlnum{1}\hldef{,}\hlnum{0}\hldef{,}\hlnum{1}\hldef{,}\hlnum{0}\hldef{,}\hlnum{0}\hldef{,}\hlnum{0}\hldef{,}\hlnum{1}\hldef{,}\hlnum{1}\hldef{,}
+              \hlnum{0}\hldef{,}\hlnum{0}\hldef{,}\hlnum{1}\hldef{,}\hlnum{1}\hldef{,}\hlnum{0}\hldef{,}\hlnum{0}\hldef{,}\hlnum{1}\hldef{,}\hlnum{1}\hldef{,}\hlnum{0}\hldef{,}\hlnum{0}\hldef{,}\hlnum{1}\hldef{,}\hlnum{1}\hldef{))}
+\hldef{C} \hlkwb{<-} \hlkwd{factor}\hldef{(}\hlkwd{c}\hldef{(}\hlnum{0}\hldef{,}\hlnum{1}\hldef{,}\hlnum{1}\hldef{,}\hlnum{0}\hldef{,}\hlnum{1}\hldef{,}\hlnum{0}\hldef{,}\hlnum{0}\hldef{,}\hlnum{1}\hldef{,}\hlnum{0}\hldef{,}\hlnum{0}\hldef{,}\hlnum{1}\hldef{,}\hlnum{1}\hldef{,}\hlnum{0}\hldef{,}\hlnum{0}\hldef{,}\hlnum{1}\hldef{,}\hlnum{1}\hldef{,}\hlnum{0}\hldef{,}\hlnum{1}\hldef{,}\hlnum{0}\hldef{,}\hlnum{1}\hldef{,}
+              \hlnum{1}\hldef{,}\hlnum{0}\hldef{,}\hlnum{1}\hldef{,}\hlnum{0}\hldef{,}\hlnum{0}\hldef{,}\hlnum{0}\hldef{,}\hlnum{1}\hldef{,}\hlnum{1}\hldef{,}\hlnum{1}\hldef{,}\hlnum{1}\hldef{,}\hlnum{0}\hldef{,}\hlnum{0}\hldef{))}
+\hldef{Yield} \hlkwb{<-} \hlkwd{c}\hldef{(}\hlnum{101}\hldef{,} \hlnum{373}\hldef{,} \hlnum{398}\hldef{,} \hlnum{291}\hldef{,} \hlnum{312}\hldef{,} \hlnum{106}\hldef{,} \hlnum{265}\hldef{,} \hlnum{450}\hldef{,} \hlnum{106}\hldef{,} \hlnum{306}\hldef{,} \hlnum{324}\hldef{,} \hlnum{449}\hldef{,}
+           \hlnum{272}\hldef{,} \hlnum{89}\hldef{,} \hlnum{407}\hldef{,} \hlnum{338}\hldef{,} \hlnum{87}\hldef{,} \hlnum{324}\hldef{,} \hlnum{279}\hldef{,} \hlnum{471}\hldef{,} \hlnum{323}\hldef{,} \hlnum{128}\hldef{,} \hlnum{423}\hldef{,} \hlnum{334}\hldef{,}
+           \hlnum{131}\hldef{,} \hlnum{103}\hldef{,} \hlnum{445}\hldef{,} \hlnum{437}\hldef{,} \hlnum{324}\hldef{,} \hlnum{361}\hldef{,} \hlnum{302}\hldef{,} \hlnum{272}\hldef{)}
+\hldef{aovdat} \hlkwb{<-} \hlkwd{data.frame}\hldef{(Block, A, B, C, Yield)}
+
+\hldef{old} \hlkwb{<-} \hlkwd{getOption}\hldef{(}\hlsng{"contrasts"}\hldef{)}
+\hlkwd{options}\hldef{(}\hlkwc{contrasts} \hldef{=} \hlkwd{c}\hldef{(}\hlsng{"contr.helmert"}\hldef{,} \hlsng{"contr.poly"}\hldef{))}
+\hldef{(fit} \hlkwb{<-} \hlkwd{aov}\hldef{(Yield} \hlopt{~} \hldef{A}\hlopt{*}\hldef{B}\hlopt{*}\hldef{C} \hlopt{+} \hlkwd{Error}\hldef{(Block),} \hlkwc{data} \hldef{= aovdat))}
+\end{alltt}
+\begin{verbatim}
+## 
+## Call:
+## aov(formula = Yield ~ A * B * C + Error(Block), data = aovdat)
+## 
+## Grand Mean: 291.5938
+## 
+## Stratum 1: Block
+## 
+## Terms:
+##                       A:B       A:C       B:C     A:B:C Residuals
+## Sum of Squares   780.1250  276.1250 2556.1250  112.5000  774.0938
+## Deg. of Freedom         1         1         1         1         3
+## 
+## Residual standard error: 16.06335
+## Estimated effects are balanced
+## 
+## Stratum 2: Within
+## 
+## Terms:
+##                         A         B         C       A:B       A:C       B:C
+## Sum of Squares    3465.28 161170.03 278817.78     28.17   1802.67  11528.17
+## Deg. of Freedom         1         1         1         1         1         1
+##                     A:B:C Residuals
+## Sum of Squares      45.37   5423.28
+## Deg. of Freedom         1        17
+## 
+## Residual standard error: 17.86103
+## Estimated effects are balanced
+\end{verbatim}
+\begin{alltt}
+\hlkwd{class}\hldef{(fit)}
+\end{alltt}
+\begin{verbatim}
+## [1] "aovlist" "listof"
+\end{verbatim}
+\begin{alltt}
+\hlkwd{summary}\hldef{(fit)}
+\end{alltt}
+\begin{verbatim}
+## 
+## Error: Block
+##           Df Sum Sq Mean Sq F value Pr(>F)  
+## A:B        1  780.1   780.1   3.023 0.1805  
+## A:C        1  276.1   276.1   1.070 0.3770  
+## B:C        1 2556.1  2556.1   9.906 0.0514 .
+## A:B:C      1  112.5   112.5   0.436 0.5562  
+## Residuals  3  774.1   258.0                 
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+## 
+## Error: Within
+##           Df Sum Sq Mean Sq F value   Pr(>F)    
+## A          1   3465    3465  10.862  0.00427 ** 
+## B          1 161170  161170 505.209 4.40e-14 ***
+## C          1 278818  278818 873.992 4.67e-16 ***
+## A:B        1     28      28   0.088  0.76996    
+## A:C        1   1803    1803   5.651  0.02946 *  
+## B:C        1  11528   11528  36.137 1.40e-05 ***
+## A:B:C      1     45      45   0.142  0.71074    
+## Residuals 17   5423     319                     
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+\end{verbatim}
+\begin{alltt}
+\hlkwd{options}\hldef{(}\hlkwc{contrasts} \hldef{= old)}
+\end{alltt}
+\end{kframe}
+\end{knitrout}
+
+\p
+
+\begin{kframe}
+\begin{alltt}
+\hlkwd{xtable}\hldef{(fit)}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{tabular}{lrrrrr}
+  \hline
+ & Df & Sum Sq & Mean Sq & F value & Pr($>$F) \\ 
+  \hline
+A:B       & 1 & 780.12 & 780.12 & 3.02 & 0.1805 \\ 
+  A:C       & 1 & 276.12 & 276.12 & 1.07 & 0.3770 \\ 
+  B:C       & 1 & 2556.12 & 2556.12 & 9.91 & 0.0514 \\ 
+  A:B:C     & 1 & 112.50 & 112.50 & 0.44 & 0.5562 \\ 
+  Residuals & 3 & 774.09 & 258.03 &  &  \\ 
+  A         & 1 & 3465.28 & 3465.28 & 10.86 & 0.0043 \\ 
+  B         & 1 & 161170.03 & 161170.03 & 505.21 & 0.0000 \\ 
+  C         & 1 & 278817.78 & 278817.78 & 873.99 & 0.0000 \\ 
+  A:B      1 & 1 & 28.17 & 28.17 & 0.09 & 0.7700 \\ 
+  A:C      1 & 1 & 1802.67 & 1802.67 & 5.65 & 0.0295 \\ 
+  B:C      1 & 1 & 11528.17 & 11528.17 & 36.14 & 0.0000 \\ 
+  A:B:C    1 & 1 & 45.37 & 45.37 & 0.14 & 0.7107 \\ 
+  Residuals1 & 17 & 5423.28 & 319.02 &  &  \\ 
+   \hline
+\end{tabular}
+
+
+
+\newpage
+\subsection{glm}
+\begin{kframe}
+\begin{alltt}
+\hldef{fm3} \hlkwb{<-} \hlkwd{glm}\hldef{(disadvg} \hlopt{~} \hldef{ethnicty}\hlopt{*}\hldef{grade,} \hlkwc{data} \hldef{= tli,} \hlkwc{family} \hldef{= binomial)}
+\hlkwd{xtable}\hldef{(fm3)}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{tabular}{rrrrr}
+  \hline
+ & Estimate & Std. Error & z value & Pr($>$$|$z$|$) \\ 
+  \hline
+(Intercept) & 3.1888 & 1.5966 & 2.00 & 0.0458 \\ 
+  ethnictyHISPANIC & -0.2848 & 2.4808 & -0.11 & 0.9086 \\ 
+  ethnictyOTHER & 212.1701 & 22122.7093 & 0.01 & 0.9923 \\ 
+  ethnictyWHITE & -8.8150 & 3.3355 & -2.64 & 0.0082 \\ 
+  grade & -0.5308 & 0.2892 & -1.84 & 0.0665 \\ 
+  ethnictyHISPANIC:grade & 0.2448 & 0.4357 & 0.56 & 0.5742 \\ 
+  ethnictyOTHER:grade & -32.6014 & 3393.4687 & -0.01 & 0.9923 \\ 
+  ethnictyWHITE:grade & 1.0171 & 0.5185 & 1.96 & 0.0498 \\ 
+   \hline
+\end{tabular}
+
+
+\subsubsection{Analysis of deviance}
+\begin{kframe}
+\begin{alltt}
+\hlkwd{xtable}\hldef{(}\hlkwd{anova}\hldef{(fm3))}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{tabular}{lrrrrr}
+  \hline
+ & Df & Deviance & Resid. Df & Resid. Dev & Pr($>$Chi) \\ 
+  \hline
+NULL &  &  & 99 & 129.49 &  \\ 
+  ethnicty & 3 & 47.24 & 96 & 82.25 & 0.0000 \\ 
+  grade & 1 & 1.73 & 95 & 80.52 & 0.1884 \\ 
+  ethnicty:grade & 3 & 7.20 & 92 & 73.32 & 0.0657 \\ 
+   \hline
+\end{tabular}
+
+
+\subsection{prcomp}
+\begin{kframe}
+\begin{alltt}
+\hldef{pr1} \hlkwb{<-} \hlkwd{prcomp}\hldef{(USArrests)}
+\hlkwd{xtable}\hldef{(pr1)}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{tabular}{rrrrr}
+  \hline
+ & PC1 & PC2 & PC3 & PC4 \\ 
+  \hline
+Murder & 0.0417 & -0.0448 & 0.0799 & -0.9949 \\ 
+  Assault & 0.9952 & -0.0588 & -0.0676 & 0.0389 \\ 
+  UrbanPop & 0.0463 & 0.9769 & -0.2005 & -0.0582 \\ 
+  Rape & 0.0752 & 0.2007 & 0.9741 & 0.0723 \\ 
+   \hline
+\end{tabular}
+
+
+\p
+\begin{kframe}
+\begin{alltt}
+\hlkwd{xtable}\hldef{(}\hlkwd{summary}\hldef{(pr1))}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{tabular}{rrrrr}
+  \hline
+ & PC1 & PC2 & PC3 & PC4 \\ 
+  \hline
+Standard deviation & 83.7324 & 14.2124 & 6.4894 & 2.4828 \\ 
+  Proportion of Variance & 0.9655 & 0.0278 & 0.0058 & 0.0008 \\ 
+  Cumulative Proportion & 0.9655 & 0.9933 & 0.9991 & 1.0000 \\ 
+   \hline
+\end{tabular}
+
+
+
+
+\newpage
+
+\subsection{Time series}
+\begin{kframe}
+\begin{alltt}
+\hldef{temp.ts} \hlkwb{<-} \hlkwd{ts}\hldef{(}\hlkwd{cumsum}\hldef{(}\hlnum{1} \hlopt{+} \hlkwd{round}\hldef{(}\hlkwd{rnorm}\hldef{(}\hlnum{100}\hldef{),} \hlnum{0}\hldef{)),}
+              \hlkwc{start} \hldef{=} \hlkwd{c}\hldef{(}\hlnum{1954}\hldef{,} \hlnum{7}\hldef{),} \hlkwc{frequency} \hldef{=} \hlnum{12}\hldef{)}
+\hldef{temp.table} \hlkwb{<-} \hlkwd{xtable}\hldef{(temp.ts,} \hlkwc{digits} \hldef{=} \hlnum{0}\hldef{)}
+\hldef{temp.table}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{tabular}{rrrrrrrrrrrrr}
+  \hline
+ & Jan & Feb & Mar & Apr & May & Jun & Jul & Aug & Sep & Oct & Nov & Dec \\ 
+  \hline
+1954 &  &  &  &  &  &  & 0 & 1 & 3 & 2 & 3 & 5 \\ 
+  1955 & 5 & 5 & 5 & 5 & 6 & 6 & 6 & 7 & 9 & 10 & 10 & 10 \\ 
+  1956 & 10 & 13 & 14 & 15 & 16 & 17 & 17 & 17 & 19 & 19 & 20 & 20 \\ 
+  1957 & 22 & 23 & 23 & 23 & 22 & 22 & 21 & 21 & 22 & 23 & 25 & 25 \\ 
+  1958 & 25 & 26 & 26 & 26 & 26 & 26 & 26 & 27 & 26 & 26 & 26 & 26 \\ 
+  1959 & 27 & 29 & 32 & 32 & 35 & 35 & 37 & 41 & 42 & 42 & 43 & 46 \\ 
+  1960 & 46 & 48 & 50 & 51 & 52 & 53 & 54 & 56 & 59 & 60 & 60 & 60 \\ 
+  1961 & 61 & 62 & 63 & 64 & 64 & 65 & 67 & 69 & 71 & 72 & 73 & 73 \\ 
+  1962 & 74 & 75 & 78 & 80 & 81 & 82 & 82 & 84 & 86 & 89 &  &  \\ 
+   \hline
+\end{tabular}
+
+
+\subsection{Flat tables}
+\label{sec:flat-tables}
+
+See the \textbf{Details} section of the help for \code{ftable} for a
+description of these tables, which are flat versions of
+multi-dimensional contingency tables. They require special methods to
+enable them to be printed using \pkg{xtable}.
+
+
+\begin{knitrout}
+\definecolor{shadecolor}{rgb}{0.969, 0.969, 0.969}\color{fgcolor}\begin{kframe}
+\begin{alltt}
+\hlkwd{data}\hldef{(mtcars)}
+\hldef{mtcars}\hlopt{$}\hldef{cyl} \hlkwb{<-} \hlkwd{factor}\hldef{(mtcars}\hlopt{$}\hldef{cyl,} \hlkwc{levels} \hldef{=} \hlkwd{c}\hldef{(}\hlsng{"4"}\hldef{,}\hlsng{"6"}\hldef{,}\hlsng{"8"}\hldef{),}
+                     \hlkwc{labels} \hldef{=} \hlkwd{c}\hldef{(}\hlsng{"four"}\hldef{,}\hlsng{"six"}\hldef{,}\hlsng{"eight"}\hldef{))}
+\hldef{tbl} \hlkwb{<-} \hlkwd{ftable}\hldef{(mtcars}\hlopt{$}\hldef{cyl, mtcars}\hlopt{$}\hldef{vs, mtcars}\hlopt{$}\hldef{am, mtcars}\hlopt{$}\hldef{gear,}
+              \hlkwc{row.vars} \hldef{=} \hlkwd{c}\hldef{(}\hlnum{2}\hldef{,} \hlnum{4}\hldef{),}
+              \hlkwc{dnn} \hldef{=} \hlkwd{c}\hldef{(}\hlsng{"Cylinders"}\hldef{,} \hlsng{"V/S"}\hldef{,} \hlsng{"Transmission"}\hldef{,} \hlsng{"Gears"}\hldef{))}
+\hldef{tbl}
+\end{alltt}
+\begin{verbatim}
+##           Cylinders    four    six    eight   
+##           Transmission    0  1   0  1     0  1
+## V/S Gears                                     
+## 0   3                     0  0   0  0    12  0
+##     4                     0  0   0  2     0  0
+##     5                     0  1   0  1     0  2
+## 1   3                     1  0   2  0     0  0
+##     4                     2  6   2  0     0  0
+##     5                     0  1   0  0     0  0
+\end{verbatim}
+\end{kframe}
+\end{knitrout}
+
+Here is the \LaTeX{} produced:
+
+\begin{knitrout}
+\definecolor{shadecolor}{rgb}{0.969, 0.969, 0.969}\color{fgcolor}\begin{kframe}
+\begin{alltt}
+\hldef{xftbl} \hlkwb{<-} \hlkwd{xtableFtable}\hldef{(tbl,} \hlkwc{method} \hldef{=} \hlsng{"compact"}\hldef{)}
+\hlkwd{print.xtableFtable}\hldef{(xftbl,} \hlkwc{booktabs} \hldef{=} \hlnum{TRUE}\hldef{)}
+\end{alltt}
+\begin{verbatim}
+## % latex table generated in R 4.5.3 by xtable 1.8-9 package
+## % 
+## \begin{tabular}{ll rrrrrr}
+##   \toprule
+##      & Cylinders                   & \multicolumn{1}{l}{ four} & \multicolumn{1}{l}{   } & \multicolumn{1}{l}{ six} & \multicolumn{1}{l}{   } & \multicolumn{1}{l}{ eight} & \multicolumn{1}{l}{   } \\ 
+##   V/S & Gears $\vert$ Transmission & \multicolumn{1}{l}{    0} & \multicolumn{1}{l}{  1} & \multicolumn{1}{l}{   0} & \multicolumn{1}{l}{  1} & \multicolumn{1}{l}{     0} & \multicolumn{1}{l}{  1} \\ 
+##    \midrule
+## 0   & 3                           &    0 &  0 &   0 &  0 &    12 &  0 \\ 
+##       & 4                           &    0 &  0 &   0 &  2 &     0 &  0 \\ 
+##       & 5                           &    0 &  1 &   0 &  1 &     0 &  2 \\ 
+##   1   & 3                           &    1 &  0 &   2 &  0 &     0 &  0 \\ 
+##       & 4                           &    2 &  6 &   2 &  0 &     0 &  0 \\ 
+##       & 5                           &    0 &  1 &   0 &  0 &     0 &  0 \\ 
+##    \bottomrule
+## \end{tabular}
+\end{verbatim}
+\end{kframe}
+\end{knitrout}
+
+And here is a basic flat table:
+
+\begin{kframe}
+\begin{alltt}
+\hldef{xftbl} \hlkwb{<-} \hlkwd{xtableFtable}\hldef{(tbl)}
+\hlkwd{print.xtableFtable}\hldef{(xftbl)}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{tabular}{lll |rrrrrr}
+  \hline
+     &       & Cylinders    & \multicolumn{1}{l}{ four} & \multicolumn{1}{l}{   } & \multicolumn{1}{l}{ six} & \multicolumn{1}{l}{   } & \multicolumn{1}{l}{ eight} & \multicolumn{1}{l}{   } \\ 
+      &       & Transmission & \multicolumn{1}{l}{    0} & \multicolumn{1}{l}{  1} & \multicolumn{1}{l}{   0} & \multicolumn{1}{l}{  1} & \multicolumn{1}{l}{     0} & \multicolumn{1}{l}{  1} \\ 
+  V/S & Gears &              & \multicolumn{1}{l}{     } & \multicolumn{1}{l}{   } & \multicolumn{1}{l}{    } & \multicolumn{1}{l}{   } & \multicolumn{1}{l}{      } & \multicolumn{1}{l}{   } \\ 
+   \hline
+0   & 3     &              &    0 &  0 &   0 &  0 &    12 &  0 \\ 
+      & 4     &              &    0 &  0 &   0 &  2 &     0 &  0 \\ 
+      & 5     &              &    0 &  1 &   0 &  1 &     0 &  2 \\ 
+  1   & 3     &              &    1 &  0 &   2 &  0 &     0 &  0 \\ 
+      & 4     &              &    2 &  6 &   2 &  0 &     0 &  0 \\ 
+      & 5     &              &    0 &  1 &   0 &  0 &     0 &  0 \\ 
+   \hline
+\end{tabular}
+
+
+This illustrates the \code{method} argument:
+
+\begin{kframe}
+\begin{alltt}
+\hldef{xftbl} \hlkwb{<-} \hlkwd{xtableFtable}\hldef{(tbl,} \hlkwc{method} \hldef{=} \hlsng{"col.compact"}\hldef{)}
+\hlkwd{print.xtableFtable}\hldef{(xftbl,} \hlkwc{rotate.rownames} \hldef{=} \hlnum{TRUE}\hldef{)}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{tabular}{ll |rrrrrr}
+  \hline
+ \begin{sideways}    \end{sideways} & \begin{sideways} Cylinders   \end{sideways} & \multicolumn{1}{l}{ four} & \multicolumn{1}{l}{   } & \multicolumn{1}{l}{ six} & \multicolumn{1}{l}{   } & \multicolumn{1}{l}{ eight} & \multicolumn{1}{l}{   } \\ 
+  \begin{sideways}    \end{sideways} & \begin{sideways} Transmission\end{sideways} & \multicolumn{1}{l}{    0} & \multicolumn{1}{l}{  1} & \multicolumn{1}{l}{   0} & \multicolumn{1}{l}{  1} & \multicolumn{1}{l}{     0} & \multicolumn{1}{l}{  1} \\ 
+  \begin{sideways} V/S\end{sideways} & \begin{sideways} Gears       \end{sideways} & \multicolumn{1}{l}{     } & \multicolumn{1}{l}{   } & \multicolumn{1}{l}{    } & \multicolumn{1}{l}{   } & \multicolumn{1}{l}{      } & \multicolumn{1}{l}{   } \\ 
+   \hline
+\begin{sideways} 0  \end{sideways} & \begin{sideways} 3           \end{sideways} &    0 &  0 &   0 &  0 &    12 &  0 \\ 
+  \begin{sideways}    \end{sideways} & \begin{sideways} 4           \end{sideways} &    0 &  0 &   0 &  2 &     0 &  0 \\ 
+  \begin{sideways}    \end{sideways} & \begin{sideways} 5           \end{sideways} &    0 &  1 &   0 &  1 &     0 &  2 \\ 
+  \begin{sideways} 1  \end{sideways} & \begin{sideways} 3           \end{sideways} &    1 &  0 &   2 &  0 &     0 &  0 \\ 
+  \begin{sideways}    \end{sideways} & \begin{sideways} 4           \end{sideways} &    2 &  6 &   2 &  0 &     0 &  0 \\ 
+  \begin{sideways}    \end{sideways} & \begin{sideways} 5           \end{sideways} &    0 &  1 &   0 &  0 &     0 &  0 \\ 
+   \hline
+\end{tabular}
+
+
+Booktabs is incompatible with vertical lines in tables, so the
+vertical dividing line is removed.
+
+\begin{kframe}
+\begin{alltt}
+\hldef{xftbl} \hlkwb{<-} \hlkwd{xtableFtable}\hldef{(tbl,} \hlkwc{method} \hldef{=} \hlsng{"compact"}\hldef{)}
+\hlkwd{print.xtableFtable}\hldef{(xftbl,} \hlkwc{booktabs} \hldef{=} \hlnum{TRUE}\hldef{)}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{tabular}{ll rrrrrr}
+  \toprule
+     & Cylinders                   & \multicolumn{1}{l}{ four} & \multicolumn{1}{l}{   } & \multicolumn{1}{l}{ six} & \multicolumn{1}{l}{   } & \multicolumn{1}{l}{ eight} & \multicolumn{1}{l}{   } \\ 
+  V/S & Gears $\vert$ Transmission & \multicolumn{1}{l}{    0} & \multicolumn{1}{l}{  1} & \multicolumn{1}{l}{   0} & \multicolumn{1}{l}{  1} & \multicolumn{1}{l}{     0} & \multicolumn{1}{l}{  1} \\ 
+   \midrule
+0   & 3                           &    0 &  0 &   0 &  0 &    12 &  0 \\ 
+      & 4                           &    0 &  0 &   0 &  2 &     0 &  0 \\ 
+      & 5                           &    0 &  1 &   0 &  1 &     0 &  2 \\ 
+  1   & 3                           &    1 &  0 &   2 &  0 &     0 &  0 \\ 
+      & 4                           &    2 &  6 &   2 &  0 &     0 &  0 \\ 
+      & 5                           &    0 &  1 &   0 &  0 &     0 &  0 \\ 
+   \bottomrule
+\end{tabular}
+
+\p
+
+Row and column variable names can be formatted specially using
+sanitization, and row and column variable names and labels can be
+rotated.
+
+If special formatting is required for row and column labels, that can
+be done as a workaround by redefining the data and associated labels.
+
+\begin{kframe}
+\begin{alltt}
+\hldef{italic} \hlkwb{<-} \hlkwa{function}\hldef{(}\hlkwc{x}\hldef{)\{}
+  \hlkwd{paste0}\hldef{(}\hlsng{'\{\textbackslash{}\textbackslash{}emph\{'}\hldef{, x,} \hlsng{'\}\}'}\hldef{)}
+\hldef{\}}
+\hldef{mtcars}\hlopt{$}\hldef{cyl} \hlkwb{<-} \hlkwd{factor}\hldef{(mtcars}\hlopt{$}\hldef{cyl,} \hlkwc{levels} \hldef{=} \hlkwd{c}\hldef{(}\hlsng{"four"}\hldef{,}\hlsng{"six"}\hldef{,}\hlsng{"eight"}\hldef{),}
+                     \hlkwc{labels} \hldef{=} \hlkwd{c}\hldef{(}\hlsng{"four"}\hldef{,}\hlkwd{italic}\hldef{(}\hlsng{"six"}\hldef{),}\hlsng{"eight"}\hldef{))}
+\hldef{large} \hlkwb{<-} \hlkwa{function}\hldef{(}\hlkwc{x}\hldef{)\{}
+  \hlkwd{paste0}\hldef{(}\hlsng{'\{\textbackslash{}\textbackslash{}Large '}\hldef{, x,} \hlsng{'\}'}\hldef{)}
+\hldef{\}}
+\hldef{bold} \hlkwb{<-} \hlkwa{function}\hldef{(}\hlkwc{x}\hldef{)\{}
+  \hlkwd{paste0}\hldef{(}\hlsng{'\{\textbackslash{}\textbackslash{}bfseries '}\hldef{, x,} \hlsng{'\}'}\hldef{)}
+\hldef{\}}
+\hldef{tbl} \hlkwb{<-} \hlkwd{ftable}\hldef{(mtcars}\hlopt{$}\hldef{cyl, mtcars}\hlopt{$}\hldef{vs, mtcars}\hlopt{$}\hldef{am, mtcars}\hlopt{$}\hldef{gear,}
+              \hlkwc{row.vars} \hldef{=} \hlkwd{c}\hldef{(}\hlnum{2}\hldef{,} \hlnum{4}\hldef{),}
+              \hlkwc{dnn} \hldef{=} \hlkwd{c}\hldef{(}\hlsng{"Cylinders"}\hldef{,} \hlsng{"V/S"}\hldef{,} \hlsng{"Transmission"}\hldef{,} \hlsng{"Gears"}\hldef{))}
+\hldef{xftbl} \hlkwb{<-} \hlkwd{xtableFtable}\hldef{(tbl,} \hlkwc{method} \hldef{=} \hlsng{"row.compact"}\hldef{)}
+\hlkwd{print.xtableFtable}\hldef{(xftbl,}
+                   \hlkwc{sanitize.rownames.function} \hldef{= large,}
+                   \hlkwc{sanitize.colnames.function} \hldef{= bold,}
+                   \hlkwc{rotate.colnames} \hldef{=} \hlnum{TRUE}\hldef{,}
+                   \hlkwc{rotate.rownames} \hldef{=} \hlnum{TRUE}\hldef{)}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{tabular}{lll |rrrrrr}
+  \hline
+ \begin{sideways}    \end{sideways} & \begin{sideways}      \end{sideways} & \begin{sideways} {\bfseries Cylinders   }\end{sideways} & \multicolumn{1}{l}{ \begin{sideways} four\end{sideways}} & \multicolumn{1}{l}{ \begin{sideways}   \end{sideways}} & \multicolumn{1}{l}{ \begin{sideways} {\emph{six}}\end{sideways}} & \multicolumn{1}{l}{ \begin{sideways}   \end{sideways}} & \multicolumn{1}{l}{ \begin{sideways} eight\end{sideways}} & \multicolumn{1}{l}{ \begin{sideways}   \end{sideways}} \\ 
+  \begin{sideways} {\Large V/S}\end{sideways} & \begin{sideways} {\Large Gears}\end{sideways} & \begin{sideways} {\bfseries Transmission}\end{sideways} & \multicolumn{1}{l}{ \begin{sideways}    0\end{sideways}} & \multicolumn{1}{l}{ \begin{sideways}  1\end{sideways}} & \multicolumn{1}{l}{ \begin{sideways}             0\end{sideways}} & \multicolumn{1}{l}{ \begin{sideways}  1\end{sideways}} & \multicolumn{1}{l}{ \begin{sideways}     0\end{sideways}} & \multicolumn{1}{l}{ \begin{sideways}  1\end{sideways}} \\ 
+   \hline
+\begin{sideways} 0  \end{sideways} & \begin{sideways} 3    \end{sideways} & \begin{sideways}             \end{sideways} &    0 &  0 &             0 &  0 &    12 &  0 \\ 
+  \begin{sideways}    \end{sideways} & \begin{sideways} 4    \end{sideways} & \begin{sideways}             \end{sideways} &    0 &  0 &             0 &  2 &     0 &  0 \\ 
+  \begin{sideways}    \end{sideways} & \begin{sideways} 5    \end{sideways} & \begin{sideways}             \end{sideways} &    0 &  1 &             0 &  1 &     0 &  2 \\ 
+  \begin{sideways} 1  \end{sideways} & \begin{sideways} 3    \end{sideways} & \begin{sideways}             \end{sideways} &    1 &  0 &             2 &  0 &     0 &  0 \\ 
+  \begin{sideways}    \end{sideways} & \begin{sideways} 4    \end{sideways} & \begin{sideways}             \end{sideways} &    2 &  6 &             2 &  0 &     0 &  0 \\ 
+  \begin{sideways}    \end{sideways} & \begin{sideways} 5    \end{sideways} & \begin{sideways}             \end{sideways} &    0 &  1 &             0 &  0 &     0 &  0 \\ 
+   \hline
+\end{tabular}
+
+
+
+
+\newpage
+
+
+
+\section{Automatic formatting}
+\subsection{Suggest alignment, digits, and display}
+The functions \code{xalign}, \code{xdigits}, and \code{xdisplay} are
+useful for formatting tables in a sensible way. Consider the output
+produced by the default formatting.
+
+\begin{kframe}
+\begin{alltt}
+\hlkwd{data}\hldef{(mtcars)}
+\hldef{dat} \hlkwb{<-} \hldef{mtcars[}\hlnum{1}\hlopt{:}\hlnum{3}\hldef{,} \hlnum{1}\hlopt{:}\hlnum{6}\hldef{]}
+\hldef{x} \hlkwb{<-} \hlkwd{xtable}\hldef{(dat)}
+\hldef{x}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{tabular}{rrrrrrr}
+  \hline
+ & mpg & cyl & disp & hp & drat & wt \\ 
+  \hline
+Mazda RX4 & 21.00 & 6.00 & 160.00 & 110.00 & 3.90 & 2.62 \\ 
+  Mazda RX4 Wag & 21.00 & 6.00 & 160.00 & 110.00 & 3.90 & 2.88 \\ 
+  Datsun 710 & 22.80 & 4.00 & 108.00 & 93.00 & 3.85 & 2.32 \\ 
+   \hline
+\end{tabular}
+
+
+\p
+Now change the default alignment, digits and display using helper functions
+\code{xalign}, \code{xdigits}, and \code{xdisplay}. This produces a better
+format as shown below.
+
+\begin{kframe}
+\begin{alltt}
+\hlkwd{align}\hldef{(x)} \hlkwb{<-} \hlkwd{xalign}\hldef{(x)}
+\hlkwd{digits}\hldef{(x)} \hlkwb{<-} \hlkwd{xdigits}\hldef{(x)}
+\hlkwd{display}\hldef{(x)} \hlkwb{<-} \hlkwd{xdisplay}\hldef{(x)}
+\hldef{x}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{tabular}{lrrrrrr}
+  \hline
+ & mpg & cyl & disp & hp & drat & wt \\ 
+  \hline
+Mazda RX4 & 21.0 & 6 & 160 & 110 & 3.90 & 2.620 \\ 
+  Mazda RX4 Wag & 21.0 & 6 & 160 & 110 & 3.90 & 2.875 \\ 
+  Datsun 710 & 22.8 & 4 & 108 & 93 & 3.85 & 2.320 \\ 
+   \hline
+\end{tabular}
+
+
+\subsection{Shorthand notation}
+For convenience, the three `autoformat' functions (\code{xalign},
+\code{xdigits}, and \code{xdisplay}) can be applied together when an
+\code{xtable} is created, using the \code{auto} argument:
+
+\begin{kframe}
+\begin{alltt}
+\hlkwd{xtable}\hldef{(dat,} \hlkwc{auto} \hldef{=} \hlnum{TRUE}\hldef{)}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{tabular}{lrrrrrr}
+  \hline
+ & mpg & cyl & disp & hp & drat & wt \\ 
+  \hline
+Mazda RX4 & 21.0 & 6 & 160 & 110 & 3.90 & 2.620 \\ 
+  Mazda RX4 Wag & 21.0 & 6 & 160 & 110 & 3.90 & 2.875 \\ 
+  Datsun 710 & 22.8 & 4 & 108 & 93 & 3.85 & 2.320 \\ 
+   \hline
+\end{tabular}
+
+
+\p
+Similarly, the \code{autoformat} function can be used to postprocess an
+existing \code{xtable}:
+
+\begin{kframe}
+\begin{alltt}
+\hldef{x} \hlkwb{<-} \hlkwd{xtable}\hldef{(dat)}
+\hlkwd{autoformat}\hldef{(x)}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{tabular}{lrrrrrr}
+  \hline
+ & mpg & cyl & disp & hp & drat & wt \\ 
+  \hline
+Mazda RX4 & 21.0 & 6 & 160 & 110 & 3.90 & 2.620 \\ 
+  Mazda RX4 Wag & 21.0 & 6 & 160 & 110 & 3.90 & 2.875 \\ 
+  Datsun 710 & 22.8 & 4 & 108 & 93 & 3.85 & 2.320 \\ 
+   \hline
+\end{tabular}
+
+
+\newpage
+
+\subsection{Math-Style Exponents}
+If you prefer $5 \times 10^5$ in your tables to 5e5, the
+\code{math.style.exponents} option to \code{print.xtable} is useful:
+
+\begin{kframe}
+\begin{alltt}
+\hlkwd{print}\hldef{(}\hlkwd{xtable}\hldef{(}\hlkwd{data.frame}\hldef{(}\hlkwc{text} \hldef{=} \hlkwd{c}\hldef{(}\hlsng{"foo"}\hldef{,}\hlsng{"bar"}\hldef{),}
+                        \hlkwc{googols} \hldef{=} \hlkwd{c}\hldef{(}\hlnum{10e10}\hldef{,}\hlnum{50e10}\hldef{),}
+                        \hlkwc{small} \hldef{=} \hlkwd{c}\hldef{(}\hlnum{8e-24}\hldef{,}\hlnum{7e-5}\hldef{),}
+                        \hlkwc{row.names} \hldef{=} \hlkwd{c}\hldef{(}\hlsng{"A"}\hldef{,}\hlsng{"B"}\hldef{)),}
+             \hlkwc{display} \hldef{=} \hlkwd{c}\hldef{(}\hlsng{"s"}\hldef{,}\hlsng{"s"}\hldef{,}\hlsng{"g"}\hldef{,}\hlsng{"g"}\hldef{)),}
+      \hlkwc{math.style.exponents} \hldef{=} \hlnum{TRUE}\hldef{)}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{tabular}{rlrr}
+  \hline
+ & text & googols & small \\ 
+  \hline
+A & foo & $1 \times 10^{11}$ & $8 \times 10^{-24}$ \\ 
+  B & bar & $5 \times 10^{11}$ & $7 \times 10^{-5}$ \\ 
+   \hline
+\end{tabular}
+
+
+This option also supports the values \code{ensuremath} which uses
+\code{\char`\\ensuremath} instead of \code{\$\$} and \code{UTF-8}
+which uses UTF-8 to approximate the \LaTeX\ typesetting.
+
+
+\section{Sanitization}
+\begin{kframe}
+\begin{alltt}
+\hldef{insane} \hlkwb{<-} \hlkwd{data.frame}\hldef{(}\hlkwc{Name} \hldef{=} \hlkwd{c}\hldef{(}\hlsng{"Ampersand"}\hldef{,}\hlsng{"Greater than"}\hldef{,}\hlsng{"Less than"}\hldef{,}
+                            \hlsng{"Underscore"}\hldef{,}\hlsng{"Per cent"}\hldef{,}\hlsng{"Dollar"}\hldef{,}
+                            \hlsng{"Backslash"}\hldef{,}\hlsng{"Hash"}\hldef{,}\hlsng{"Caret"}\hldef{,}\hlsng{"Tilde"}\hldef{,}
+                            \hlsng{"Left brace"}\hldef{,}\hlsng{"Right brace"}\hldef{),}
+                     \hlkwc{Character} \hldef{=} \hlkwd{I}\hldef{(}\hlkwd{c}\hldef{(}\hlsng{"&"}\hldef{,}\hlsng{">"}\hldef{,}\hlsng{"<"}\hldef{,}\hlsng{"_"}\hldef{,}\hlsng{"%"}\hldef{,}\hlsng{"$"}\hldef{,}
+                                     \hlsng{"\textbackslash{}\textbackslash{}"}\hldef{,}\hlsng{"#"}\hldef{,}\hlsng{"^"}\hldef{,}\hlsng{"~"}\hldef{,}\hlsng{"\{"}\hldef{,}\hlsng{"\}"}\hldef{)))}
+\hlkwd{colnames}\hldef{(insane)[}\hlnum{2}\hldef{]} \hlkwb{<-} \hlkwd{paste}\hldef{(insane[,} \hlnum{2}\hldef{],} \hlkwc{collapse} \hldef{=} \hlsng{""}\hldef{)}
+\hlkwd{xtable}\hldef{(insane)}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{tabular}{rll}
+  \hline
+ & Name & \&$>$$<$\_\%\$$\backslash$\#\verb|^|\~{}\{\} \\ 
+  \hline
+1 & Ampersand & \& \\ 
+  2 & Greater than & $>$ \\ 
+  3 & Less than & $<$ \\ 
+  4 & Underscore & \_ \\ 
+  5 & Per cent & \% \\ 
+  6 & Dollar & \$ \\ 
+  7 & Backslash & $\backslash$ \\ 
+  8 & Hash & \# \\ 
+  9 & Caret & \verb|^| \\ 
+  10 & Tilde & \~{} \\ 
+  11 & Left brace & \{ \\ 
+  12 & Right brace & \} \\ 
+   \hline
+\end{tabular}
+
+
+\p
+Sometimes you might want to have your own sanitization function.
+
+
+\begin{kframe}
+\begin{alltt}
+\hldef{wanttex} \hlkwb{<-} \hlkwd{xtable}\hldef{(}\hlkwd{data.frame}\hldef{(}\hlkwc{Column} \hldef{=}
+                             \hlkwd{paste}\hldef{(}\hlsng{"Value_is $10^\{-"}\hldef{,}\hlnum{1}\hlopt{:}\hlnum{3}\hldef{,}\hlsng{"\}$"}\hldef{,} \hlkwc{sep} \hldef{=} \hlsng{""}\hldef{)))}
+\hlkwd{print}\hldef{(wanttex,} \hlkwc{sanitize.text.function} \hldef{=}
+      \hlkwa{function}\hldef{(}\hlkwc{str}\hldef{)} \hlkwd{gsub}\hldef{(}\hlsng{"_"}\hldef{,} \hlsng{"\textbackslash{}\textbackslash{}_"}\hldef{, str,} \hlkwc{fixed} \hldef{=} \hlnum{TRUE}\hldef{))}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{tabular}{rl}
+  \hline
+ & Column \\ 
+  \hline
+1 & Value\_is $10^{-1}$ \\ 
+  2 & Value\_is $10^{-2}$ \\ 
+  3 & Value\_is $10^{-3}$ \\ 
+   \hline
+\end{tabular}
+
+
+\p
+Sanitization can be useful in formatting column headings and row names:
+
+\begin{knitrout}
+\definecolor{shadecolor}{rgb}{0.969, 0.969, 0.969}\color{fgcolor}\begin{kframe}
+\begin{alltt}
+\hldef{dat} \hlkwb{<-} \hldef{mtcars[}\hlnum{1}\hlopt{:}\hlnum{3}\hldef{,} \hlnum{1}\hlopt{:}\hlnum{6}\hldef{]}
+\hldef{large} \hlkwb{<-} \hlkwa{function}\hldef{(}\hlkwc{x}\hldef{)\{}
+  \hlkwd{paste0}\hldef{(}\hlsng{'\{\textbackslash{}\textbackslash{}Large\{\textbackslash{}\textbackslash{}bfseries '}\hldef{, x,} \hlsng{'\}\}'}\hldef{)}
+\hldef{\}}
+\hldef{italic} \hlkwb{<-} \hlkwa{function}\hldef{(}\hlkwc{x}\hldef{)\{}
+  \hlkwd{paste0}\hldef{(}\hlsng{'\{\textbackslash{}\textbackslash{}emph\{ '}\hldef{, x,} \hlsng{'\}\}'}\hldef{)}
+\hldef{\}}
+\end{alltt}
+\end{kframe}
+\end{knitrout}
+
+\begin{kframe}
+\begin{alltt}
+\hlkwd{print}\hldef{(}\hlkwd{xtable}\hldef{(dat),}
+      \hlkwc{sanitize.rownames.function} \hldef{= italic,}
+      \hlkwc{sanitize.colnames.function} \hldef{= large,}
+      \hlkwc{booktabs} \hldef{=} \hlnum{TRUE}\hldef{)}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{tabular}{rrrrrrr}
+  \toprule
+ & {\Large{\bfseries mpg}} & {\Large{\bfseries cyl}} & {\Large{\bfseries disp}} & {\Large{\bfseries hp}} & {\Large{\bfseries drat}} & {\Large{\bfseries wt}} \\ 
+  \midrule
+{\emph{ Mazda RX4}} & 21.00 & 6.00 & 160.00 & 110.00 & 3.90 & 2.62 \\ 
+  {\emph{ Mazda RX4 Wag}} & 21.00 & 6.00 & 160.00 & 110.00 & 3.90 & 2.88 \\ 
+  {\emph{ Datsun 710}} & 22.80 & 4.00 & 108.00 & 93.00 & 3.85 & 2.32 \\ 
+   \bottomrule
+\end{tabular}
+
+
+
+
+\newpage
+
+\subsection{Markup in tables}
+Markup can be included in tables, including in column and row names,
+by using a custom \code{sanitize.text.function}.
+
+\begin{kframe}
+\begin{alltt}
+\hldef{mat} \hlkwb{<-} \hlkwd{round}\hldef{(}\hlkwd{matrix}\hldef{(}\hlkwd{c}\hldef{(}\hlnum{0.9}\hldef{,} \hlnum{0.89}\hldef{,} \hlnum{200}\hldef{,} \hlnum{0.045}\hldef{,} \hlnum{2.0}\hldef{),} \hlkwd{c}\hldef{(}\hlnum{1}\hldef{,} \hlnum{5}\hldef{)),} \hlnum{4}\hldef{)}
+\hlkwd{rownames}\hldef{(mat)} \hlkwb{<-} \hlsng{"$y_\{t-1\}$"}
+\hlkwd{colnames}\hldef{(mat)} \hlkwb{<-} \hlkwd{c}\hldef{(}\hlsng{"$R^2$"}\hldef{,} \hlsng{"$\textbackslash{}\textbackslash{}bar\{x\}$"}\hldef{,} \hlsng{"F-stat"}\hldef{,} \hlsng{"S.E.E"}\hldef{,} \hlsng{"DW"}\hldef{)}
+\hldef{mat} \hlkwb{<-} \hlkwd{xtable}\hldef{(mat)}
+\hlkwd{print}\hldef{(mat,} \hlkwc{sanitize.text.function} \hldef{=} \hlkwa{function}\hldef{(}\hlkwc{x}\hldef{) \{x\})}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{tabular}{rrrrrr}
+  \hline
+ & $R^2$ & $\bar{x}$ & F-stat & S.E.E & DW \\ 
+  \hline
+$y_{t-1}$ & 0.90 & 0.89 & 200.00 & 0.04 & 2.00 \\ 
+   \hline
+\end{tabular}
+
+
+% By David Dahl to demonstrate contribution from David Whitting, 2007-10-09.
+\p
+You can also have sanitize functions that are specific to column or
+row names.  In the table below, the row name is not sanitized but
+column names and table elements are.
+
+\begin{kframe}
+\begin{alltt}
+\hldef{money} \hlkwb{<-} \hlkwd{matrix}\hldef{(}\hlkwd{c}\hldef{(}\hlsng{"$1,000"}\hldef{,}\hlsng{"$900"}\hldef{,}\hlsng{"$100"}\hldef{),} \hlkwc{ncol} \hldef{=} \hlnum{3}\hldef{,}
+                \hlkwc{dimnames} \hldef{=} \hlkwd{list}\hldef{(}\hlsng{"$\textbackslash{}\textbackslash{}alpha$"}\hldef{,}
+                                \hlkwd{c}\hldef{(}\hlsng{"Income (US$)"}\hldef{,}\hlsng{"Expenses (US$)"}\hldef{,}
+                                  \hlsng{"Profit (US$)"}\hldef{)))}
+\hlkwd{print}\hldef{(}\hlkwd{xtable}\hldef{(money),} \hlkwc{sanitize.rownames.function} \hldef{=} \hlkwa{function}\hldef{(}\hlkwc{x}\hldef{) \{x\})}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{tabular}{rlll}
+  \hline
+ & Income (US\$) & Expenses (US\$) & Profit (US\$) \\ 
+  \hline
+$\alpha$ & \$1,000 & \$900 & \$100 \\ 
+   \hline
+\end{tabular}
+
+
+\section{Format examples}
+\subsection{Adding a centering environment}
+\begin{kframe}
+\begin{alltt}
+\hlkwd{print}\hldef{(}\hlkwd{xtable}\hldef{(}\hlkwd{anova}\hldef{(fm3),} \hlkwc{caption} \hldef{=} \hlsng{"\textbackslash{}\textbackslash{}tt latex.environments = \textbackslash{}"\textbackslash{}""}\hldef{),}
+      \hlkwc{floating} \hldef{=} \hlnum{TRUE}\hldef{,} \hlkwc{latex.environments} \hldef{=} \hlsng{""}\hldef{)}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{table}[ht]
+\begin{tabular}{lrrrrr}
+  \hline
+ & Df & Deviance & Resid. Df & Resid. Dev & Pr($>$Chi) \\ 
+  \hline
+NULL &  &  & 99 & 129.49 &  \\ 
+  ethnicty & 3 & 47.24 & 96 & 82.25 & 0.0000 \\ 
+  grade & 1 & 1.73 & 95 & 80.52 & 0.1884 \\ 
+  ethnicty:grade & 3 & 7.20 & 92 & 73.32 & 0.0657 \\ 
+   \hline
+\end{tabular}
+\caption{\tt latex.environments = ""} 
+\end{table}
+\begin{kframe}\begin{alltt}
+\hlkwd{print}\hldef{(}\hlkwd{xtable}\hldef{(}\hlkwd{anova}\hldef{(fm3),} \hlkwc{caption} \hldef{=} \hlsng{"\textbackslash{}\textbackslash{}tt latex.environments = \textbackslash{}"center\textbackslash{}""}\hldef{),}
+      \hlkwc{floating} \hldef{=} \hlnum{TRUE}\hldef{,} \hlkwc{latex.environments} \hldef{=} \hlsng{"center"}\hldef{)}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{table}[ht]
+\centering
+\begin{tabular}{lrrrrr}
+  \hline
+ & Df & Deviance & Resid. Df & Resid. Dev & Pr($>$Chi) \\ 
+  \hline
+NULL &  &  & 99 & 129.49 &  \\ 
+  ethnicty & 3 & 47.24 & 96 & 82.25 & 0.0000 \\ 
+  grade & 1 & 1.73 & 95 & 80.52 & 0.1884 \\ 
+  ethnicty:grade & 3 & 7.20 & 92 & 73.32 & 0.0657 \\ 
+   \hline
+\end{tabular}
+\caption{\tt latex.environments = "center"} 
+\end{table}
+
+
+\newpage
+
+\subsection{Column alignment}
+\begin{kframe}
+\begin{alltt}
+\hldef{tli.table} \hlkwb{<-} \hlkwd{xtable}\hldef{(tli[}\hlnum{1}\hlopt{:}\hlnum{10}\hldef{, ])}
+\hlkwd{align}\hldef{(tli.table)} \hlkwb{<-} \hlkwd{rep}\hldef{(}\hlsng{"r"}\hldef{,} \hlnum{6}\hldef{)}
+\hldef{tli.table}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{tabular}{rrrrrr}
+  \hline
+ & grade & sex & disadvg & ethnicty & tlimth \\ 
+  \hline
+1 &   6 & M & YES & HISPANIC &  43 \\ 
+  2 &   7 & M & NO & BLACK &  88 \\ 
+  3 &   5 & F & YES & HISPANIC &  34 \\ 
+  4 &   3 & M & YES & HISPANIC &  65 \\ 
+  5 &   8 & M & YES & WHITE &  75 \\ 
+  6 &   5 & M & NO & BLACK &  74 \\ 
+  7 &   8 & F & YES & HISPANIC &  72 \\ 
+  8 &   4 & M & YES & BLACK &  79 \\ 
+  9 &   6 & M & NO & WHITE &  88 \\ 
+  10 &   7 & M & YES & HISPANIC &  87 \\ 
+   \hline
+\end{tabular}
+
+
+\subsubsection{Left aligned strings with column lines}
+\begin{kframe}
+\begin{alltt}
+\hlkwd{align}\hldef{(tli.table)} \hlkwb{<-} \hlsng{"|rrl|l|lr|"}
+\hldef{tli.table}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{tabular}{|rrl|l|lr|}
+  \hline
+ & grade & sex & disadvg & ethnicty & tlimth \\ 
+  \hline
+1 &   6 & M & YES & HISPANIC &  43 \\ 
+  2 &   7 & M & NO & BLACK &  88 \\ 
+  3 &   5 & F & YES & HISPANIC &  34 \\ 
+  4 &   3 & M & YES & HISPANIC &  65 \\ 
+  5 &   8 & M & YES & WHITE &  75 \\ 
+  6 &   5 & M & NO & BLACK &  74 \\ 
+  7 &   8 & F & YES & HISPANIC &  72 \\ 
+  8 &   4 & M & YES & BLACK &  79 \\ 
+  9 &   6 & M & NO & WHITE &  88 \\ 
+  10 &   7 & M & YES & HISPANIC &  87 \\ 
+   \hline
+\end{tabular}
+
+
+\subsubsection{Fixed width columns}
+\begin{kframe}
+\begin{alltt}
+\hlkwd{align}\hldef{(tli.table)} \hlkwb{<-} \hlsng{"|rr|lp\{3cm\}l|r|"}
+\hldef{tli.table}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{tabular}{|rr|lp{3cm}l|r|}
+  \hline
+ & grade & sex & disadvg & ethnicty & tlimth \\ 
+  \hline
+1 &   6 & M & YES & HISPANIC &  43 \\ 
+  2 &   7 & M & NO & BLACK &  88 \\ 
+  3 &   5 & F & YES & HISPANIC &  34 \\ 
+  4 &   3 & M & YES & HISPANIC &  65 \\ 
+  5 &   8 & M & YES & WHITE &  75 \\ 
+  6 &   5 & M & NO & BLACK &  74 \\ 
+  7 &   8 & F & YES & HISPANIC &  72 \\ 
+  8 &   4 & M & YES & BLACK &  79 \\ 
+  9 &   6 & M & NO & WHITE &  88 \\ 
+  10 &   7 & M & YES & HISPANIC &  87 \\ 
+   \hline
+\end{tabular}
+
+
+\newpage
+
+\subsection{Number of digits}
+One number for all columns,
+\begin{kframe}
+\begin{alltt}
+\hlkwd{display}\hldef{(tli.table)[}\hlkwd{c}\hldef{(}\hlnum{2}\hldef{,}\hlnum{6}\hldef{)]} \hlkwb{<-} \hlsng{"f"}
+\hlkwd{digits}\hldef{(tli.table)} \hlkwb{<-} \hlnum{3}
+\hldef{tli.table}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{tabular}{|rr|lp{3cm}l|r|}
+  \hline
+ & grade & sex & disadvg & ethnicty & tlimth \\ 
+  \hline
+1 & 6.000 & M & YES & HISPANIC & 43.000 \\ 
+  2 & 7.000 & M & NO & BLACK & 88.000 \\ 
+  3 & 5.000 & F & YES & HISPANIC & 34.000 \\ 
+  4 & 3.000 & M & YES & HISPANIC & 65.000 \\ 
+  5 & 8.000 & M & YES & WHITE & 75.000 \\ 
+  6 & 5.000 & M & NO & BLACK & 74.000 \\ 
+  7 & 8.000 & F & YES & HISPANIC & 72.000 \\ 
+  8 & 4.000 & M & YES & BLACK & 79.000 \\ 
+  9 & 6.000 & M & NO & WHITE & 88.000 \\ 
+  10 & 7.000 & M & YES & HISPANIC & 87.000 \\ 
+   \hline
+\end{tabular}
+
+
+\p
+or one for each column, including the row names,
+\begin{kframe}
+\begin{alltt}
+\hlkwd{digits}\hldef{(tli.table)} \hlkwb{<-} \hlnum{1}\hlopt{:}\hldef{(}\hlkwd{ncol}\hldef{(tli)}\hlopt{+}\hlnum{1}\hldef{)}
+\hldef{tli.table}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{tabular}{|rr|lp{3cm}l|r|}
+  \hline
+ & grade & sex & disadvg & ethnicty & tlimth \\ 
+  \hline
+1 & 6.00 & M & YES & HISPANIC & 43.000000 \\ 
+  2 & 7.00 & M & NO & BLACK & 88.000000 \\ 
+  3 & 5.00 & F & YES & HISPANIC & 34.000000 \\ 
+  4 & 3.00 & M & YES & HISPANIC & 65.000000 \\ 
+  5 & 8.00 & M & YES & WHITE & 75.000000 \\ 
+  6 & 5.00 & M & NO & BLACK & 74.000000 \\ 
+  7 & 8.00 & F & YES & HISPANIC & 72.000000 \\ 
+  8 & 4.00 & M & YES & BLACK & 79.000000 \\ 
+  9 & 6.00 & M & NO & WHITE & 88.000000 \\ 
+  10 & 7.00 & M & YES & HISPANIC & 87.000000 \\ 
+   \hline
+\end{tabular}
+
+
+\p
+or as a full matrix.
+\begin{kframe}
+\begin{alltt}
+\hlkwd{digits}\hldef{(tli.table)} \hlkwb{<-} \hlkwd{matrix}\hldef{(}\hlnum{0}\hlopt{:}\hlnum{4}\hldef{,} \hlkwc{nrow} \hldef{=} \hlnum{10}\hldef{,} \hlkwc{ncol} \hldef{=} \hlkwd{ncol}\hldef{(tli)}\hlopt{+}\hlnum{1}\hldef{)}
+\hldef{tli.table}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{tabular}{|rr|lp{3cm}l|r|}
+  \hline
+ & grade & sex & disadvg & ethnicty & tlimth \\ 
+  \hline
+1 & 6 & M & YES & HISPANIC & 43 \\ 
+  2 & 7.0 & M & NO & BLACK & 88.0 \\ 
+  3 & 5.00 & F & YES & HISPANIC & 34.00 \\ 
+  4 & 3.000 & M & YES & HISPANIC & 65.000 \\ 
+  5 & 8.0000 & M & YES & WHITE & 75.0000 \\ 
+  6 & 5 & M & NO & BLACK & 74 \\ 
+  7 & 8.0 & F & YES & HISPANIC & 72.0 \\ 
+  8 & 4.00 & M & YES & BLACK & 79.00 \\ 
+  9 & 6.000 & M & NO & WHITE & 88.000 \\ 
+  10 & 7.0000 & M & YES & HISPANIC & 87.0000 \\ 
+   \hline
+\end{tabular}
+
+
+\newpage
+
+\subsection{Suppress row/column names}
+\subsubsection{Suppress row names}
+\begin{kframe}
+\begin{alltt}
+\hldef{tli.table} \hlkwb{<-} \hlkwd{xtable}\hldef{(tli[}\hlnum{1}\hlopt{:}\hlnum{10}\hldef{, ])}
+\hlkwd{print}\hldef{(tli.table,} \hlkwc{include.rownames} \hldef{=} \hlnum{FALSE}\hldef{)}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{tabular}{rlllr}
+  \hline
+grade & sex & disadvg & ethnicty & tlimth \\ 
+  \hline
+  6 & M & YES & HISPANIC &  43 \\ 
+    7 & M & NO & BLACK &  88 \\ 
+    5 & F & YES & HISPANIC &  34 \\ 
+    3 & M & YES & HISPANIC &  65 \\ 
+    8 & M & YES & WHITE &  75 \\ 
+    5 & M & NO & BLACK &  74 \\ 
+    8 & F & YES & HISPANIC &  72 \\ 
+    4 & M & YES & BLACK &  79 \\ 
+    6 & M & NO & WHITE &  88 \\ 
+    7 & M & YES & HISPANIC &  87 \\ 
+   \hline
+\end{tabular}
+
+
+\p
+If you want a vertical line on the left, you need to change the \code{align}
+attribute.
+\begin{kframe}
+\begin{alltt}
+\hlkwd{align}\hldef{(tli.table)} \hlkwb{<-} \hlsng{"|r|r|lp\{3cm\}l|r|"}
+\hlkwd{print}\hldef{(tli.table,} \hlkwc{include.rownames} \hldef{=} \hlnum{FALSE}\hldef{)}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{tabular}{|r|lp{3cm}l|r|}
+  \hline
+grade & sex & disadvg & ethnicty & tlimth \\ 
+  \hline
+  6 & M & YES & HISPANIC &  43 \\ 
+    7 & M & NO & BLACK &  88 \\ 
+    5 & F & YES & HISPANIC &  34 \\ 
+    3 & M & YES & HISPANIC &  65 \\ 
+    8 & M & YES & WHITE &  75 \\ 
+    5 & M & NO & BLACK &  74 \\ 
+    8 & F & YES & HISPANIC &  72 \\ 
+    4 & M & YES & BLACK &  79 \\ 
+    6 & M & NO & WHITE &  88 \\ 
+    7 & M & YES & HISPANIC &  87 \\ 
+   \hline
+\end{tabular}
+
+
+\p
+Revert the alignment to what is was before.
+\begin{knitrout}
+\definecolor{shadecolor}{rgb}{0.969, 0.969, 0.969}\color{fgcolor}\begin{kframe}
+\begin{alltt}
+\hlkwd{align}\hldef{(tli.table)} \hlkwb{<-} \hlsng{"|rr|lp\{3cm\}l|r|"}
+\end{alltt}
+\end{kframe}
+\end{knitrout}
+
+\newpage
+
+\subsubsection{Suppress column names}
+\begin{kframe}
+\begin{alltt}
+\hlkwd{print}\hldef{(tli.table,} \hlkwc{include.colnames} \hldef{=} \hlnum{FALSE}\hldef{)}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{tabular}{|rr|lp{3cm}l|r|}
+  \hline
+  \hline
+1 &   6 & M & YES & HISPANIC &  43 \\ 
+  2 &   7 & M & NO & BLACK &  88 \\ 
+  3 &   5 & F & YES & HISPANIC &  34 \\ 
+  4 &   3 & M & YES & HISPANIC &  65 \\ 
+  5 &   8 & M & YES & WHITE &  75 \\ 
+  6 &   5 & M & NO & BLACK &  74 \\ 
+  7 &   8 & F & YES & HISPANIC &  72 \\ 
+  8 &   4 & M & YES & BLACK &  79 \\ 
+  9 &   6 & M & NO & WHITE &  88 \\ 
+  10 &   7 & M & YES & HISPANIC &  87 \\ 
+   \hline
+\end{tabular}
+
+
+\p
+Note the doubled header lines which can be suppressed.
+\begin{kframe}
+\begin{alltt}
+\hlkwd{print}\hldef{(tli.table,} \hlkwc{include.colnames} \hldef{=} \hlnum{FALSE}\hldef{,}
+      \hlkwc{hline.after} \hldef{=} \hlkwd{c}\hldef{(}\hlnum{0}\hldef{,}\hlkwd{nrow}\hldef{(tli.table)))}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{tabular}{|rr|lp{3cm}l|r|}
+   \hline
+1 &   6 & M & YES & HISPANIC &  43 \\ 
+  2 &   7 & M & NO & BLACK &  88 \\ 
+  3 &   5 & F & YES & HISPANIC &  34 \\ 
+  4 &   3 & M & YES & HISPANIC &  65 \\ 
+  5 &   8 & M & YES & WHITE &  75 \\ 
+  6 &   5 & M & NO & BLACK &  74 \\ 
+  7 &   8 & F & YES & HISPANIC &  72 \\ 
+  8 &   4 & M & YES & BLACK &  79 \\ 
+  9 &   6 & M & NO & WHITE &  88 \\ 
+  10 &   7 & M & YES & HISPANIC &  87 \\ 
+   \hline
+\end{tabular}
+
+
+\subsubsection{Suppress row and column names}
+\begin{kframe}
+\begin{alltt}
+\hlkwd{print}\hldef{(tli.table,} \hlkwc{include.colnames} \hldef{=} \hlnum{FALSE}\hldef{,} \hlkwc{include.rownames} \hldef{=} \hlnum{FALSE}\hldef{)}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{tabular}{r|lp{3cm}l|r|}
+  \hline
+  \hline
+  6 & M & YES & HISPANIC &  43 \\ 
+    7 & M & NO & BLACK &  88 \\ 
+    5 & F & YES & HISPANIC &  34 \\ 
+    3 & M & YES & HISPANIC &  65 \\ 
+    8 & M & YES & WHITE &  75 \\ 
+    5 & M & NO & BLACK &  74 \\ 
+    8 & F & YES & HISPANIC &  72 \\ 
+    4 & M & YES & BLACK &  79 \\ 
+    6 & M & NO & WHITE &  88 \\ 
+    7 & M & YES & HISPANIC &  87 \\ 
+   \hline
+\end{tabular}
+
+
+\newpage
+
+\subsection{Rotate row/column names}
+The \code{rotate.rownames} and \code{rotate.colnames} arguments can be
+used to rotate the row and/or column names. This requires
+\verb|\usepackage{rotating}| in the \LaTeX\ preamble.
+
+\begin{kframe}
+\begin{alltt}
+\hlkwd{print}\hldef{(tli.table,} \hlkwc{rotate.rownames} \hldef{=} \hlnum{TRUE}\hldef{,} \hlkwc{rotate.colnames} \hldef{=} \hlnum{TRUE}\hldef{)}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{tabular}{|rr|lp{3cm}l|r|}
+  \hline
+ & \begin{sideways} grade \end{sideways} & \begin{sideways} sex \end{sideways} & \begin{sideways} disadvg \end{sideways} & \begin{sideways} ethnicty \end{sideways} & \begin{sideways} tlimth \end{sideways} \\ 
+  \hline
+\begin{sideways} 1 \end{sideways} &   6 & M & YES & HISPANIC &  43 \\ 
+  \begin{sideways} 2 \end{sideways} &   7 & M & NO & BLACK &  88 \\ 
+  \begin{sideways} 3 \end{sideways} &   5 & F & YES & HISPANIC &  34 \\ 
+  \begin{sideways} 4 \end{sideways} &   3 & M & YES & HISPANIC &  65 \\ 
+  \begin{sideways} 5 \end{sideways} &   8 & M & YES & WHITE &  75 \\ 
+  \begin{sideways} 6 \end{sideways} &   5 & M & NO & BLACK &  74 \\ 
+  \begin{sideways} 7 \end{sideways} &   8 & F & YES & HISPANIC &  72 \\ 
+  \begin{sideways} 8 \end{sideways} &   4 & M & YES & BLACK &  79 \\ 
+  \begin{sideways} 9 \end{sideways} &   6 & M & NO & WHITE &  88 \\ 
+  \begin{sideways} 10 \end{sideways} &   7 & M & YES & HISPANIC &  87 \\ 
+   \hline
+\end{tabular}
+
+
+\newpage
+
+\subsection{Horizontal lines}
+\subsubsection{Line locations}
+Use the \code{hline.after} argument to specify the position of the
+horizontal lines.
+
+\begin{kframe}
+\begin{alltt}
+\hlkwd{print}\hldef{(}\hlkwd{xtable}\hldef{(}\hlkwd{anova}\hldef{(fm3)),} \hlkwc{hline.after} \hldef{=} \hlkwd{c}\hldef{(}\hlnum{1}\hldef{))}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{tabular}{lrrrrr}
+  & Df & Deviance & Resid. Df & Resid. Dev & Pr($>$Chi) \\ 
+ NULL &  &  & 99 & 129.49 &  \\ 
+   \hline
+ethnicty & 3 & 47.24 & 96 & 82.25 & 0.0000 \\ 
+  grade & 1 & 1.73 & 95 & 80.52 & 0.1884 \\ 
+  ethnicty:grade & 3 & 7.20 & 92 & 73.32 & 0.0657 \\ 
+  \end{tabular}
+
+
+\subsubsection{Line styles}
+Specifying \code{booktabs = TRUE} will generate three line types. By
+default, when no value is given for \code{hline.after}, a
+\verb|\toprule| will be drawn above the table, a \verb|\midrule| after
+the table headings and a \verb|\bottomrule| below the table. This
+requires \verb|\usepackage{booktabs}| in the \LaTeX\ preamble.
+
+\p
+
+The top and bottom rules are slightly thicker than the mid rule. The
+thickness of the lines can be set via the \LaTeX\ lengths
+\verb|\heavyrulewidth| and \verb|\lightrulewidth|.
+
+\begin{kframe}
+\begin{alltt}
+\hldef{tli.table} \hlkwb{<-} \hlkwd{xtable}\hldef{(tli[}\hlnum{1}\hlopt{:}\hlnum{10}\hldef{, ])}
+\hlkwd{print}\hldef{(tli.table,} \hlkwc{include.rownames} \hldef{=} \hlnum{FALSE}\hldef{,} \hlkwc{booktabs} \hldef{=} \hlnum{TRUE}\hldef{)}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{tabular}{rlllr}
+  \toprule
+grade & sex & disadvg & ethnicty & tlimth \\ 
+  \midrule
+  6 & M & YES & HISPANIC &  43 \\ 
+    7 & M & NO & BLACK &  88 \\ 
+    5 & F & YES & HISPANIC &  34 \\ 
+    3 & M & YES & HISPANIC &  65 \\ 
+    8 & M & YES & WHITE &  75 \\ 
+    5 & M & NO & BLACK &  74 \\ 
+    8 & F & YES & HISPANIC &  72 \\ 
+    4 & M & YES & BLACK &  79 \\ 
+    6 & M & NO & WHITE &  88 \\ 
+    7 & M & YES & HISPANIC &  87 \\ 
+   \bottomrule
+\end{tabular}
+
+
+\p
+
+If \code{hline.after} includes \code{-1}, a \verb|\toprule| will be
+drawn above the table. If \code{hline.after} includes the number of
+rows in the table, a \verb|\bottomrule| will be drawn below the
+table. For any other values specified in \code{hline.after}, a
+\verb|\midrule| will be drawn after that line of the table.
+
+\p
+The following table has more than one \verb|\midrule|.
+
+\begin{kframe}
+\begin{alltt}
+\hldef{bktbs} \hlkwb{<-} \hlkwd{xtable}\hldef{(}\hlkwd{matrix}\hldef{(}\hlnum{1}\hlopt{:}\hlnum{10}\hldef{,} \hlkwc{ncol} \hldef{=} \hlnum{2}\hldef{))}
+\hldef{hlines} \hlkwb{<-} \hlkwd{c}\hldef{(}\hlopt{-}\hlnum{1}\hldef{,} \hlnum{0}\hldef{,} \hlnum{1}\hldef{,} \hlkwd{nrow}\hldef{(bktbs))}
+\hlkwd{print}\hldef{(bktbs,} \hlkwc{booktabs} \hldef{=} \hlnum{TRUE}\hldef{,} \hlkwc{hline.after} \hldef{= hlines)}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{tabular}{rrr}
+  \toprule
+ & 1 & 2 \\ 
+  \midrule
+1 &   1 &   6 \\ 
+   \midrule
+2 &   2 &   7 \\ 
+  3 &   3 &   8 \\ 
+  4 &   4 &   9 \\ 
+  5 &   5 &  10 \\ 
+   \bottomrule
+\end{tabular}
+
+
+\subsection{Table level commands}
+\begin{kframe}
+\begin{alltt}
+\hlkwd{print}\hldef{(}\hlkwd{xtable}\hldef{(}\hlkwd{anova}\hldef{(fm3)),} \hlkwc{size} \hldef{=} \hlsng{"large"}\hldef{)}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begingroup\large
+\begin{tabular}{lrrrrr}
+  \hline
+ & Df & Deviance & Resid. Df & Resid. Dev & Pr($>$Chi) \\ 
+  \hline
+NULL &  &  & 99 & 129.49 &  \\ 
+  ethnicty & 3 & 47.24 & 96 & 82.25 & 0.0000 \\ 
+  grade & 1 & 1.73 & 95 & 80.52 & 0.1884 \\ 
+  ethnicty:grade & 3 & 7.20 & 92 & 73.32 & 0.0657 \\ 
+   \hline
+\end{tabular}
+\endgroup
+
+
+\p
+\begin{kframe}
+\begin{alltt}
+\hlkwd{print}\hldef{(}\hlkwd{xtable}\hldef{(}\hlkwd{anova}\hldef{(fm3)),} \hlkwc{size} \hldef{=} \hlsng{"\textbackslash{}\textbackslash{}setlength\{\textbackslash{}\textbackslash{}tabcolsep\}\{12pt\}"}\hldef{)}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begingroup\setlength{\tabcolsep}{12pt}
+\begin{tabular}{lrrrrr}
+  \hline
+ & Df & Deviance & Resid. Df & Resid. Dev & Pr($>$Chi) \\ 
+  \hline
+NULL &  &  & 99 & 129.49 &  \\ 
+  ethnicty & 3 & 47.24 & 96 & 82.25 & 0.0000 \\ 
+  grade & 1 & 1.73 & 95 & 80.52 & 0.1884 \\ 
+  ethnicty:grade & 3 & 7.20 & 92 & 73.32 & 0.0657 \\ 
+   \hline
+\end{tabular}
+\endgroup
+
+
+\subsection{Long tables}
+Requires \verb|\usepackage{longtable}| in the \LaTeX\ preamble.
+
+\begin{kframe}
+\begin{alltt}
+\hldef{x} \hlkwb{<-} \hlkwd{matrix}\hldef{(}\hlkwd{rnorm}\hldef{(}\hlnum{1000}\hldef{),} \hlkwc{ncol} \hldef{=} \hlnum{10}\hldef{)}
+\hldef{x.big} \hlkwb{<-} \hlkwd{xtable}\hldef{(x,} \hlkwc{caption} \hldef{=} \hlsng{"A \textbackslash{}\textbackslash{}code\{longtable\} spanning several pages"}\hldef{)}
+\hlkwd{print}\hldef{(x.big,} \hlkwc{hline.after}\hldef{=}\hlkwd{c}\hldef{(}\hlopt{-}\hlnum{1}\hldef{,} \hlnum{0}\hldef{),} \hlkwc{tabular.environment} \hldef{=} \hlsng{"longtable"}\hldef{)}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{longtable}{rrrrrrrrrrr}
+  \hline
+ & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 \\ 
+  \hline
+1 & 0.41 & 0.49 & -0.58 & -1.23 & 0.98 & 0.31 & 0.45 & -1.02 & -2.87 & -1.21 \\ 
+  2 & -0.47 & 0.70 & -0.95 & 0.04 & -1.22 & 0.61 & 1.43 & -1.39 & -0.43 & 0.30 \\ 
+  3 & 0.07 & 0.19 & -0.18 & -0.42 & 0.71 & -1.69 & -0.21 & -0.05 & -1.49 & -1.54 \\ 
+  4 & -0.50 & 0.70 & 1.01 & -0.90 & -0.11 & 0.78 & -1.23 & 1.81 & 0.59 & 0.64 \\ 
+  5 & -0.83 & 0.31 & 0.02 & 0.42 & 1.78 & 0.01 & -0.36 & -0.10 & -0.44 & 0.70 \\ 
+  6 & 0.17 & 0.76 & -0.65 & 0.15 & -0.24 & -0.18 & -0.55 & 0.78 & 0.90 & -1.91 \\ 
+  7 & -0.90 & 1.84 & -0.50 & 1.46 & -1.53 & 1.11 & 0.33 & -1.10 & 0.47 & 0.94 \\ 
+  8 & 0.17 & 1.11 & 1.61 & -1.12 & 0.49 & 1.48 & -0.93 & -0.22 & 0.02 & -0.22 \\ 
+  9 & 0.35 & 0.03 & -0.45 & -0.52 & 0.35 & -1.15 & 0.68 & 0.57 & -0.09 & -0.67 \\ 
+  10 & -0.05 & -1.11 & 0.76 & -0.07 & -0.02 & 1.01 & -1.16 & -0.35 & -0.36 & 0.45 \\ 
+  11 & -0.20 & 0.42 & 1.47 & -1.41 & -1.06 & -0.63 & 1.76 & 0.79 & 0.20 & 1.28 \\ 
+  12 & -0.65 & -0.40 & 0.44 & -0.28 & -0.84 & 0.13 & 1.45 & 0.69 & -1.11 & 1.57 \\ 
+  13 & -1.11 & 1.49 & -0.42 & -0.71 & -0.01 & 0.48 & -0.45 & -0.63 & 0.67 & -1.20 \\ 
+  14 & 0.85 & -1.61 & -0.04 & -2.15 & 1.04 & 0.13 & 0.14 & -0.77 & -0.39 & -0.44 \\ 
+  15 & 0.02 & -0.42 & -0.49 & -0.28 & -0.36 & -1.46 & -0.37 & 2.36 & -0.74 & 0.15 \\ 
+  16 & 0.83 & 0.42 & 1.23 & -0.53 & -0.87 & -0.51 & -1.21 & -0.19 & -0.33 & 0.07 \\ 
+  17 & -1.24 & -0.15 & -0.15 & 1.13 & -2.70 & 1.54 & -2.66 & 0.01 & 1.87 & -0.45 \\ 
+  18 & 0.17 & -0.61 & 1.55 & -0.60 & 0.49 & 0.17 & -0.03 & -0.05 & -1.76 & -2.34 \\ 
+  19 & 0.67 & -0.30 & -0.56 & 0.56 & 0.43 & -0.84 & -0.03 & -0.57 & -0.35 & -0.28 \\ 
+  20 & -0.03 & 0.63 & -0.65 & 0.14 & 1.31 & -0.66 & 1.64 & -0.93 & 0.11 & -1.18 \\ 
+  21 & -0.19 & 0.90 & 0.14 & -1.24 & 1.47 & 1.06 & -2.00 & -1.14 & -0.54 & 0.03 \\ 
+  22 & -0.78 & 0.66 & 0.02 & 0.37 & -0.14 & 0.35 & -0.66 & 0.91 & -0.41 & -0.84 \\ 
+  23 & 2.06 & 2.27 & -0.50 & -0.11 & 1.30 & -0.90 & 0.88 & -0.99 & 0.38 & -0.12 \\ 
+  24 & 0.75 & 1.17 & -1.58 & 0.17 & 0.00 & 0.01 & 0.34 & 0.67 & 0.22 & -0.74 \\ 
+  25 & 1.82 & 0.29 & 0.03 & 0.66 & -0.68 & 0.60 & 0.12 & 1.41 & -0.67 & -0.41 \\ 
+  26 & 0.08 & -0.66 & -0.72 & 0.11 & -0.85 & 1.72 & -0.62 & 1.16 & 0.57 & -0.38 \\ 
+  27 & -0.63 & 2.92 & 1.08 & 1.59 & -0.35 & -0.88 & 0.20 & -0.14 & 0.18 & 1.33 \\ 
+  28 & -1.51 & 0.68 & -0.95 & 0.12 & 0.23 & -0.38 & -0.24 & -0.54 & 0.69 & 0.72 \\ 
+  29 & -0.64 & -0.68 & 1.13 & -1.25 & -0.03 & 1.00 & 0.11 & -1.08 & -1.33 & -0.23 \\ 
+  30 & 0.23 & 0.19 & -0.65 & 0.74 & 0.20 & -0.46 & -0.58 & -0.02 & -0.77 & -1.23 \\ 
+  31 & 1.01 & -0.32 & 0.29 & -1.22 & 0.20 & 1.46 & 1.19 & -0.23 & -0.19 & 1.05 \\ 
+  32 & 0.25 & -0.27 & 0.90 & -1.92 & 0.71 & 1.04 & 1.06 & 0.16 & 0.96 & -1.44 \\ 
+  33 & -1.17 & -0.93 & -0.52 & -0.81 & -0.27 & -1.66 & 1.34 & -0.60 & -0.53 & -1.18 \\ 
+  34 & 0.67 & 0.12 & 0.55 & -0.74 & 1.64 & 0.42 & -0.37 & 0.63 & -1.03 & -0.78 \\ 
+  35 & -1.65 & 0.32 & -0.09 & -0.61 & 0.44 & -1.42 & -0.30 & 0.71 & 0.77 & -0.97 \\ 
+  36 & -0.37 & -1.08 & -1.14 & 1.61 & -1.19 & -1.46 & -0.35 & 1.08 & 0.47 & -0.90 \\ 
+  37 & -0.32 & -3.23 & -0.27 & 1.64 & -0.28 & 0.07 & 1.37 & 2.25 & -1.23 & 1.29 \\ 
+  38 & -1.95 & -0.25 & 1.62 & 0.73 & 0.52 & 0.06 & -0.30 & 0.20 & 2.05 & -0.11 \\ 
+  39 & 0.92 & 0.03 & -0.21 & -1.27 & -0.41 & -0.03 & 0.10 & -0.58 & 1.50 & -0.72 \\ 
+  40 & -0.62 & 0.59 & -0.82 & 0.02 & 0.34 & 1.26 & 0.38 & -0.08 & -1.39 & 0.67 \\ 
+  41 & -0.33 & 0.06 & -0.05 & 0.49 & 0.43 & 0.29 & 0.68 & -1.63 & 2.15 & 0.20 \\ 
+  42 & 1.40 & 0.41 & 0.33 & -0.14 & 1.30 & -0.67 & -0.27 & 0.13 & -1.73 & -1.22 \\ 
+  43 & 0.64 & -1.10 & 0.96 & 0.17 & -0.65 & 0.12 & 2.35 & -0.43 & 0.10 & -0.56 \\ 
+  44 & -0.11 & 0.71 & 1.14 & -0.94 & -0.02 & -0.51 & -0.93 & 0.41 & -1.14 & 0.53 \\ 
+  45 & 0.51 & 0.72 & 0.10 & -1.29 & -0.57 & -0.07 & -1.43 & -0.27 & -0.38 & 1.95 \\ 
+  46 & 0.40 & 0.25 & 1.16 & 1.41 & -1.13 & -1.15 & 0.04 & -1.38 & -0.35 & 1.58 \\ 
+  47 & 1.66 & 1.36 & -0.76 & 0.27 & -1.85 & -0.12 & 1.77 & 0.04 & 0.32 & 0.84 \\ 
+  48 & 0.28 & 0.40 & -2.34 & -0.41 & 0.20 & 0.10 & 0.05 & -1.35 & -1.12 & -0.01 \\ 
+  49 & 0.51 & 0.26 & -0.47 & 0.33 & 0.60 & -0.70 & 0.11 & 0.90 & -2.76 & -1.73 \\ 
+  50 & 0.35 & 0.27 & -0.52 & 2.06 & 0.64 & 0.04 & 0.86 & -1.83 & -0.10 & -0.73 \\ 
+  51 & -0.38 & 0.44 & -2.32 & 0.36 & -1.39 & -0.65 & -0.10 & -0.14 & -0.75 & -0.22 \\ 
+  52 & 0.10 & 1.06 & 0.56 & 1.41 & -1.13 & -0.64 & 0.10 & 0.46 & 0.21 & 0.49 \\ 
+  53 & 1.64 & 0.45 & -0.78 & 1.37 & -1.14 & -0.20 & 1.21 & -1.52 & -0.85 & 0.06 \\ 
+  54 & -0.88 & 0.66 & -0.23 & -0.41 & -0.69 & 0.49 & 0.09 & 1.40 & 0.79 & 0.06 \\ 
+  55 & 0.12 & -1.14 & -1.59 & 0.76 & 0.17 & -0.21 & -0.75 & -0.89 & 0.03 & 1.84 \\ 
+  56 & 1.36 & -0.37 & 0.55 & -0.65 & 0.59 & 0.19 & 0.39 & -0.51 & 0.60 & 0.39 \\ 
+  57 & -0.23 & 1.48 & 1.89 & -1.47 & -0.82 & 0.97 & -1.09 & 0.16 & -0.99 & -0.28 \\ 
+  58 & -1.05 & -1.22 & -0.88 & -1.20 & -2.86 & -0.29 & -1.46 & -0.34 & -0.21 & -0.43 \\ 
+  59 & -0.87 & 0.26 & -0.11 & -0.15 & 0.95 & -0.10 & -0.12 & -1.04 & 0.34 & 0.10 \\ 
+  60 & -0.39 & 0.41 & 1.95 & 1.80 & 0.62 & 0.51 & -1.10 & 0.41 & -0.09 & -0.81 \\ 
+  61 & -0.85 & 0.98 & 0.93 & 0.10 & -0.70 & -1.26 & 0.58 & -0.52 & 1.65 & 1.37 \\ 
+  62 & -0.26 & -0.35 & 1.91 & -0.80 & -1.07 & 0.54 & -0.15 & 0.51 & -1.96 & -0.29 \\ 
+  63 & -0.41 & 0.16 & -0.01 & 0.23 & -0.30 & -0.53 & -0.77 & -0.50 & 0.76 & -0.53 \\ 
+  64 & -0.18 & -1.76 & -0.15 & 0.70 & 0.11 & -1.14 & 1.62 & -0.96 & 0.01 & -0.87 \\ 
+  65 & 0.41 & 0.34 & -0.51 & -1.30 & 0.72 & -1.77 & -0.11 & -0.09 & 0.95 & 0.94 \\ 
+  66 & 0.62 & -0.67 & 1.43 & -1.05 & 1.39 & -0.71 & 1.42 & 0.65 & -0.10 & -1.28 \\ 
+  67 & 1.68 & -0.24 & -1.29 & -1.94 & -0.85 & -1.17 & -0.11 & 0.24 & -2.74 & -0.47 \\ 
+  68 & -0.07 & -1.19 & 0.31 & -1.27 & 0.29 & -1.18 & -0.33 & -0.06 & 0.42 & 0.31 \\ 
+  69 & -0.32 & 0.38 & -0.05 & -0.89 & 1.33 & 1.63 & 0.37 & -1.95 & -0.22 & -0.11 \\ 
+  70 & 1.47 & 0.67 & 2.25 & -0.29 & -0.90 & -1.21 & 1.03 & 1.45 & -0.99 & 0.25 \\ 
+  71 & 1.70 & -0.30 & -0.61 & 1.41 & -0.22 & 1.00 & 2.71 & -0.04 & -0.66 & -1.32 \\ 
+  72 & 0.04 & 1.83 & -1.51 & 0.89 & -1.77 & 0.55 & -1.03 & -0.86 & 0.06 & -0.43 \\ 
+  73 & -0.33 & 0.67 & 0.23 & 0.27 & 0.29 & -0.88 & -0.18 & -0.20 & 2.45 & -1.70 \\ 
+  74 & -1.82 & 0.95 & -0.04 & -0.57 & -0.64 & -0.61 & 1.08 & 0.26 & 0.19 & -0.84 \\ 
+  75 & 1.41 & 2.05 & -0.84 & -0.04 & -0.92 & -0.41 & 0.34 & -1.52 & -0.98 & 1.15 \\ 
+  76 & -0.84 & -0.65 & 0.13 & 0.55 & -0.78 & 0.19 & -0.19 & 0.72 & 1.90 & 0.25 \\ 
+  77 & -1.12 & 0.81 & -0.28 & -0.50 & 0.44 & -0.35 & -1.30 & 0.25 & -0.44 & 0.09 \\ 
+  78 & 3.04 & 0.99 & -0.68 & 1.06 & -2.16 & 0.83 & -0.28 & 1.20 & -0.83 & -0.93 \\ 
+  79 & 0.24 & -0.01 & 0.50 & 1.10 & -0.43 & -0.29 & -0.18 & 0.99 & -1.25 & -0.56 \\ 
+  80 & -0.03 & 0.32 & -0.33 & -1.17 & -1.01 & -2.17 & -0.08 & -0.54 & -0.67 & -1.02 \\ 
+  81 & -2.73 & -1.01 & -1.83 & -0.75 & -0.96 & -0.10 & 1.61 & -0.49 & 1.94 & 0.05 \\ 
+  82 & -0.10 & 0.47 & -2.65 & 1.21 & 0.47 & -1.85 & -0.46 & -1.00 & 0.91 & 0.77 \\ 
+  83 & 0.98 & -0.70 & -0.58 & -1.69 & 0.35 & 0.94 & -1.58 & -0.36 & 0.74 & 0.30 \\ 
+  84 & 0.41 & 0.81 & 1.45 & 0.42 & -0.11 & -0.75 & 0.50 & 0.94 & 0.15 & -0.62 \\ 
+  85 & 0.91 & -0.81 & 0.84 & 0.23 & 0.54 & -1.12 & -0.11 & 1.79 & 0.28 & 0.55 \\ 
+  86 & 1.98 & 0.32 & 1.22 & 3.20 & -0.60 & -0.59 & -0.20 & 0.93 & 0.59 & 0.39 \\ 
+  87 & 1.17 & -0.85 & 0.98 & -2.73 & -2.02 & 0.59 & 0.64 & -1.83 & 0.22 & 0.84 \\ 
+  88 & -0.51 & -0.25 & 0.32 & -0.84 & 1.15 & -1.92 & -2.91 & 0.82 & 0.16 & -0.44 \\ 
+  89 & 0.70 & -1.55 & -1.51 & 0.67 & -0.23 & 0.25 & -0.55 & 1.04 & 0.95 & -1.18 \\ 
+  90 & -0.20 & 0.13 & 0.21 & 1.67 & -0.37 & -0.97 & -0.15 & 0.62 & -0.17 & -0.08 \\ 
+  91 & -0.54 & 0.99 & 1.60 & 0.84 & 0.16 & -0.01 & 0.61 & -0.85 & 0.26 & 0.30 \\ 
+  92 & -2.86 & 0.18 & -3.40 & -1.43 & 0.77 & 0.68 & -0.26 & 1.06 & -0.90 & 1.56 \\ 
+  93 & -0.79 & -1.77 & -0.78 & 2.24 & 0.43 & 0.57 & -1.01 & 0.73 & 1.58 & -0.07 \\ 
+  94 & 0.49 & -0.62 & 1.10 & -1.76 & 0.93 & 1.50 & 0.37 & 0.66 & 1.39 & 0.43 \\ 
+  95 & 2.17 & 1.66 & 0.53 & -1.11 & 0.05 & 0.13 & 0.02 & -0.38 & -1.81 & -0.08 \\ 
+  96 & 0.50 & 1.81 & 0.79 & -0.04 & -0.50 & -0.70 & 0.11 & 0.85 & -0.22 & 2.16 \\ 
+  97 & 0.62 & -1.18 & 0.46 & 2.23 & -0.30 & 2.15 & 1.16 & 0.11 & 0.55 & 1.34 \\ 
+  98 & -0.97 & -0.37 & 0.54 & 0.51 & 0.82 & -0.30 & -0.54 & -0.07 & 0.48 & -0.23 \\ 
+  99 & 0.16 & 0.35 & 0.01 & 0.73 & -0.85 & 0.81 & -1.25 & 1.49 & 0.76 & -0.13 \\ 
+  100 & -2.08 & 0.32 & -0.92 & 1.73 & -0.95 & 0.93 & -1.28 & 0.76 & -0.45 & -0.02 \\ 
+  \hline
+\caption{A \code{longtable} spanning several pages} 
+\end{longtable}
+
+
+Extra features of the \pkg{longtable} \LaTeX{} package can typically
+be activated using \code{add.to.row}, as shown below.
+
+\begin{kframe}
+\begin{alltt}
+\hldef{add.to.row} \hlkwb{<-} \hlkwd{list}\hldef{(}\hlkwc{pos} \hldef{=} \hlkwd{list}\hldef{(}\hlnum{0}\hldef{),} \hlkwc{command} \hldef{=} \hlkwa{NULL}\hldef{)}
+\hldef{command} \hlkwb{<-} \hlkwd{paste0}\hldef{(}\hlsng{"\textbackslash{}\textbackslash{}hline\textbackslash{}n\textbackslash{}\textbackslash{}endhead\textbackslash{}n"}\hldef{,}
+                  \hlsng{"\textbackslash{}\textbackslash{}hline\textbackslash{}n"}\hldef{,}
+                  \hlsng{"\textbackslash{}\textbackslash{}multicolumn\{"}\hldef{,} \hlkwd{dim}\hldef{(x)[}\hlnum{2}\hldef{]} \hlopt{+} \hlnum{1}\hldef{,} \hlsng{"\}\{l\}"}\hldef{,}
+                  \hlsng{"\{\textbackslash{}\textbackslash{}footnotesize Continued on next page\}\textbackslash{}n"}\hldef{,}
+                  \hlsng{"\textbackslash{}\textbackslash{}endfoot\textbackslash{}n"}\hldef{,}
+                  \hlsng{"\textbackslash{}\textbackslash{}endlastfoot\textbackslash{}n"}\hldef{)}
+\hldef{add.to.row}\hlopt{$}\hldef{command} \hlkwb{<-} \hldef{command}
+\hlkwd{print}\hldef{(x.big,} \hlkwc{hline.after}\hldef{=}\hlkwd{c}\hldef{(}\hlopt{-}\hlnum{1}\hldef{),} \hlkwc{add.to.row} \hldef{= add.to.row,}
+      \hlkwc{tabular.environment} \hldef{=} \hlsng{"longtable"}\hldef{)}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{longtable}{rrrrrrrrrrr}
+  \hline
+ & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 \\ 
+  \hline
+\endhead
+\hline
+\multicolumn{11}{l}{\footnotesize Continued on next page}
+\endfoot
+\endlastfoot
+1 & 0.41 & 0.49 & -0.58 & -1.23 & 0.98 & 0.31 & 0.45 & -1.02 & -2.87 & -1.21 \\ 
+  2 & -0.47 & 0.70 & -0.95 & 0.04 & -1.22 & 0.61 & 1.43 & -1.39 & -0.43 & 0.30 \\ 
+  3 & 0.07 & 0.19 & -0.18 & -0.42 & 0.71 & -1.69 & -0.21 & -0.05 & -1.49 & -1.54 \\ 
+  4 & -0.50 & 0.70 & 1.01 & -0.90 & -0.11 & 0.78 & -1.23 & 1.81 & 0.59 & 0.64 \\ 
+  5 & -0.83 & 0.31 & 0.02 & 0.42 & 1.78 & 0.01 & -0.36 & -0.10 & -0.44 & 0.70 \\ 
+  6 & 0.17 & 0.76 & -0.65 & 0.15 & -0.24 & -0.18 & -0.55 & 0.78 & 0.90 & -1.91 \\ 
+  7 & -0.90 & 1.84 & -0.50 & 1.46 & -1.53 & 1.11 & 0.33 & -1.10 & 0.47 & 0.94 \\ 
+  8 & 0.17 & 1.11 & 1.61 & -1.12 & 0.49 & 1.48 & -0.93 & -0.22 & 0.02 & -0.22 \\ 
+  9 & 0.35 & 0.03 & -0.45 & -0.52 & 0.35 & -1.15 & 0.68 & 0.57 & -0.09 & -0.67 \\ 
+  10 & -0.05 & -1.11 & 0.76 & -0.07 & -0.02 & 1.01 & -1.16 & -0.35 & -0.36 & 0.45 \\ 
+  11 & -0.20 & 0.42 & 1.47 & -1.41 & -1.06 & -0.63 & 1.76 & 0.79 & 0.20 & 1.28 \\ 
+  12 & -0.65 & -0.40 & 0.44 & -0.28 & -0.84 & 0.13 & 1.45 & 0.69 & -1.11 & 1.57 \\ 
+  13 & -1.11 & 1.49 & -0.42 & -0.71 & -0.01 & 0.48 & -0.45 & -0.63 & 0.67 & -1.20 \\ 
+  14 & 0.85 & -1.61 & -0.04 & -2.15 & 1.04 & 0.13 & 0.14 & -0.77 & -0.39 & -0.44 \\ 
+  15 & 0.02 & -0.42 & -0.49 & -0.28 & -0.36 & -1.46 & -0.37 & 2.36 & -0.74 & 0.15 \\ 
+  16 & 0.83 & 0.42 & 1.23 & -0.53 & -0.87 & -0.51 & -1.21 & -0.19 & -0.33 & 0.07 \\ 
+  17 & -1.24 & -0.15 & -0.15 & 1.13 & -2.70 & 1.54 & -2.66 & 0.01 & 1.87 & -0.45 \\ 
+  18 & 0.17 & -0.61 & 1.55 & -0.60 & 0.49 & 0.17 & -0.03 & -0.05 & -1.76 & -2.34 \\ 
+  19 & 0.67 & -0.30 & -0.56 & 0.56 & 0.43 & -0.84 & -0.03 & -0.57 & -0.35 & -0.28 \\ 
+  20 & -0.03 & 0.63 & -0.65 & 0.14 & 1.31 & -0.66 & 1.64 & -0.93 & 0.11 & -1.18 \\ 
+  21 & -0.19 & 0.90 & 0.14 & -1.24 & 1.47 & 1.06 & -2.00 & -1.14 & -0.54 & 0.03 \\ 
+  22 & -0.78 & 0.66 & 0.02 & 0.37 & -0.14 & 0.35 & -0.66 & 0.91 & -0.41 & -0.84 \\ 
+  23 & 2.06 & 2.27 & -0.50 & -0.11 & 1.30 & -0.90 & 0.88 & -0.99 & 0.38 & -0.12 \\ 
+  24 & 0.75 & 1.17 & -1.58 & 0.17 & 0.00 & 0.01 & 0.34 & 0.67 & 0.22 & -0.74 \\ 
+  25 & 1.82 & 0.29 & 0.03 & 0.66 & -0.68 & 0.60 & 0.12 & 1.41 & -0.67 & -0.41 \\ 
+  26 & 0.08 & -0.66 & -0.72 & 0.11 & -0.85 & 1.72 & -0.62 & 1.16 & 0.57 & -0.38 \\ 
+  27 & -0.63 & 2.92 & 1.08 & 1.59 & -0.35 & -0.88 & 0.20 & -0.14 & 0.18 & 1.33 \\ 
+  28 & -1.51 & 0.68 & -0.95 & 0.12 & 0.23 & -0.38 & -0.24 & -0.54 & 0.69 & 0.72 \\ 
+  29 & -0.64 & -0.68 & 1.13 & -1.25 & -0.03 & 1.00 & 0.11 & -1.08 & -1.33 & -0.23 \\ 
+  30 & 0.23 & 0.19 & -0.65 & 0.74 & 0.20 & -0.46 & -0.58 & -0.02 & -0.77 & -1.23 \\ 
+  31 & 1.01 & -0.32 & 0.29 & -1.22 & 0.20 & 1.46 & 1.19 & -0.23 & -0.19 & 1.05 \\ 
+  32 & 0.25 & -0.27 & 0.90 & -1.92 & 0.71 & 1.04 & 1.06 & 0.16 & 0.96 & -1.44 \\ 
+  33 & -1.17 & -0.93 & -0.52 & -0.81 & -0.27 & -1.66 & 1.34 & -0.60 & -0.53 & -1.18 \\ 
+  34 & 0.67 & 0.12 & 0.55 & -0.74 & 1.64 & 0.42 & -0.37 & 0.63 & -1.03 & -0.78 \\ 
+  35 & -1.65 & 0.32 & -0.09 & -0.61 & 0.44 & -1.42 & -0.30 & 0.71 & 0.77 & -0.97 \\ 
+  36 & -0.37 & -1.08 & -1.14 & 1.61 & -1.19 & -1.46 & -0.35 & 1.08 & 0.47 & -0.90 \\ 
+  37 & -0.32 & -3.23 & -0.27 & 1.64 & -0.28 & 0.07 & 1.37 & 2.25 & -1.23 & 1.29 \\ 
+  38 & -1.95 & -0.25 & 1.62 & 0.73 & 0.52 & 0.06 & -0.30 & 0.20 & 2.05 & -0.11 \\ 
+  39 & 0.92 & 0.03 & -0.21 & -1.27 & -0.41 & -0.03 & 0.10 & -0.58 & 1.50 & -0.72 \\ 
+  40 & -0.62 & 0.59 & -0.82 & 0.02 & 0.34 & 1.26 & 0.38 & -0.08 & -1.39 & 0.67 \\ 
+  41 & -0.33 & 0.06 & -0.05 & 0.49 & 0.43 & 0.29 & 0.68 & -1.63 & 2.15 & 0.20 \\ 
+  42 & 1.40 & 0.41 & 0.33 & -0.14 & 1.30 & -0.67 & -0.27 & 0.13 & -1.73 & -1.22 \\ 
+  43 & 0.64 & -1.10 & 0.96 & 0.17 & -0.65 & 0.12 & 2.35 & -0.43 & 0.10 & -0.56 \\ 
+  44 & -0.11 & 0.71 & 1.14 & -0.94 & -0.02 & -0.51 & -0.93 & 0.41 & -1.14 & 0.53 \\ 
+  45 & 0.51 & 0.72 & 0.10 & -1.29 & -0.57 & -0.07 & -1.43 & -0.27 & -0.38 & 1.95 \\ 
+  46 & 0.40 & 0.25 & 1.16 & 1.41 & -1.13 & -1.15 & 0.04 & -1.38 & -0.35 & 1.58 \\ 
+  47 & 1.66 & 1.36 & -0.76 & 0.27 & -1.85 & -0.12 & 1.77 & 0.04 & 0.32 & 0.84 \\ 
+  48 & 0.28 & 0.40 & -2.34 & -0.41 & 0.20 & 0.10 & 0.05 & -1.35 & -1.12 & -0.01 \\ 
+  49 & 0.51 & 0.26 & -0.47 & 0.33 & 0.60 & -0.70 & 0.11 & 0.90 & -2.76 & -1.73 \\ 
+  50 & 0.35 & 0.27 & -0.52 & 2.06 & 0.64 & 0.04 & 0.86 & -1.83 & -0.10 & -0.73 \\ 
+  51 & -0.38 & 0.44 & -2.32 & 0.36 & -1.39 & -0.65 & -0.10 & -0.14 & -0.75 & -0.22 \\ 
+  52 & 0.10 & 1.06 & 0.56 & 1.41 & -1.13 & -0.64 & 0.10 & 0.46 & 0.21 & 0.49 \\ 
+  53 & 1.64 & 0.45 & -0.78 & 1.37 & -1.14 & -0.20 & 1.21 & -1.52 & -0.85 & 0.06 \\ 
+  54 & -0.88 & 0.66 & -0.23 & -0.41 & -0.69 & 0.49 & 0.09 & 1.40 & 0.79 & 0.06 \\ 
+  55 & 0.12 & -1.14 & -1.59 & 0.76 & 0.17 & -0.21 & -0.75 & -0.89 & 0.03 & 1.84 \\ 
+  56 & 1.36 & -0.37 & 0.55 & -0.65 & 0.59 & 0.19 & 0.39 & -0.51 & 0.60 & 0.39 \\ 
+  57 & -0.23 & 1.48 & 1.89 & -1.47 & -0.82 & 0.97 & -1.09 & 0.16 & -0.99 & -0.28 \\ 
+  58 & -1.05 & -1.22 & -0.88 & -1.20 & -2.86 & -0.29 & -1.46 & -0.34 & -0.21 & -0.43 \\ 
+  59 & -0.87 & 0.26 & -0.11 & -0.15 & 0.95 & -0.10 & -0.12 & -1.04 & 0.34 & 0.10 \\ 
+  60 & -0.39 & 0.41 & 1.95 & 1.80 & 0.62 & 0.51 & -1.10 & 0.41 & -0.09 & -0.81 \\ 
+  61 & -0.85 & 0.98 & 0.93 & 0.10 & -0.70 & -1.26 & 0.58 & -0.52 & 1.65 & 1.37 \\ 
+  62 & -0.26 & -0.35 & 1.91 & -0.80 & -1.07 & 0.54 & -0.15 & 0.51 & -1.96 & -0.29 \\ 
+  63 & -0.41 & 0.16 & -0.01 & 0.23 & -0.30 & -0.53 & -0.77 & -0.50 & 0.76 & -0.53 \\ 
+  64 & -0.18 & -1.76 & -0.15 & 0.70 & 0.11 & -1.14 & 1.62 & -0.96 & 0.01 & -0.87 \\ 
+  65 & 0.41 & 0.34 & -0.51 & -1.30 & 0.72 & -1.77 & -0.11 & -0.09 & 0.95 & 0.94 \\ 
+  66 & 0.62 & -0.67 & 1.43 & -1.05 & 1.39 & -0.71 & 1.42 & 0.65 & -0.10 & -1.28 \\ 
+  67 & 1.68 & -0.24 & -1.29 & -1.94 & -0.85 & -1.17 & -0.11 & 0.24 & -2.74 & -0.47 \\ 
+  68 & -0.07 & -1.19 & 0.31 & -1.27 & 0.29 & -1.18 & -0.33 & -0.06 & 0.42 & 0.31 \\ 
+  69 & -0.32 & 0.38 & -0.05 & -0.89 & 1.33 & 1.63 & 0.37 & -1.95 & -0.22 & -0.11 \\ 
+  70 & 1.47 & 0.67 & 2.25 & -0.29 & -0.90 & -1.21 & 1.03 & 1.45 & -0.99 & 0.25 \\ 
+  71 & 1.70 & -0.30 & -0.61 & 1.41 & -0.22 & 1.00 & 2.71 & -0.04 & -0.66 & -1.32 \\ 
+  72 & 0.04 & 1.83 & -1.51 & 0.89 & -1.77 & 0.55 & -1.03 & -0.86 & 0.06 & -0.43 \\ 
+  73 & -0.33 & 0.67 & 0.23 & 0.27 & 0.29 & -0.88 & -0.18 & -0.20 & 2.45 & -1.70 \\ 
+  74 & -1.82 & 0.95 & -0.04 & -0.57 & -0.64 & -0.61 & 1.08 & 0.26 & 0.19 & -0.84 \\ 
+  75 & 1.41 & 2.05 & -0.84 & -0.04 & -0.92 & -0.41 & 0.34 & -1.52 & -0.98 & 1.15 \\ 
+  76 & -0.84 & -0.65 & 0.13 & 0.55 & -0.78 & 0.19 & -0.19 & 0.72 & 1.90 & 0.25 \\ 
+  77 & -1.12 & 0.81 & -0.28 & -0.50 & 0.44 & -0.35 & -1.30 & 0.25 & -0.44 & 0.09 \\ 
+  78 & 3.04 & 0.99 & -0.68 & 1.06 & -2.16 & 0.83 & -0.28 & 1.20 & -0.83 & -0.93 \\ 
+  79 & 0.24 & -0.01 & 0.50 & 1.10 & -0.43 & -0.29 & -0.18 & 0.99 & -1.25 & -0.56 \\ 
+  80 & -0.03 & 0.32 & -0.33 & -1.17 & -1.01 & -2.17 & -0.08 & -0.54 & -0.67 & -1.02 \\ 
+  81 & -2.73 & -1.01 & -1.83 & -0.75 & -0.96 & -0.10 & 1.61 & -0.49 & 1.94 & 0.05 \\ 
+  82 & -0.10 & 0.47 & -2.65 & 1.21 & 0.47 & -1.85 & -0.46 & -1.00 & 0.91 & 0.77 \\ 
+  83 & 0.98 & -0.70 & -0.58 & -1.69 & 0.35 & 0.94 & -1.58 & -0.36 & 0.74 & 0.30 \\ 
+  84 & 0.41 & 0.81 & 1.45 & 0.42 & -0.11 & -0.75 & 0.50 & 0.94 & 0.15 & -0.62 \\ 
+  85 & 0.91 & -0.81 & 0.84 & 0.23 & 0.54 & -1.12 & -0.11 & 1.79 & 0.28 & 0.55 \\ 
+  86 & 1.98 & 0.32 & 1.22 & 3.20 & -0.60 & -0.59 & -0.20 & 0.93 & 0.59 & 0.39 \\ 
+  87 & 1.17 & -0.85 & 0.98 & -2.73 & -2.02 & 0.59 & 0.64 & -1.83 & 0.22 & 0.84 \\ 
+  88 & -0.51 & -0.25 & 0.32 & -0.84 & 1.15 & -1.92 & -2.91 & 0.82 & 0.16 & -0.44 \\ 
+  89 & 0.70 & -1.55 & -1.51 & 0.67 & -0.23 & 0.25 & -0.55 & 1.04 & 0.95 & -1.18 \\ 
+  90 & -0.20 & 0.13 & 0.21 & 1.67 & -0.37 & -0.97 & -0.15 & 0.62 & -0.17 & -0.08 \\ 
+  91 & -0.54 & 0.99 & 1.60 & 0.84 & 0.16 & -0.01 & 0.61 & -0.85 & 0.26 & 0.30 \\ 
+  92 & -2.86 & 0.18 & -3.40 & -1.43 & 0.77 & 0.68 & -0.26 & 1.06 & -0.90 & 1.56 \\ 
+  93 & -0.79 & -1.77 & -0.78 & 2.24 & 0.43 & 0.57 & -1.01 & 0.73 & 1.58 & -0.07 \\ 
+  94 & 0.49 & -0.62 & 1.10 & -1.76 & 0.93 & 1.50 & 0.37 & 0.66 & 1.39 & 0.43 \\ 
+  95 & 2.17 & 1.66 & 0.53 & -1.11 & 0.05 & 0.13 & 0.02 & -0.38 & -1.81 & -0.08 \\ 
+  96 & 0.50 & 1.81 & 0.79 & -0.04 & -0.50 & -0.70 & 0.11 & 0.85 & -0.22 & 2.16 \\ 
+  97 & 0.62 & -1.18 & 0.46 & 2.23 & -0.30 & 2.15 & 1.16 & 0.11 & 0.55 & 1.34 \\ 
+  98 & -0.97 & -0.37 & 0.54 & 0.51 & 0.82 & -0.30 & -0.54 & -0.07 & 0.48 & -0.23 \\ 
+  99 & 0.16 & 0.35 & 0.01 & 0.73 & -0.85 & 0.81 & -1.25 & 1.49 & 0.76 & -0.13 \\ 
+  100 & -2.08 & 0.32 & -0.92 & 1.73 & -0.95 & 0.93 & -1.28 & 0.76 & -0.45 & -0.02 \\ 
+  \hline
+\caption{A \code{longtable} spanning several pages} 
+\end{longtable}
+
+
+
+\newpage
+
+\subsection{Use of \code{add.to.row} argument}
+The following frequency table has outer dimnames: \code{Grade3} and
+\code{Grade6}.
+
+\begin{knitrout}
+\definecolor{shadecolor}{rgb}{0.969, 0.969, 0.969}\color{fgcolor}\begin{kframe}
+\begin{alltt}
+\hldef{Grade3} \hlkwb{<-} \hlkwd{c}\hldef{(}\hlsng{"A"}\hldef{,}\hlsng{"B"}\hldef{,}\hlsng{"B"}\hldef{,}\hlsng{"A"}\hldef{,}\hlsng{"B"}\hldef{,}\hlsng{"C"}\hldef{,}\hlsng{"C"}\hldef{,}\hlsng{"D"}\hldef{,}\hlsng{"A"}\hldef{,}\hlsng{"B"}\hldef{,}
+            \hlsng{"C"}\hldef{,}\hlsng{"C"}\hldef{,}\hlsng{"C"}\hldef{,}\hlsng{"D"}\hldef{,}\hlsng{"B"}\hldef{,}\hlsng{"B"}\hldef{,}\hlsng{"D"}\hldef{,}\hlsng{"C"}\hldef{,}\hlsng{"C"}\hldef{,}\hlsng{"D"}\hldef{)}
+\hldef{Grade6} \hlkwb{<-} \hlkwd{c}\hldef{(}\hlsng{"A"}\hldef{,}\hlsng{"A"}\hldef{,}\hlsng{"A"}\hldef{,}\hlsng{"B"}\hldef{,}\hlsng{"B"}\hldef{,}\hlsng{"B"}\hldef{,}\hlsng{"B"}\hldef{,}\hlsng{"B"}\hldef{,}\hlsng{"C"}\hldef{,}\hlsng{"C"}\hldef{,}
+            \hlsng{"A"}\hldef{,}\hlsng{"C"}\hldef{,}\hlsng{"C"}\hldef{,}\hlsng{"C"}\hldef{,}\hlsng{"D"}\hldef{,}\hlsng{"D"}\hldef{,}\hlsng{"D"}\hldef{,}\hlsng{"D"}\hldef{,}\hlsng{"D"}\hldef{,}\hlsng{"D"}\hldef{)}
+\hldef{Cohort} \hlkwb{<-} \hlkwd{table}\hldef{(Grade3, Grade6)}
+\hldef{Cohort}
+\end{alltt}
+\begin{verbatim}
+##       Grade6
+## Grade3 A B C D
+##      A 1 1 1 0
+##      B 2 1 1 2
+##      C 1 2 2 2
+##      D 0 1 1 2
+\end{verbatim}
+\end{kframe}
+\end{knitrout}
+
+\p
+The default behavior of \code{print.xtable} is to strip outer dimnames.
+\begin{kframe}
+\begin{alltt}
+\hlkwd{xtable}\hldef{(Cohort)}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{tabular}{rrrrr}
+  \hline
+ & A & B & C & D \\ 
+  \hline
+A &   1 &   1 &   1 &   0 \\ 
+  B &   2 &   1 &   1 &   2 \\ 
+  C &   1 &   2 &   2 &   2 \\ 
+  D &   0 &   1 &   1 &   2 \\ 
+   \hline
+\end{tabular}
+
+
+\p
+The desired column labels can be created using \code{add.to.row}, in this case
+applying two commands to ``row number zero'' while suppressing the basic column
+names.
+
+\begin{kframe}
+\begin{alltt}
+\hldef{addtorow} \hlkwb{<-} \hlkwd{list}\hldef{()}
+\hldef{addtorow}\hlopt{$}\hldef{pos} \hlkwb{<-} \hlkwd{list}\hldef{(}\hlnum{0}\hldef{,} \hlnum{0}\hldef{)}
+\hldef{addtorow}\hlopt{$}\hldef{command} \hlkwb{<-} \hlkwd{c}\hldef{(}\hlsng{"& \textbackslash{}\textbackslash{}multicolumn\{4\}\{c\}\{Grade 6\} \textbackslash{}\textbackslash{}\textbackslash{}\textbackslash{}\textbackslash{}n"}\hldef{,}
+                      \hlsng{"Grade 3 & A & B & C & D \textbackslash{}\textbackslash{}\textbackslash{}\textbackslash{}\textbackslash{}n"}\hldef{)}
+\hlkwd{print}\hldef{(}\hlkwd{xtable}\hldef{(Cohort),} \hlkwc{add.to.row} \hldef{= addtorow,} \hlkwc{include.colnames} \hldef{=} \hlnum{FALSE}\hldef{)}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{tabular}{rrrrr}
+  \hline
+  & \multicolumn{4}{c}{Grade 6} \\
+ Grade 3 & A & B & C & D \\
+ \hline
+A &   1 &   1 &   1 &   0 \\ 
+  B &   2 &   1 &   1 &   2 \\ 
+  C &   1 &   2 &   2 &   2 \\ 
+  D &   0 &   1 &   1 &   2 \\ 
+   \hline
+\end{tabular}
+
+
+\subsection{Sideways tables}
+Requires \verb|\usepackage{rotating}| in the \LaTeX\
+preamble.  Sideways tables can't be forced in place with the \code{[H]}
+specifier, but you can use the \verb|\clearpage| command to get them
+fairly nearby.
+
+\begin{kframe}
+\begin{alltt}
+\hldef{x} \hlkwb{<-} \hldef{x[}\hlnum{1}\hlopt{:}\hlnum{30}\hldef{, ]}
+\hldef{x.side} \hlkwb{<-} \hlkwd{xtable}\hldef{(x,} \hlkwc{caption} \hldef{=} \hlsng{"A sideways table"}\hldef{)}
+\hlkwd{print}\hldef{(x.side,} \hlkwc{floating} \hldef{=} \hlnum{TRUE}\hldef{,} \hlkwc{floating.environment} \hldef{=} \hlsng{"sidewaystable"}\hldef{)}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{sidewaystable}[ht]
+\centering
+\begin{tabular}{rrrrrrrrrrr}
+  \hline
+ & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 \\ 
+  \hline
+1 & 0.41 & 0.49 & -0.58 & -1.23 & 0.98 & 0.31 & 0.45 & -1.02 & -2.87 & -1.21 \\ 
+  2 & -0.47 & 0.70 & -0.95 & 0.04 & -1.22 & 0.61 & 1.43 & -1.39 & -0.43 & 0.30 \\ 
+  3 & 0.07 & 0.19 & -0.18 & -0.42 & 0.71 & -1.69 & -0.21 & -0.05 & -1.49 & -1.54 \\ 
+  4 & -0.50 & 0.70 & 1.01 & -0.90 & -0.11 & 0.78 & -1.23 & 1.81 & 0.59 & 0.64 \\ 
+  5 & -0.83 & 0.31 & 0.02 & 0.42 & 1.78 & 0.01 & -0.36 & -0.10 & -0.44 & 0.70 \\ 
+  6 & 0.17 & 0.76 & -0.65 & 0.15 & -0.24 & -0.18 & -0.55 & 0.78 & 0.90 & -1.91 \\ 
+  7 & -0.90 & 1.84 & -0.50 & 1.46 & -1.53 & 1.11 & 0.33 & -1.10 & 0.47 & 0.94 \\ 
+  8 & 0.17 & 1.11 & 1.61 & -1.12 & 0.49 & 1.48 & -0.93 & -0.22 & 0.02 & -0.22 \\ 
+  9 & 0.35 & 0.03 & -0.45 & -0.52 & 0.35 & -1.15 & 0.68 & 0.57 & -0.09 & -0.67 \\ 
+  10 & -0.05 & -1.11 & 0.76 & -0.07 & -0.02 & 1.01 & -1.16 & -0.35 & -0.36 & 0.45 \\ 
+  11 & -0.20 & 0.42 & 1.47 & -1.41 & -1.06 & -0.63 & 1.76 & 0.79 & 0.20 & 1.28 \\ 
+  12 & -0.65 & -0.40 & 0.44 & -0.28 & -0.84 & 0.13 & 1.45 & 0.69 & -1.11 & 1.57 \\ 
+  13 & -1.11 & 1.49 & -0.42 & -0.71 & -0.01 & 0.48 & -0.45 & -0.63 & 0.67 & -1.20 \\ 
+  14 & 0.85 & -1.61 & -0.04 & -2.15 & 1.04 & 0.13 & 0.14 & -0.77 & -0.39 & -0.44 \\ 
+  15 & 0.02 & -0.42 & -0.49 & -0.28 & -0.36 & -1.46 & -0.37 & 2.36 & -0.74 & 0.15 \\ 
+  16 & 0.83 & 0.42 & 1.23 & -0.53 & -0.87 & -0.51 & -1.21 & -0.19 & -0.33 & 0.07 \\ 
+  17 & -1.24 & -0.15 & -0.15 & 1.13 & -2.70 & 1.54 & -2.66 & 0.01 & 1.87 & -0.45 \\ 
+  18 & 0.17 & -0.61 & 1.55 & -0.60 & 0.49 & 0.17 & -0.03 & -0.05 & -1.76 & -2.34 \\ 
+  19 & 0.67 & -0.30 & -0.56 & 0.56 & 0.43 & -0.84 & -0.03 & -0.57 & -0.35 & -0.28 \\ 
+  20 & -0.03 & 0.63 & -0.65 & 0.14 & 1.31 & -0.66 & 1.64 & -0.93 & 0.11 & -1.18 \\ 
+  21 & -0.19 & 0.90 & 0.14 & -1.24 & 1.47 & 1.06 & -2.00 & -1.14 & -0.54 & 0.03 \\ 
+  22 & -0.78 & 0.66 & 0.02 & 0.37 & -0.14 & 0.35 & -0.66 & 0.91 & -0.41 & -0.84 \\ 
+  23 & 2.06 & 2.27 & -0.50 & -0.11 & 1.30 & -0.90 & 0.88 & -0.99 & 0.38 & -0.12 \\ 
+  24 & 0.75 & 1.17 & -1.58 & 0.17 & 0.00 & 0.01 & 0.34 & 0.67 & 0.22 & -0.74 \\ 
+  25 & 1.82 & 0.29 & 0.03 & 0.66 & -0.68 & 0.60 & 0.12 & 1.41 & -0.67 & -0.41 \\ 
+  26 & 0.08 & -0.66 & -0.72 & 0.11 & -0.85 & 1.72 & -0.62 & 1.16 & 0.57 & -0.38 \\ 
+  27 & -0.63 & 2.92 & 1.08 & 1.59 & -0.35 & -0.88 & 0.20 & -0.14 & 0.18 & 1.33 \\ 
+  28 & -1.51 & 0.68 & -0.95 & 0.12 & 0.23 & -0.38 & -0.24 & -0.54 & 0.69 & 0.72 \\ 
+  29 & -0.64 & -0.68 & 1.13 & -1.25 & -0.03 & 1.00 & 0.11 & -1.08 & -1.33 & -0.23 \\ 
+  30 & 0.23 & 0.19 & -0.65 & 0.74 & 0.20 & -0.46 & -0.58 & -0.02 & -0.77 & -1.23 \\ 
+   \hline
+\end{tabular}
+\caption{A sideways table} 
+\end{sidewaystable}
+
+\clearpage
+
+\subsection{Rescaled tables}
+Specify a \code{scalebox} value to rescale the table.
+\begin{kframe}
+\begin{alltt}
+\hldef{x} \hlkwb{<-} \hldef{x[}\hlnum{1}\hlopt{:}\hlnum{20}\hldef{, ]}
+\hldef{x.rescale} \hlkwb{<-} \hlkwd{xtable}\hldef{(x)}
+\hlkwd{print}\hldef{(x.rescale,} \hlkwc{scalebox} \hldef{=} \hlnum{0.7}\hldef{)}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\scalebox{0.7}{
+\begin{tabular}{rrrrrrrrrrr}
+  \hline
+ & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 \\ 
+  \hline
+1 & 0.41 & 0.49 & -0.58 & -1.23 & 0.98 & 0.31 & 0.45 & -1.02 & -2.87 & -1.21 \\ 
+  2 & -0.47 & 0.70 & -0.95 & 0.04 & -1.22 & 0.61 & 1.43 & -1.39 & -0.43 & 0.30 \\ 
+  3 & 0.07 & 0.19 & -0.18 & -0.42 & 0.71 & -1.69 & -0.21 & -0.05 & -1.49 & -1.54 \\ 
+  4 & -0.50 & 0.70 & 1.01 & -0.90 & -0.11 & 0.78 & -1.23 & 1.81 & 0.59 & 0.64 \\ 
+  5 & -0.83 & 0.31 & 0.02 & 0.42 & 1.78 & 0.01 & -0.36 & -0.10 & -0.44 & 0.70 \\ 
+  6 & 0.17 & 0.76 & -0.65 & 0.15 & -0.24 & -0.18 & -0.55 & 0.78 & 0.90 & -1.91 \\ 
+  7 & -0.90 & 1.84 & -0.50 & 1.46 & -1.53 & 1.11 & 0.33 & -1.10 & 0.47 & 0.94 \\ 
+  8 & 0.17 & 1.11 & 1.61 & -1.12 & 0.49 & 1.48 & -0.93 & -0.22 & 0.02 & -0.22 \\ 
+  9 & 0.35 & 0.03 & -0.45 & -0.52 & 0.35 & -1.15 & 0.68 & 0.57 & -0.09 & -0.67 \\ 
+  10 & -0.05 & -1.11 & 0.76 & -0.07 & -0.02 & 1.01 & -1.16 & -0.35 & -0.36 & 0.45 \\ 
+  11 & -0.20 & 0.42 & 1.47 & -1.41 & -1.06 & -0.63 & 1.76 & 0.79 & 0.20 & 1.28 \\ 
+  12 & -0.65 & -0.40 & 0.44 & -0.28 & -0.84 & 0.13 & 1.45 & 0.69 & -1.11 & 1.57 \\ 
+  13 & -1.11 & 1.49 & -0.42 & -0.71 & -0.01 & 0.48 & -0.45 & -0.63 & 0.67 & -1.20 \\ 
+  14 & 0.85 & -1.61 & -0.04 & -2.15 & 1.04 & 0.13 & 0.14 & -0.77 & -0.39 & -0.44 \\ 
+  15 & 0.02 & -0.42 & -0.49 & -0.28 & -0.36 & -1.46 & -0.37 & 2.36 & -0.74 & 0.15 \\ 
+  16 & 0.83 & 0.42 & 1.23 & -0.53 & -0.87 & -0.51 & -1.21 & -0.19 & -0.33 & 0.07 \\ 
+  17 & -1.24 & -0.15 & -0.15 & 1.13 & -2.70 & 1.54 & -2.66 & 0.01 & 1.87 & -0.45 \\ 
+  18 & 0.17 & -0.61 & 1.55 & -0.60 & 0.49 & 0.17 & -0.03 & -0.05 & -1.76 & -2.34 \\ 
+  19 & 0.67 & -0.30 & -0.56 & 0.56 & 0.43 & -0.84 & -0.03 & -0.57 & -0.35 & -0.28 \\ 
+  20 & -0.03 & 0.63 & -0.65 & 0.14 & 1.31 & -0.66 & 1.64 & -0.93 & 0.11 & -1.18 \\ 
+   \hline
+\end{tabular}
+}
+
+
+\subsection{Aligning fixed width columns}
+Note that using specifications such as \verb|p{2cm}| always
+produces a \textbf{left aligned} column. What if some other alignment
+is desired?
+
+This is not really a problem with \pkg{xtable} but with the formatting
+of tables with fixed width columns and different alignments using
+standard \LaTeX.
+
+One solution is to use the \verb|array| package, defining new
+column formats.
+
+\begin{verbatim}
+\newcolumntype{L}[1]{>{\raggedright\let\newline\\
+    \arraybackslash\hspace{0pt}}m{#1}}
+\newcolumntype{C}[1]{>{\centering\let\newline\\
+    \arraybackslash\hspace{0pt}}m{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\let\newline\\
+    \arraybackslash\hspace{0pt}}m{#1}}
+\newcolumntype{P}[1]{>{\raggedright\tabularxbackslash}p{#1}}
+\end{verbatim}
+
+These allow for very sophisticated cell formatting, namely
+left-aligned, centred, or right-aligned text, with recognition of line
+breaks for the first three new column types. If these lines are
+included along with \verb|\usepackage{array}|, then the following is
+possible.
+
+\newcolumntype{L}[1]{>{\raggedright\let\newline\\
+    \arraybackslash\hspace{0pt}}m{#1}}
+\newcolumntype{C}[1]{>{\centering\let\newline\\
+    \arraybackslash\hspace{0pt}}m{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\let\newline\\
+    \arraybackslash\hspace{0pt}}m{#1}}
+\newcolumntype{P}[1]{>{\raggedright\tabularxbackslash}p{#1}}
+
+\begin{kframe}
+\begin{alltt}
+\hldef{df} \hlkwb{<-} \hlkwd{data.frame}\hldef{(}\hlkwc{name} \hldef{=} \hlkwd{c}\hldef{(}\hlsng{"A"}\hldef{,}\hlsng{"B"}\hldef{),} \hlkwc{right} \hldef{=} \hlkwd{c}\hldef{(}\hlnum{1.4}\hldef{,} \hlnum{34.6}\hldef{),}
+                 \hlkwc{left} \hldef{=} \hlkwd{c}\hldef{(}\hlnum{1.4}\hldef{,} \hlnum{34.6}\hldef{),} \hlkwc{text} \hldef{=} \hlkwd{c}\hldef{(}\hlsng{"txt1"}\hldef{,}\hlsng{"txt2"}\hldef{))}
+\hlkwd{print}\hldef{(}\hlkwd{xtable}\hldef{(df,} \hlkwc{align} \hldef{=} \hlkwd{c}\hldef{(}\hlsng{"l"}\hldef{,} \hlsng{"|c"}\hldef{,} \hlsng{"|R\{3cm\}"}\hldef{,} \hlsng{"|L\{3cm\}"}\hldef{,} \hlsng{"| p\{3cm\}|"}\hldef{)),}
+      \hlkwc{floating} \hldef{=} \hlnum{FALSE}\hldef{,} \hlkwc{include.rownames} \hldef{=} \hlnum{FALSE}\hldef{)}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{tabular}{|c|R{3cm}|L{3cm}| p{3cm}|}
+  \hline
+name & right & left & text \\ 
+  \hline
+A & 1.40 & 1.40 & txt1 \\ 
+  B & 34.60 & 34.60 & txt2 \\ 
+   \hline
+\end{tabular}
+
+
+\newpage
+
+\subsection{Table width}
+The \code{tabularx} environment is for typesetting tables whose
+overall width is fixed. The column alignment code \code{X} denotes
+columns that will be stretched to achieve the desired table
+width. Requires \verb|\usepackage{tabularx}| in the \LaTeX\ preamble.
+
+\begin{kframe}
+\begin{alltt}
+\hldef{df.width} \hlkwb{<-} \hlkwd{data.frame}\hldef{(}\hlkwc{One} \hldef{=} \hlkwd{c}\hldef{(}\hlsng{"item 1"}\hldef{,} \hlsng{"A"}\hldef{),} \hlkwc{Two} \hldef{=} \hlkwd{c}\hldef{(}\hlsng{"item 2"}\hldef{,} \hlsng{"B"}\hldef{),}
+                       \hlkwc{Three} \hldef{=} \hlkwd{c}\hldef{(}\hlsng{"item 3"}\hldef{,} \hlsng{"C"}\hldef{),} \hlkwc{Four} \hldef{=} \hlkwd{c}\hldef{(}\hlsng{"item 4"}\hldef{,} \hlsng{"D"}\hldef{))}
+\hldef{x.width} \hlkwb{<-} \hlkwd{xtable}\hldef{(df.width)}
+\hlkwd{align}\hldef{(x.width)} \hlkwb{<-} \hlsng{"|l|X|l|l|l|"}
+\hlkwd{print}\hldef{(x.width,} \hlkwc{tabular.environment} \hldef{=} \hlsng{"tabularx"}\hldef{,} \hlkwc{width} \hldef{=} \hlsng{"\textbackslash{}\textbackslash{}textwidth"}\hldef{)}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{tabularx}{\textwidth}{|l|X|l|l|l|}
+  \hline
+ & One & Two & Three & Four \\ 
+  \hline
+1 & item 1 & item 2 & item 3 & item 4 \\ 
+  2 & A & B & C & D \\ 
+   \hline
+\end{tabularx}
+
+
+\subsection{Using \texttt{glue} to create captions}
+First make the package \textsf{glue} available and create the desired caption
+
+\begin{knitrout}
+\definecolor{shadecolor}{rgb}{0.969, 0.969, 0.969}\color{fgcolor}\begin{kframe}
+\begin{alltt}
+\hlkwd{library}\hldef{(glue)}
+\hldef{now} \hlkwb{<-} \hlkwd{format}\hldef{(}\hlkwd{as.Date}\hldef{(}\hlkwd{Sys.Date}\hldef{()),} \hlsng{"%d %B, %Y"} \hldef{)}
+\hldef{caption} \hlkwb{<-} \hlkwd{glue}\hldef{(}\hlsng{"Printed on \{now\}"}\hldef{)}
+\end{alltt}
+\end{kframe}
+\end{knitrout}
+
+Then this caption will be printed.
+
+\begin{kframe}
+\begin{alltt}
+\hlkwd{print}\hldef{(}\hlkwd{xtable}\hldef{(Cohort,} \hlkwc{caption} \hldef{= caption),}
+      \hlkwc{floating} \hldef{=} \hlnum{TRUE}\hldef{,} \hlkwc{latex.environments} \hldef{=} \hlsng{"center"}\hldef{)}
+\end{alltt}
+\end{kframe}% latex table generated in R 4.5.3 by xtable 1.8-9 package
+% 
+\begin{table}[ht]
+\centering
+\begin{tabular}{rrrrr}
+  \hline
+ & A & B & C & D \\ 
+  \hline
+A &   1 &   1 &   1 &   0 \\ 
+  B &   2 &   1 &   1 &   2 \\ 
+  C &   1 &   2 &   2 &   2 \\ 
+  D &   0 &   1 &   1 &   2 \\ 
+   \hline
+\end{tabular}
+\caption{Printed on 12 July, 2026} 
+\end{table}
+
+
+
+\newpage
+\section{Suppressing printing}
+By default the \code{print} method will print the \LaTeX\ or HTML to
+standard output and also return the character strings invisibly.  The
+printing to standard output can be suppressed by specifying
+\code{print.results = FALSE}.
+
+\begin{knitrout}
+\definecolor{shadecolor}{rgb}{0.969, 0.969, 0.969}\color{fgcolor}\begin{kframe}
+\begin{alltt}
+\hldef{x.out} \hlkwb{<-} \hlkwd{print}\hldef{(tli.table,} \hlkwc{print.results} \hldef{=} \hlnum{FALSE}\hldef{)}
+\end{alltt}
+\end{kframe}
+\end{knitrout}
+
+Formatted output can also be captured without printing with the
+\code{toLatex} method.  This function returns an object of class
+\code{"Latex"}.
+
+\begin{knitrout}
+\definecolor{shadecolor}{rgb}{0.969, 0.969, 0.969}\color{fgcolor}\begin{kframe}
+\begin{alltt}
+\hldef{x.ltx} \hlkwb{<-} \hlkwd{toLatex}\hldef{(tli.table)}
+\hlkwd{class}\hldef{(x.ltx)}
+\end{alltt}
+\begin{verbatim}
+## [1] "Latex"
+\end{verbatim}
+\begin{alltt}
+\hldef{x.ltx}
+\end{alltt}
+\begin{verbatim}
+## % latex table generated in R 4.5.3 by xtable 1.8-9 package
+## % 
+## \begin{tabular}{rrlllr}
+##   \hline
+##  & grade & sex & disadvg & ethnicty & tlimth \\ 
+##   \hline
+## 1 &   6 & M & YES & HISPANIC &  43 \\ 
+##   2 &   7 & M & NO & BLACK &  88 \\ 
+##   3 &   5 & F & YES & HISPANIC &  34 \\ 
+##   4 &   3 & M & YES & HISPANIC &  65 \\ 
+##   5 &   8 & M & YES & WHITE &  75 \\ 
+##   6 &   5 & M & NO & BLACK &  74 \\ 
+##   7 &   8 & F & YES & HISPANIC &  72 \\ 
+##   8 &   4 & M & YES & BLACK &  79 \\ 
+##   9 &   6 & M & NO & WHITE &  88 \\ 
+##   10 &   7 & M & YES & HISPANIC &  87 \\ 
+##    \hline
+## \end{tabular}
+\end{verbatim}
+\end{kframe}
+\end{knitrout}
+
+
+\newpage
+
+\section{Acknowledgements}
+Most of the examples in this gallery are taken from the \pkg{xtable}
+documentation. Two examples (\code{add.to.row} and `Aligning fixed width
+columns') are from Stack Exchange.
+
+\section{Session information}
+\begin{kframe}
+\begin{alltt}
+\hlkwd{toLatex}\hldef{(}\hlkwd{sessionInfo}\hldef{())}
+\end{alltt}
+\end{kframe}\begin{itemize}\raggedright
+  \item R version 4.5.3 (2026-03-11), \verb|aarch64-apple-darwin20|
+  \item Locale: \verb|en_US.UTF-8/en_US.UTF-8/en_US.UTF-8/C/en_US.UTF-8/en_US.UTF-8|
+  \item Time zone: \verb|Australia/Brisbane|
+  \item TZcode source: \verb|internal|
+  \item Running under: \verb|macOS Tahoe 26.5.1|
+  \item Matrix products: default
+  \item BLAS:   \verb|/Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRblas.0.dylib|
+  \item LAPACK: \verb|/Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRlapack.dylib|
+; \quad\ LAPACK version3.12.1
+  \item Base packages: base, datasets, graphics, grDevices, methods,
+    stats, utils
+  \item Other packages: glue~1.8.0, knitr~1.51, xtable~1.8-9
+  \item Loaded via a namespace (and not attached): cli~3.6.5,
+    compiler~4.5.3, evaluate~1.0.5, highr~0.12, otel~0.2.0,
+    rlang~1.2.0, rstudioapi~0.18.0, tools~4.5.3, xfun~0.57
+\end{itemize}
+
+
+\end{document}

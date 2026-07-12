@@ -82,3 +82,7 @@ export(render_table)
 export(print_xtra_table)
 export(write_xtra_table)
 export(as_latex)
+S3method("print", "xtra_table_latex")
+S3method("print", "xtra_table_html")
+
+S3method("print", "xtra_table")

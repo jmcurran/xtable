@@ -41,7 +41,7 @@ expectedLatex = paste(
   "\\centering",
   "\\begin{tabular}{lrrrr}",
   "  \\hline",
-  "   & Estimate & Std. Error & t value & Pr(>|t|) \\\\",
+  "   & Estimate & Std. Error & t value & $\\Pr(>|t|)$ \\\\",
   "  \\hline",
   sep = "\n"
 )

@@ -35,7 +35,7 @@ stopifnot(identical(originalHeadings, parallelHeadings))
 # Substantive implementation chunks must now be present.
 chunkStarts = grep("^<<[^>]+>>=", parallel, value = TRUE)
 stopifnot(length(chunkStarts) >= 50L)
-stopifnot(any(grepl("render_latex", parallel, fixed = TRUE)))
+stopifnot(any(grepl("xtra_table.output", parallel, fixed = TRUE)))
 stopifnot(any(grepl("set_latex_tabular_environment", parallel, fixed = TRUE)))
 stopifnot(any(grepl("add_heading_row", parallel, fixed = TRUE)))
 stopifnot(any(grepl("print_xtra_table", parallel, fixed = TRUE)))

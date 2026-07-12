@@ -44,7 +44,7 @@ expected = paste(
   collapse = "\n"
 )
 
-rendered = render_html(configured)
+rendered = unclass(render_html(configured))
 stopifnot(identical(rendered, expected))
 
 defaultData = data.frame(
@@ -83,7 +83,7 @@ defaultExpected = paste(
   collapse = "\n"
 )
 
-stopifnot(identical(render_html(xtra_table(defaultData)), defaultExpected))
+stopifnot(identical(unclass(render_html(xtra_table(defaultData))), defaultExpected))
 
 captureError = function(expr) {
   tryCatch(

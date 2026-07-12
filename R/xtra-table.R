@@ -64,7 +64,7 @@ xtra_table = function(
   ftableMethod = match.arg(ftableMethod)
   specification = .xtraSourceSpecification(x, ftableMethod, ftableSeparator)
 
-  structure(
+  table = structure(
     list(
       data = specification$data,
       table = list(
@@ -90,6 +90,13 @@ xtra_table = function(
     ),
     class = "xtra_table"
   )
+
+  if (length(specification$mathematicalColumnNames) > 0L) {
+    attr(table, "mathematicalColumnNames") = specification$mathematicalColumnNames
+  }
+
+  ## Return
+  table
 }
 
 #' Convert a supported source to an xtra table specification
@@ -132,7 +139,8 @@ xtra_table = function(
       alignment = NULL,
       digits = NULL,
       display = NULL,
-      table = NULL
+      table = NULL,
+      mathematicalColumnNames = integer()
     )
   }
 
@@ -229,7 +237,14 @@ xtra_table = function(
     data = data,
     alignment = rep("right", ncol(data)),
     digits = digits,
-    display = rep("fixed", ncol(data))
+    display = rep("fixed", ncol(data)),
+    table = list(
+      includeRowNames = TRUE,
+      includeColumnNames = TRUE,
+      rules = list(positions = c(-1L, 0L, nrow(data)), style = "standard"),
+      headingRows = list()
+    ),
+    mathematicalColumnNames = grep("^Pr\\(>.*\\)$", names(data))
   )
 }
 
@@ -277,7 +292,14 @@ xtra_table = function(
     data = data,
     alignment = rep("right", ncol(data)),
     digits = c(4L, 4L, 2L, 4L),
-    display = rep("fixed", ncol(data))
+    display = rep("fixed", ncol(data)),
+    table = list(
+      includeRowNames = TRUE,
+      includeColumnNames = TRUE,
+      rules = list(positions = c(-1L, 0L, nrow(data)), style = "standard"),
+      headingRows = list()
+    ),
+    mathematicalColumnNames = grep("^Pr\\(>.*\\)$", names(data))
   )
 }
 
@@ -498,6 +520,13 @@ xtra_table = function(
     all(vapply(x$table$headingRows, .xtraValidHeadingRow, logical(1),
       columnCount = ncol(x$data) + as.integer(x$table$includeRowNames)))
 
+  mathematicalColumnNames = attr(x, "mathematicalColumnNames", exact = TRUE)
+  validMathematicalColumnNames = is.null(mathematicalColumnNames) ||
+    (is.integer(mathematicalColumnNames) &&
+       !anyNA(mathematicalColumnNames) &&
+       all(mathematicalColumnNames >= 1L &
+             mathematicalColumnNames <= ncol(x$data)))
+
   validFormat = is.list(x$format) &&
     identical(
       names(x$format),
@@ -542,7 +571,7 @@ xtra_table = function(
     validLatexNames
 
   if (!is.data.frame(x$data) || !validNames || !validTable ||
-      !validFormat || !validRenderers) {
+      !validMathematicalColumnNames || !validFormat || !validRenderers) {
     stop("x is not a valid xtra_table object.", call. = FALSE)
   }
 
@@ -1388,7 +1417,7 @@ add_heading_row = function(x, labels, spans, position = c("before", "after")) {
 #' @keywords internal
 .xtraResolveLatexConfiguration = function(x) {
   defaults = list(
-    floating = TRUE,
+    floating = getOption("xtra_table.floating", TRUE),
     floatingEnvironment = "table",
     tablePlacement = NULL,
     environments = "center",
@@ -1417,7 +1446,8 @@ add_heading_row = function(x, labels, spans, position = c("before", "after")) {
 #'
 #' @param x An \code{xtra_table} object.
 #'
-#' @return A single character value containing the rendered LaTeX table.
+#' @return A single character value of class \code{"xtra_table_latex"}
+#'   containing the rendered LaTeX table.
 #'
 #' @details
 #' The initial renderer supports the current renderer-independent table and
@@ -1428,6 +1458,8 @@ add_heading_row = function(x, labels, spans, position = c("before", "after")) {
 #' Supported renderer-specific settings control floating output, placement,
 #' nested environments, raw tabular alignment, table-level commands, and
 #' caption position. Text values are escaped for ordinary LaTeX table use.
+#' The default floating setting is read from the \code{xtra_table.floating}
+#' option and defaults to \code{TRUE} when that option is unset.
 #'
 #' @examples
 #' data = data.frame(
@@ -1439,7 +1471,7 @@ add_heading_row = function(x, labels, spans, position = c("before", "after")) {
 #'   set_caption("Regression results") |>
 #'   render_latex()
 #'
-#' cat(latex)
+#' print(latex)
 #'
 #' @export
 render_latex = function(x) {
@@ -1469,10 +1501,11 @@ render_latex = function(x) {
     }
   }
   if (!is.null(config$tableCommands)) lines = c(lines, config$tableCommands)
-  if (!is.null(x$table$caption) && config$captionPosition == "top") {
+  isLongtable = identical(config$tabularEnvironment, "longtable")
+  if (!isLongtable && !is.null(x$table$caption) && config$captionPosition == "top") {
     lines = c(lines, paste0("\\caption{", config$sanitizeText(x$table$caption), "}"))
   }
-  if (!is.null(x$table$label) && config$captionPosition == "top") {
+  if (!isLongtable && !is.null(x$table$label) && config$captionPosition == "top") {
     lines = c(lines, paste0("\\label{", config$sanitizeText(x$table$label), "}"))
   }
 
@@ -1485,13 +1518,19 @@ render_latex = function(x) {
     lines = c(lines, paste0("\\begin{", config$tabularEnvironment, "}{",
       config$width, "}{", alignment, "}"))
   }
+  ## A longtable caption belongs inside the environment, not in a table float.
+  if (isLongtable && !is.null(x$table$caption) && config$captionPosition == "top") {
+    lines = c(lines, paste0("\\caption{", config$sanitizeText(x$table$caption), "} ", "\\\\"))
+  }
+  if (isLongtable && !is.null(x$table$label) && config$captionPosition == "top") {
+    lines = c(lines, paste0("\\label{", config$sanitizeText(x$table$label), "}"))
+  }
   if (-1L %in% x$table$rules$positions) {
     lines = c(lines, .xtraLatexRule(-1L, nrow(x$data), x$table$rules$style))
   }
   lines = c(lines, .xtraLatexHeadingRows(x, "before", config))
   if (x$table$includeColumnNames) {
-    headings = colnames(x$data)
-    headings = config$sanitizeColumnNames(headings)
+    headings = .xtraFormatLatexColumnNames(x, config)
     if (x$table$rotateColumnNames) headings = paste0("\\begin{sideways}", headings, "\\end{sideways}")
     if (x$table$includeRowNames) headings = c("", headings)
     lines = c(lines, paste0("  ", paste(headings, collapse = " & "), " \\\\"))
@@ -1527,15 +1566,21 @@ render_latex = function(x) {
       lines = c(lines, .xtraLatexRule(i, nrow(x$data), x$table$rules$style))
     }
   }
+  if (isLongtable && !is.null(x$table$caption) && config$captionPosition == "bottom") {
+    lines = c(lines, paste0("\\caption{", config$sanitizeText(x$table$caption), "} ", "\\\\"))
+  }
+  if (isLongtable && !is.null(x$table$label) && config$captionPosition == "bottom") {
+    lines = c(lines, paste0("\\label{", config$sanitizeText(x$table$label), "}"))
+  }
   lines = c(lines, paste0("\\end{", config$tabularEnvironment, "}"))
   if (!is.null(config$scalebox)) {
     lines = c(lines, "}")
   }
 
-  if (!is.null(x$table$caption) && config$captionPosition == "bottom") {
+  if (!isLongtable && !is.null(x$table$caption) && config$captionPosition == "bottom") {
     lines = c(lines, paste0("\\caption{", config$sanitizeText(x$table$caption), "}"))
   }
-  if (!is.null(x$table$label) && config$captionPosition == "bottom") {
+  if (!isLongtable && !is.null(x$table$label) && config$captionPosition == "bottom") {
     lines = c(lines, paste0("\\label{", config$sanitizeText(x$table$label), "}"))
   }
   if (config$floating) {
@@ -1547,7 +1592,94 @@ render_latex = function(x) {
     lines = c(lines, paste0("\\end{", config$floatingEnvironment, "}"))
   }
   ## Return
-  paste(lines, collapse = "\n")
+  structure(
+    paste(lines, collapse = "\n"),
+    class = c("xtra_table_latex", "character")
+  )
+}
+
+#' Print an xtra table
+#'
+#' Selects the configured output renderer and prints its classed rendered
+#' result. This method is a display facade; \code{render_latex()} and
+#' \code{render_html()} remain side-effect free.
+#'
+#' @param x An \code{xtra_table} object.
+#' @param ... Additional arguments, currently unused.
+#' @param format Output format. When \code{NULL}, the value of
+#'   \code{getOption("xtra_table.output", "latex")} is used.
+#'
+#' @return The original \code{xtra_table} object, invisibly.
+#'
+#' @examples
+#' oldOption = getOption("xtra_table.output")
+#' options(xtra_table.output = "latex")
+#' xtra_table(data.frame(value = 1:2))
+#' options(xtra_table.output = oldOption)
+#'
+#' @export
+print.xtra_table = function(x, ..., format = NULL) {
+  .xtraValidateObject(x)
+  if (is.null(format)) {
+    format = getOption("xtra_table.output", "latex")
+  }
+  if (!is.character(format) || length(format) != 1L || is.na(format)) {
+    stop("format must be NULL or a single non-missing character value.", call. = FALSE)
+  }
+  format = match.arg(format, c("latex", "html"))
+
+  ## Delegate output emission to the classed rendered-result print method.
+  print(render_table(x, format))
+
+  ## Return
+  invisible(x)
+}
+
+#' Print rendered xtra table output
+#'
+#' @param x A rendered xtra table character value.
+#' @param ... Additional arguments, currently unused.
+#' @return \code{x}, invisibly.
+#' @keywords internal
+#' @export
+print.xtra_table_latex = function(x, ...) {
+  cat(unclass(x), "\n", sep = "")
+  invisible(x)
+}
+
+#' @rdname print.xtra_table_latex
+#' @export
+print.xtra_table_html = function(x, ...) {
+  cat(unclass(x), "\n", sep = "")
+  invisible(x)
+}
+
+
+#' Format xtra table column names for LaTeX
+#'
+#' Applies safe column-name sanitisation by default while rendering selected
+#' statistical probability headings as deliberate inline mathematics.
+#'
+#' @param x A validated \code{xtra_table} object.
+#' @param config Resolved LaTeX renderer configuration.
+#'
+#' @return A character vector of rendered LaTeX column headings.
+#'
+#' @keywords internal
+.xtraFormatLatexColumnNames = function(x, config) {
+  headings = config$sanitizeColumnNames(colnames(x$data))
+  mathematical = attr(x, "mathematicalColumnNames", exact = TRUE)
+  if (is.null(mathematical)) {
+    mathematical = integer()
+  }
+
+  if (length(mathematical) > 0L) {
+    semantic = colnames(x$data)[mathematical]
+    headings[mathematical] = paste0("$\\Pr(", sub("^Pr\\((.*)\\)$", "\\1", semantic), ")$")
+  }
+
+  ## Return
+  headings
 }
 
 #' Resolve LaTeX alignment for an xtra table
@@ -1784,7 +1916,7 @@ write_xtra_table = function(
 #' @export
 as_latex = function(x) {
   ## Return
-  structure(render_latex(x), class = c("Latex", "character"))
+  structure(unclass(render_latex(x)), class = c("Latex", "character"))
 }
 
 #' Render structured HTML heading rows
@@ -1817,7 +1949,8 @@ as_latex = function(x) {
 #'
 #' @param x An \code{xtra_table} object.
 #'
-#' @return A single character value containing the rendered HTML table.
+#' @return A single character value of class \code{"xtra_table_html"}
+#'   containing the rendered HTML table.
 #'
 #' @details
 #' The initial renderer supports the current renderer-independent table and
@@ -1839,7 +1972,7 @@ as_latex = function(x) {
 #'   set_caption("Regression results") |>
 #'   render_html()
 #'
-#' cat(html)
+#' print(html)
 #'
 #' @export
 render_html = function(x) {
@@ -1887,7 +2020,10 @@ render_html = function(x) {
   }
   lines = c(lines, "  </tbody>", "</table>")
   ## Return
-  paste(lines, collapse = "\n")
+  structure(
+    paste(lines, collapse = "\n"),
+    class = c("xtra_table_html", "character")
+  )
 }
 
 #' Resolve HTML alignment for an xtra table

@@ -65,8 +65,8 @@ matrixHtml = paste(
 )
 
 stopifnot(
-  identical(render_latex(matrixTable), matrixLatex),
-  identical(render_html(matrixTable), matrixHtml)
+  identical(unclass(render_latex(matrixTable)), matrixLatex),
+  identical(unclass(render_html(matrixTable)), matrixHtml)
 )
 
 oneDimensionalTable = table(
@@ -113,7 +113,7 @@ tableLatex = paste(
   collapse = "\n"
 )
 
-stopifnot(identical(render_latex(twoDimensional), tableLatex))
+stopifnot(identical(unclass(render_latex(twoDimensional)), tableLatex))
 
 quarterly = ts(1:2, start = c(2020, 2), frequency = 4)
 quarterlyTable = xtra_table(quarterly) |>
@@ -144,7 +144,7 @@ quarterlyLatex = paste(
   collapse = "\n"
 )
 
-stopifnot(identical(render_latex(quarterlyTable), quarterlyLatex))
+stopifnot(identical(unclass(render_latex(quarterlyTable)), quarterlyLatex))
 
 multivariateSource = ts(
   matrix(
@@ -194,7 +194,7 @@ multivariateHtml = paste(
   collapse = "\n"
 )
 
-stopifnot(identical(render_html(multivariate), multivariateHtml))
+stopifnot(identical(unclass(render_html(multivariate)), multivariateHtml))
 
 captureError = function(expr) {
   tryCatch(

@@ -31,8 +31,6 @@
 library(knitr)
 opts_chunk$set(fig.path = "figdir/fig", echo = TRUE)
 set.seed(1234)
-library(xtable)
-data(tli)
 @
 
 \section{Introduction}
@@ -43,8 +41,11 @@ renderer-independent table objects and explicit rendering functions.
 
 % STAGE18-EXAMPLE: E01
 <<e01, results='asis'>>=
-firstTable = xtra_table(tli[1:10, ])
-cat(render_latex(firstTable))
+library(xtable)
+options(
+  xtra_table.output = "latex",
+  xtra_table.floating = FALSE
+)
 @
 
 \section{Gallery}
@@ -52,7 +53,8 @@ cat(render_latex(firstTable))
 
 % STAGE18-EXAMPLE: E02
 <<e02, results='asis'>>=
-cat(render_latex(xtra_table(tli[1:10, ])))
+data(tli)
+xtra_table(tli[1:10, ])
 @
 
 \subsection{Matrix}
@@ -62,7 +64,7 @@ cat(render_latex(xtra_table(tli[1:10, ])))
 designMatrix = model.matrix(~ sex * grade, data = tli[1:10, ])
 designTable = xtra_table(designMatrix) |>
   format_digits(0)
-cat(render_latex(designTable))
+designTable
 @
 
 \newpage
@@ -71,7 +73,7 @@ cat(render_latex(designTable))
 % STAGE18-EXAMPLE: E04
 <<e04, results='asis'>>=
 fm1 = aov(tlimth ~ sex + ethnicty + grade + disadvg, data = tli)
-cat(render_latex(xtra_table(fm1)))
+xtra_table(fm1)
 @
 
 \subsection{lm}
@@ -79,14 +81,14 @@ cat(render_latex(xtra_table(fm1)))
 % STAGE18-EXAMPLE: E05
 <<e05, results='asis'>>=
 fm2 = lm(tlimth ~ sex * ethnicty, data = tli)
-cat(render_latex(xtra_table(fm2)))
+xtra_table(fm2)
 @
 
 \subsubsection{Anova table (one model)}
 
 % STAGE18-EXAMPLE: E06
 <<e06, results='asis'>>=
-cat(render_latex(xtra_table(anova(fm2))))
+xtra_table(anova(fm2))
 @
 
 \subsubsection{Anova table (two models)}
@@ -94,7 +96,7 @@ cat(render_latex(xtra_table(anova(fm2))))
 % STAGE18-EXAMPLE: E07
 <<e07, results='asis'>>=
 fm2b = lm(tlimth ~ ethnicty, data = tli)
-cat(render_latex(xtra_table(anova(fm2b, fm2))))
+xtra_table(anova(fm2b, fm2))
 @
 
 \subsubsection{Anova list}
@@ -118,7 +120,7 @@ options(contrasts = oldContrasts)
 
 % STAGE18-EXAMPLE: E09
 <<e09, results='asis'>>=
-cat(render_latex(xtra_table(fit)))
+xtra_table(fit)
 @
 
 \newpage
@@ -127,14 +129,14 @@ cat(render_latex(xtra_table(fit)))
 % STAGE18-EXAMPLE: E10
 <<e10, results='asis'>>=
 fm3 = glm(disadvg ~ ethnicty * grade, data = tli, family = binomial)
-cat(render_latex(xtra_table(fm3)))
+xtra_table(fm3)
 @
 
 \subsubsection{Analysis of deviance}
 
 % STAGE18-EXAMPLE: E11
 <<e11, results='asis'>>=
-cat(render_latex(xtra_table(anova(fm3))))
+xtra_table(anova(fm3))
 @
 
 \subsection{prcomp}
@@ -142,12 +144,12 @@ cat(render_latex(xtra_table(anova(fm3))))
 % STAGE18-EXAMPLE: E12
 <<e12, results='asis'>>=
 pr1 = prcomp(USArrests)
-cat(render_latex(xtra_table(pr1)))
+xtra_table(pr1)
 @
 
 % STAGE18-EXAMPLE: E13
 <<e13, results='asis'>>=
-cat(render_latex(xtra_table(summary(pr1))))
+xtra_table(summary(pr1))
 @
 
 \newpage
@@ -159,7 +161,7 @@ tempTs = ts(cumsum(1 + round(rnorm(100), 0)),
             start = c(1954, 7), frequency = 12)
 tempTable = xtra_table(tempTs) |>
   format_digits(0)
-cat(render_latex(tempTable))
+tempTable
 @
 
 \subsection{Flat tables}
@@ -186,14 +188,14 @@ users construct an \code{xtra\_table} directly from the \code{ftable}.
 
 % STAGE18-EXAMPLE: E17
 <<e17, results='asis'>>=
-cat(render_latex(xtra_table(tbl, ftableMethod = "non.compact")))
+xtra_table(tbl, ftableMethod = "non.compact")
 @
 
 % STAGE18-EXAMPLE: E18
 <<e18, results='asis'>>=
 flatColumnCompact = xtra_table(tbl, ftableMethod = "col.compact") |>
   set_name_rotation(rowNames = TRUE)
-cat(render_latex(flatColumnCompact))
+flatColumnCompact
 @
 
 % STAGE18-EXAMPLE: E19
@@ -201,7 +203,7 @@ cat(render_latex(flatColumnCompact))
 flatCompact = xtra_table(tbl, ftableMethod = "compact") |>
   set_horizontal_rules(c(-1, 0, nrow(tbl)),
                        style = "booktabs")
-cat(render_latex(flatCompact))
+flatCompact
 @
 
 % STAGE18-EXAMPLE: E20
@@ -214,7 +216,7 @@ flatStyled = xtra_table(tbl, ftableMethod = "row.compact") |>
                        rowNames = large,
                        columnNames = bold) |>
   set_name_rotation(rowNames = TRUE, columnNames = TRUE)
-cat(render_latex(flatStyled))
+flatStyled
 @
 
 \newpage
@@ -229,7 +231,7 @@ legacy attributes.
 data(mtcars)
 dat = mtcars[1:3, 1:6]
 autoTable = xtra_table(dat)
-cat(render_latex(autoTable))
+autoTable
 @
 
 % STAGE18-EXAMPLE: E22
@@ -261,7 +263,7 @@ exponentTable = xtra_table(data.frame(
 )) |>
   set_display(c("string", "general", "general")) |>
   set_latex_math_style_exponents("dollar")
-cat(render_latex(exponentTable))
+exponentTable
 @
 
 The modes \code{"ensuremath"} and \code{"UTF-8"} are also available.
@@ -277,15 +279,15 @@ insane = data.frame(
   Character = I(c("&", ">", "<", "_", "%", "$", "\\", "#", "^", "~", "{", "}"))
 )
 colnames(insane)[2] = paste(insane[, 2], collapse = "")
-cat(render_latex(xtra_table(insane)))
+xtra_table(insane)
 @
 
 % STAGE18-EXAMPLE: E27
 <<e27, results='asis'>>=
-underscoreOnly = function(x) gsub("_", "\\\\_", x, fixed = TRUE)
+underscoreOnly = function(x) gsub("_", "\\_", x, fixed = TRUE)
 wantTex = xtra_table(data.frame(Column = paste0("Value_is $10^{-", 1:3, "}$"))) |>
   set_latex_sanitizers(text = underscoreOnly)
-cat(render_latex(wantTex))
+wantTex
 @
 
 % STAGE18-EXAMPLE: E28
@@ -301,7 +303,7 @@ sanitizedNames = xtra_table(dat) |>
   set_latex_sanitizers(rowNames = italicNames,
                        columnNames = largeBold) |>
   set_horizontal_rules(c(-1, 0, nrow(dat)), style = "booktabs")
-cat(render_latex(sanitizedNames))
+sanitizedNames
 @
 
 \newpage
@@ -316,7 +318,7 @@ markupTable = xtra_table(markupMatrix) |>
   set_latex_sanitizers(text = identity,
                        rowNames = identity,
                        columnNames = identity)
-cat(render_latex(markupTable))
+markupTable
 @
 
 % STAGE18-EXAMPLE: E31
@@ -326,7 +328,7 @@ money = matrix(c("$1,000", "$900", "$100"), ncol = 3,
                                c("Income (US$)", "Expenses (US$)", "Profit (US$)")))
 moneyTable = xtra_table(money) |>
   set_latex_sanitizers(rowNames = identity)
-cat(render_latex(moneyTable))
+moneyTable
 @
 
 \section{Format examples}
@@ -338,7 +340,7 @@ centered = xtra_table(anova(fm3)) |>
   set_caption("latex environments = center") |>
   set_latex_floating(TRUE) |>
   set_latex_environments("center")
-cat(render_latex(centered))
+centered
 @
 
 \newpage
@@ -348,7 +350,7 @@ cat(render_latex(centered))
 <<e33, results='asis'>>=
 tliTable = xtra_table(tli[1:10, ]) |>
   set_latex_alignment("rrrrrr")
-cat(render_latex(tliTable))
+tliTable
 @
 
 \subsubsection{Left aligned strings with column lines}
@@ -357,7 +359,7 @@ cat(render_latex(tliTable))
 <<e34, results='asis'>>=
 ruledTable = tliTable |>
   set_latex_alignment("|rrl|l|lr|")
-cat(render_latex(ruledTable))
+ruledTable
 @
 
 \subsubsection{Fixed width columns}
@@ -366,7 +368,7 @@ cat(render_latex(ruledTable))
 <<e35, results='asis'>>=
 fixedWidth = tliTable |>
   set_latex_alignment("|rr|lp{3cm}l|r|")
-cat(render_latex(fixedWidth))
+fixedWidth
 @
 
 \newpage
@@ -377,14 +379,14 @@ cat(render_latex(fixedWidth))
 digitsAll = fixedWidth |>
   set_display(c("integer", "string", "string", "integer", "fixed")) |>
   format_digits(3)
-cat(render_latex(digitsAll))
+digitsAll
 @
 
 % STAGE18-EXAMPLE: E37
 <<e37, results='asis'>>=
 digitsColumns = fixedWidth |>
   format_digits(1:ncol(tli))
-cat(render_latex(digitsColumns))
+digitsColumns
 @
 
 % STAGE18-EXAMPLE: E38
@@ -392,7 +394,7 @@ cat(render_latex(digitsColumns))
 digitMatrix = matrix(0:4, nrow = 10, ncol = ncol(tli))
 digitsCells = fixedWidth |>
   format_digits(digitMatrix)
-cat(render_latex(digitsCells))
+digitsCells
 @
 
 \newpage
@@ -403,14 +405,14 @@ cat(render_latex(digitsCells))
 <<e39, results='asis'>>=
 withoutRows = xtra_table(tli[1:10, ]) |>
   omit_row_names()
-cat(render_latex(withoutRows))
+withoutRows
 @
 
 % STAGE18-EXAMPLE: E40
 <<e40, results='asis'>>=
 withoutRowsRuled = withoutRows |>
   set_latex_alignment("|r|r|lp{3cm}l|r|")
-cat(render_latex(withoutRowsRuled))
+withoutRowsRuled
 @
 
 % STAGE18-EXAMPLE: E41
@@ -425,14 +427,14 @@ available unchanged, so no restoration step is required.
 <<e42, results='asis'>>=
 withoutColumns = fixedWidth |>
   omit_column_names()
-cat(render_latex(withoutColumns))
+withoutColumns
 @
 
 % STAGE18-EXAMPLE: E43
 <<e43, results='asis'>>=
 withoutColumnsRules = withoutColumns |>
   set_horizontal_rules(c(0, nrow(tli[1:10, ])))
-cat(render_latex(withoutColumnsRules))
+withoutColumnsRules
 @
 
 \subsubsection{Suppress row and column names}
@@ -442,7 +444,7 @@ cat(render_latex(withoutColumnsRules))
 withoutNames = fixedWidth |>
   omit_row_names() |>
   omit_column_names()
-cat(render_latex(withoutNames))
+withoutNames
 @
 
 \newpage
@@ -452,7 +454,7 @@ cat(render_latex(withoutNames))
 <<e45, results='asis'>>=
 rotatedNames = fixedWidth |>
   set_name_rotation(rowNames = TRUE, columnNames = TRUE)
-cat(render_latex(rotatedNames))
+rotatedNames
 @
 
 \newpage
@@ -463,7 +465,7 @@ cat(render_latex(rotatedNames))
 <<e46, results='asis'>>=
 anovaRule = xtra_table(anova(fm3)) |>
   set_horizontal_rules(1)
-cat(render_latex(anovaRule))
+anovaRule
 @
 
 \subsubsection{Line styles}
@@ -477,7 +479,7 @@ positions remain renderer-independent.
 <<e48, results='asis'>>=
 bktbs = xtra_table(matrix(1:10, ncol = 2)) |>
   set_horizontal_rules(c(-1, 0, 1, 5), style = "booktabs")
-cat(render_latex(bktbs))
+bktbs
 @
 
 \subsection{Table level commands}
@@ -486,14 +488,14 @@ cat(render_latex(bktbs))
 <<e49, results='asis'>>=
 largeTable = xtra_table(anova(fm3)) |>
   set_latex_table_commands("\\large")
-cat(render_latex(largeTable))
+largeTable
 @
 
 % STAGE18-EXAMPLE: E50
 <<e50, results='asis'>>=
 spacedTable = xtra_table(anova(fm3)) |>
   set_latex_table_commands("\\setlength{\\tabcolsep}{12pt}")
-cat(render_latex(spacedTable))
+spacedTable
 @
 
 \subsection{Long tables}
@@ -505,7 +507,7 @@ bigTable = xtra_table(bigMatrix) |>
   set_caption("A longtable spanning several pages") |>
   set_latex_tabular_environment("longtable") |>
   set_horizontal_rules(c(-1, 0))
-cat(render_latex(bigTable))
+bigTable
 @
 
 % STAGE18-EXAMPLE: E52
@@ -513,7 +515,7 @@ cat(render_latex(bigTable))
 continuedTable = bigTable |>
   set_latex_longtable_continuation(text = "Continued on next page") |>
   set_horizontal_rules(-1)
-cat(render_latex(continuedTable))
+continuedTable
 @
 
 \newpage
@@ -531,7 +533,7 @@ Cohort
 
 % STAGE18-EXAMPLE: E54
 <<e54, results='asis'>>=
-cat(render_latex(xtra_table(Cohort)))
+xtra_table(Cohort)
 @
 
 % STAGE18-EXAMPLE: E55
@@ -541,7 +543,7 @@ cohortHeadings = xtra_table(Cohort) |>
   add_heading_row(c("", "Grade 6"), c(1, 4), position = "before") |>
   add_heading_row(c("Grade 3", "A", "B", "C", "D"),
                   c(1, 1, 1, 1, 1), position = "before")
-cat(render_latex(cohortHeadings))
+cohortHeadings
 @
 
 \subsection{Sideways tables}
@@ -552,7 +554,7 @@ sideTable = xtra_table(bigMatrix[1:30, ]) |>
   set_caption("A sideways table") |>
   set_latex_floating(TRUE) |>
   set_latex_floating_environment("sidewaystable")
-cat(render_latex(sideTable))
+sideTable
 @
 \clearpage
 
@@ -562,7 +564,7 @@ cat(render_latex(sideTable))
 <<e57, results='asis'>>=
 scaledTable = xtra_table(bigMatrix[1:20, ]) |>
   set_latex_scalebox(0.7)
-cat(render_latex(scaledTable))
+scaledTable
 @
 
 \subsection{Aligning fixed width columns}
@@ -584,7 +586,7 @@ fixedData = data.frame(name = c("A", "B"), right = c(1.4, 34.6),
 fixedAligned = xtra_table(fixedData) |>
   omit_row_names() |>
   set_latex_alignment("|c|R{3cm}|L{3cm}|p{3cm}|")
-cat(render_latex(fixedAligned))
+fixedAligned
 @
 
 \newpage
@@ -598,7 +600,7 @@ widthTable = xtra_table(widthData) |>
   set_latex_alignment("|l|X|l|l|l|") |>
   set_latex_tabular_environment("tabularx") |>
   set_latex_width("\\textwidth")
-cat(render_latex(widthTable))
+widthTable
 @
 
 \subsection{Using \texttt{glue} to create captions}
@@ -615,7 +617,7 @@ captionTable = xtra_table(Cohort) |>
   set_caption(computedCaption) |>
   set_latex_floating(TRUE) |>
   set_latex_environments("center")
-cat(render_latex(captionTable))
+captionTable
 @
 
 \newpage

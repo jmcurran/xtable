@@ -22,7 +22,7 @@ expectedNonFloating = paste(c(
   "  \\hline",
   "\\end{tabular}"
 ), collapse = "\n")
-stopifnot(identical(render_latex(nonFloating), expectedNonFloating))
+stopifnot(identical(unclass(render_latex(nonFloating)), expectedNonFloating))
 
 floating = base |>
   set_caption("Example") |>
@@ -31,7 +31,7 @@ floating = base |>
   set_latex_placement("ht") |>
   set_latex_environments(c("center", "small")) |>
   set_latex_caption_position("top")
-rendered = render_latex(floating)
+rendered = unclass(render_latex(floating))
 stopifnot(
   startsWith(rendered, "\\begin{table}[ht]\n\\centering\n\\begin{small}\n\\caption{Example}"),
   grepl("\\\\label\\{tab:example\\}", rendered),

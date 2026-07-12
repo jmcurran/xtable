@@ -193,8 +193,8 @@ for (name in names(objects)) {
 
   stopifnot(
     identical(state, expectedState[[name]]),
-    identical(render_latex(object), expectedLatex[[name]]),
-    identical(render_html(object), expectedHtml[[name]])
+    identical(unclass(render_latex(object)), expectedLatex[[name]]),
+    identical(unclass(render_html(object)), expectedHtml[[name]])
   )
 }
 

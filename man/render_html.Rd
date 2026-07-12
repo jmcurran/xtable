@@ -8,7 +8,8 @@ render_html(x)
   \item{x}{An \code{xtra_table} object.}
 }
 \value{
-A single character value containing the rendered HTML table.
+A single character value of class \code{"xtra_table_html"} containing the
+rendered HTML table.
 }
 \description{
 Renders a validated \code{xtra_table} object as a deterministic HTML table
@@ -16,9 +17,9 @@ fragment. Rendering is side-effect free: the result is returned and is neither
 printed nor written to a file.
 }
 \details{
-The initial renderer supports the current renderer-independent table and
-formatting state. It includes row and column names according to logical table
-state, applies alignment, digits, display, and missing-value settings, and emits
+The renderer supports the current renderer-independent table and formatting
+state. It includes row and column names according to the logical table state,
+applies alignment, digits, display, and missing-value settings, and emits
 caption and label metadata when present.
 
 Renderer-specific HTML settings are not yet supported. A non-empty
@@ -35,5 +36,5 @@ html = xtra_table(data) |>
   set_caption("Regression results") |>
   render_html()
 
-cat(html)
+print(html)
 }
