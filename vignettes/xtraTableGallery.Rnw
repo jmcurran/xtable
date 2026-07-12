@@ -115,6 +115,9 @@ aovData = data.frame(Block, A, B, C, Yield)
 oldContrasts = getOption("contrasts")
 options(contrasts = c("contr.helmert", "contr.poly"))
 fit = aov(Yield ~ A * B * C + Error(Block), data = aovData)
+fit
+class(fit)
+summary(fit)
 options(contrasts = oldContrasts)
 @
 
@@ -167,8 +170,11 @@ tempTable
 \subsection{Flat tables}
 \label{sec:flat-tables}
 
-Flat tables are accepted directly. The \code{ftableMethod} argument selects
-the same compactness choices used by the historical specialised interface.
+See the \textbf{Details} section of the help for \code{ftable} for a
+description of these tables, which are flat versions of multi-dimensional
+contingency tables. The \code{xtra\_table} constructor accepts them directly,
+and the \code{ftableMethod} argument selects the same compactness choices used
+by the historical specialised interface.
 
 % STAGE18-EXAMPLE: E15
 <<e15>>=
@@ -181,15 +187,23 @@ tbl = ftable(mtcars$cyl, mtcars$vs, mtcars$am, mtcars$gear,
 tbl
 @
 
+Here is the \LaTeX{} produced:
+
 % STAGE18-EXAMPLE: E16
-The original gallery inspects an intermediate \code{xtableFtable} object.
-The parallel API deliberately hides that renderer-specific representation;
-users construct an \code{xtra\_table} directly from the \code{ftable}.
+<<e16>>=
+flatCompactSource = xtra_table(tbl, ftableMethod = "compact") |>
+  set_horizontal_rules(c(-1, 0, nrow(tbl)), style = "booktabs")
+print(render_latex(flatCompactSource))
+@
+
+And here is a basic flat table:
 
 % STAGE18-EXAMPLE: E17
 <<e17, results='asis'>>=
 xtra_table(tbl, ftableMethod = "non.compact")
 @
+
+This illustrates the \code{ftableMethod} argument:
 
 % STAGE18-EXAMPLE: E18
 <<e18, results='asis'>>=
@@ -197,6 +211,9 @@ flatColumnCompact = xtra_table(tbl, ftableMethod = "col.compact") |>
   set_name_rotation(rowNames = TRUE)
 flatColumnCompact
 @
+
+Booktabs is incompatible with vertical lines in tables, so the vertical
+dividing line is removed.
 
 % STAGE18-EXAMPLE: E19
 <<e19, results='asis'>>=
@@ -206,11 +223,28 @@ flatCompact = xtra_table(tbl, ftableMethod = "compact") |>
 flatCompact
 @
 
+Row and column variable names can be formatted specially using sanitization,
+and row and column variable names and labels can be rotated.
+
+If special formatting is required for row and column labels, that can be done
+as a workaround by redefining the data and associated labels.
+
 % STAGE18-EXAMPLE: E20
 <<e20, results='asis'>>=
-italic = function(x) paste0("{\\emph{", x, "}}")
-large = function(x) paste0("{\\Large ", x, "}")
-bold = function(x) paste0("{\\bfseries ", x, "}")
+italic = function(x) {
+  paste0("{\\\\emph{", x, "}}")
+}
+mtcars$cyl = factor(mtcars$cyl, levels = c("four", "six", "eight"),
+                    labels = c("four", italic("six"), "eight"))
+large = function(x) {
+  paste0("{\\\\Large ", x, "}")
+}
+bold = function(x) {
+  paste0("{\\\\bfseries ", x, "}")
+}
+tbl = ftable(mtcars$cyl, mtcars$vs, mtcars$am, mtcars$gear,
+             row.vars = c(2, 4),
+             dnn = c("Cylinders", "V/S", "Transmission", "Gears"))
 flatStyled = xtra_table(tbl, ftableMethod = "row.compact") |>
   set_latex_sanitizers(text = identity,
                        rowNames = large,

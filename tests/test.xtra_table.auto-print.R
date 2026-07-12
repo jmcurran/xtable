@@ -59,3 +59,11 @@ stopifnot(
   grepl("Pr(>F)", ordinaryLatex, fixed = TRUE),
   !grepl("$\\Pr(>F)$", ordinaryLatex, fixed = TRUE)
 )
+
+fitChi = glm(am ~ wt, data = mtcars, family = binomial)
+chiTable = xtra_table(anova(fitChi, test = "Chisq"))
+chiLatex = unclass(render_latex(chiTable))
+stopifnot(
+  grepl("$\\Pr(>\\mathrm{Chi})$", chiLatex, fixed = TRUE),
+  !grepl("$\\Pr(>Chi)$", chiLatex, fixed = TRUE)
+)

@@ -1675,7 +1675,9 @@ print.xtra_table_html = function(x, ...) {
 
   if (length(mathematical) > 0L) {
     semantic = colnames(x$data)[mathematical]
-    headings[mathematical] = paste0("$\\Pr(", sub("^Pr\\((.*)\\)$", "\\1", semantic), ")$")
+    expression = sub("^Pr\\((.*)\\)$", "\\1", semantic)
+    expression[expression == ">Chi"] = ">\\mathrm{Chi}"
+    headings[mathematical] = paste0("$\\Pr(", expression, ")$")
   }
 
   ## Return
