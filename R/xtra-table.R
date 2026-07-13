@@ -792,6 +792,8 @@ omit_col_names = omit_column_names
   } else if (length(value) == 1L && grepl(codePattern, value)) {
     codes = strsplit(value, "", fixed = TRUE)[[1]]
     value = unname(mapping[codes])
+  } else if (all(value %in% names(mapping))) {
+    value = unname(mapping[value])
   } else if (all(value %in% allowedValues)) {
     value = value
   } else {
@@ -1006,9 +1008,10 @@ set_display = function(x, display) {
       )
     }
 
-    compactDisplay = length(display) == 1L && (
-      grepl("^[sdfeg]+$", display) || grepl("[*{}]", display)
-    )
+    compactDisplay = all(display %in% names(displayCodes)) ||
+      (length(display) == 1L && (
+        grepl("^[sdfeg]+$", display) || grepl("[*{}]", display)
+      ))
     if (!validFullNames && !compactDisplay) {
       stop(
         paste0(
