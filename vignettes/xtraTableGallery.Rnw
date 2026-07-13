@@ -193,7 +193,7 @@ Here is the \LaTeX{} produced:
 <<e16>>=
 flatCompactSource = xtra_table(tbl, ftableMethod = "compact") |>
   set_horizontal_rules(c(-1, 0, nrow(tbl)), style = "booktabs")
-print(render_latex(flatCompactSource))
+cat(render_latex(flatCompactSource), sep = "\n")
 @
 
 And here is a basic flat table:
@@ -257,50 +257,78 @@ flatStyled
 \section{Automatic formatting}
 \subsection{Suggest alignment, digits, and display}
 
-The parallel constructor stores sensible defaults without requiring mutation of
-legacy attributes.
+The original gallery first shows the default table.
 
 % STAGE18-EXAMPLE: E21
 <<e21, results='asis'>>=
 data(mtcars)
 dat = mtcars[1:3, 1:6]
-autoTable = xtra_table(dat)
-autoTable
+xtra_table(dat)
 @
 
+It then applies the historical inference functions explicitly. The row-name
+padding used by \code{xtable} attributes is omitted because \code{xtra\_table}
+stores formatting for data columns only.
+
 % STAGE18-EXAMPLE: E22
-The historical \code{xalign()}, \code{xdigits()}, and \code{xdisplay()}
-functions mutate \code{xtable} attributes. Their parallel equivalents are the
-explicit verbs \code{set\_alignment()}, \code{format\_digits()}, and
-\code{set\_display()}.
+<<e22, results='asis'>>=
+xtra_table(dat) |>
+  set_alignment(xalign(dat, pad = FALSE)) |>
+  format_digits(xdigits(dat, pad = FALSE)) |>
+  set_display(xdisplay(dat, pad = FALSE))
+@
 
 \subsection{Shorthand notation}
 
+The same inferred formatting is available directly from the verbs when their
+formatting arguments are omitted.
+
 % STAGE18-EXAMPLE: E23
-The historical \code{auto = TRUE} shorthand is intentionally not reproduced.
-The constructor defaults and explicit formatting verbs make the resulting state
-visible in the pipeline.
+<<e23, results='asis'>>=
+xtra_table(dat) |>
+  set_alignment() |>
+  format_digits() |>
+  set_display()
+@
 
 % STAGE18-EXAMPLE: E24
-Likewise, there is no mutating \code{autoformat()} equivalent for
-\code{xtra\_table}; the object is transformed by ordinary verbs and returned.
+Compact explicit specifications are also accepted. A scalar code is recycled,
+a full code string supplies one code per data column, and a LaTeX-style
+repetition such as \code{"*\{6\}\{r\}"} expands predictably. The corresponding
+display codes are \code{s}, \code{d}, \code{f}, \code{e}, and \code{g}.
 
 \subsection{Math-Style Exponents}
 
 % STAGE18-EXAMPLE: E25
 <<e25, results='asis'>>=
-exponentTable = xtra_table(data.frame(
+exponentData = data.frame(
   text = c("foo", "bar"),
   googols = c(10e10, 50e10),
   small = c(8e-24, 7e-5),
   row.names = c("A", "B")
-)) |>
+)
+
+xtra_table(exponentData) |>
   set_display(c("string", "general", "general")) |>
-  set_latex_math_style_exponents("dollar")
-exponentTable
+  set_latex_math_style_exponents("inline")
 @
 
-The modes \code{"ensuremath"} and \code{"UTF-8"} are also available.
+The \code{"inline"} style wraps generated mathematical expressions in
+\code{$...$}. The \code{"ensuremath"} style uses
+\code{\\ensuremath\{...\}}, and \code{"UTF-8"} uses a Unicode approximation.
+A logical \code{TRUE} selects inline math mode.
+
+<<e25-ensuremath, results='asis'>>=
+xtra_table(exponentData) |>
+  set_display(c("string", "general", "general")) |>
+  set_latex_math_style_exponents("ensuremath")
+@
+
+<<e25-utf8, results='asis'>>=
+xtra_table(exponentData) |>
+  set_display(c("string", "general", "general")) |>
+  set_latex_math_style_exponents("UTF-8")
+@
 
 \section{Sanitization}
 

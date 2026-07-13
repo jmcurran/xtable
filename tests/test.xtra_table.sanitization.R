@@ -43,10 +43,10 @@ exponents = xtra_table(data.frame(value = c(5e5, 8e-24))) |>
   set_display("general") |>
   format_digits(2)
 
-dollarOutput = exponents |>
-  set_latex_math_style_exponents("dollar") |>
+inlineOutput = exponents |>
+  set_latex_math_style_exponents("inline") |>
   render_latex()
-stopifnot(grepl("$5 \\times 10^{5}$", dollarOutput, fixed = TRUE))
+stopifnot(grepl("$5 \\times 10^{5}$", inlineOutput, fixed = TRUE))
 
 ensureOutput = exponents |>
   set_latex_math_style_exponents("ensuremath") |>
@@ -81,5 +81,21 @@ stopifnot(
     "matching the data",
     captureError(format_digits(base, matrix(1, 3, 2))),
     fixed = TRUE
+  )
+)
+
+stopifnot(
+  grepl(
+    "supported style",
+    captureError(set_latex_math_style_exponents(exponents, "dollar")),
+    fixed = TRUE
+  ),
+  identical(
+    set_latex_math_style_exponents(exponents, TRUE)$renderers$latex$mathStyleExponents,
+    "inline"
+  ),
+  identical(
+    set_latex_math_style_exponents(exponents, FALSE)$renderers$latex$mathStyleExponents,
+    "off"
   )
 )

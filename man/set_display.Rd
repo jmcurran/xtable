@@ -6,11 +6,7 @@ set_display(x, display)
 }
 \arguments{
 \item{x}{An \code{xtra_table} object.}
-\item{display}{\code{NULL}, or a character vector containing one value per data column. Permitted values are \code{"string"}, \code{"integer"}, \code{"fixed"}, \code{"exponential"}, and \code{"general"}. A single value is recycled across all data columns.}
+\item{display}{Missing for automatic inference; \code{NULL} to clear the setting; or a character specification. Full names are \code{"string"}, \code{"integer"}, \code{"fixed"}, \code{"exponential"}, and \code{"general"}; compact codes are \code{s}, \code{d}, \code{f}, \code{e}, and \code{g}. A scalar is recycled; a full string or repetition such as \code{"*{6}{f}"} must expand to one value per data column.}
 }
-\value{
-A modified \code{xtra_table} object. The input object is not modified in place.
-}
-\description{
-Sets renderer-independent display-format instructions for the data columns of an \code{xtra_table} object.
-}
+\value{A modified \code{xtra_table} object.}
+\description{Stores renderer-independent display instructions. With no display argument, uses the historical \code{xdisplay()} inference rules.}

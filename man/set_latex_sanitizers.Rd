@@ -12,7 +12,7 @@ set_latex_sanitizers(
 
 set_latex_math_style_exponents(
   x,
-  style = c("off", "dollar", "ensuremath", "UTF-8")
+  style = c("off", "inline", "ensuremath", "UTF-8")
 )
 }
 \arguments{
@@ -20,7 +20,7 @@ set_latex_math_style_exponents(
 \item{text}{A function used for ordinary cell text and metadata.}
 \item{rowNames}{A function used for row names.}
 \item{columnNames}{A function used for column names.}
-\item{style}{One of \code{"off"}, \code{"dollar"}, \code{"ensuremath"}, or \code{"UTF-8"}.}
+\item{style}{One of \code{"off"}, \code{"inline"}, \code{"ensuremath"}, or \code{"UTF-8"}; or a single logical value. \code{TRUE} selects inline math and \code{FALSE} disables conversion.}
 }
 \value{A modified \code{xtra_table} object.}
 \description{

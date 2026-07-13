@@ -768,16 +768,63 @@ omit_column_names = function(x) {
 #' @export
 omit_col_names = omit_column_names
 
+#' Expand a compact column-format specification
+#'
+#' @param value A character specification.
+#' @param count Required number of columns.
+#' @param mapping Named mapping from compact codes to stored values.
+#' @param argument Argument name used in error messages.
+#' @return A character vector of length \code{count}.
+#' @keywords internal
+.xtraExpandCompactSpecification = function(value, count, mapping, argument) {
+  allowedValues = unname(mapping)
+  codePattern = paste0("^[", paste0(names(mapping), collapse = ""), "]+$")
+  repetitionPattern = paste0(
+    "^\\*\\{([0-9]+)\\}\\{([",
+    paste0(names(mapping), collapse = ""),
+    "])\\}$"
+  )
+
+  if (length(value) == 1L && grepl(repetitionPattern, value)) {
+    repetitions = as.integer(sub(repetitionPattern, "\\1", value))
+    code = sub(repetitionPattern, "\\2", value)
+    value = rep(unname(mapping[code]), repetitions)
+  } else if (length(value) == 1L && grepl(codePattern, value)) {
+    codes = strsplit(value, "", fixed = TRUE)[[1]]
+    value = unname(mapping[codes])
+  } else if (all(value %in% allowedValues)) {
+    value = value
+  } else {
+    stop(paste0(argument, " contains an unsupported specification."), call. = FALSE)
+  }
+
+  if (length(value) == 1L) {
+    value = rep(value, count)
+  }
+  if (length(value) != count) {
+    stop(
+      paste0(argument, " must expand to one value per data column."),
+      call. = FALSE
+    )
+  }
+
+  ## Return
+  value
+}
+
 #' Set xtra table column alignment
 #'
 #' Sets renderer-independent alignment instructions for the data columns of an
-#' \code{xtra_table} object. Alignment values are stored as logical table
-#' formatting state and are not rendered by this function.
+#' \code{xtra_table} object. With no \code{alignment} argument, alignment is
+#' inferred using the historical \code{xalign()} rules. Explicit specifications
+#' may use full names, compact \code{l}, \code{c}, and \code{r} codes, or a
+#' LaTeX-style repetition such as \code{"*{6}{r}"}.
 #'
 #' @param x An \code{xtra_table} object.
-#' @param alignment \code{NULL}, or a character vector containing one value per
-#'   data column. Permitted values are \code{"left"}, \code{"center"}, and
-#'   \code{"right"}. A single value is recycled across all data columns.
+#' @param alignment Missing for automatic inference; \code{NULL} to clear the
+#'   setting; or a character specification. A scalar full name or one-letter
+#'   code is recycled. A compact string and \code{"*{n}{code}"} form must
+#'   expand to the number of data columns.
 #'
 #' @return A modified \code{xtra_table} object. The input object is not modified
 #'   in place.
@@ -786,7 +833,7 @@ omit_col_names = omit_column_names
 #' data = data.frame(term = c("Intercept", "Slope"), estimate = c(1.25, 0.75))
 #'
 #' table = xtra_table(data) |>
-#'   set_alignment(c("left", "right"))
+#'   set_alignment()
 #'
 #' table$format$alignment
 #'
@@ -794,10 +841,15 @@ omit_col_names = omit_column_names
 set_alignment = function(x, alignment) {
   .xtraValidateObject(x)
 
-  if (!is.null(alignment)) {
-    if (!is.character(alignment) || anyNA(alignment) ||
-        !(length(alignment) %in% c(1L, ncol(x$data))) ||
-        !all(alignment %in% c("left", "center", "right"))) {
+  if (missing(alignment)) {
+    codes = xalign(x$data, pad = FALSE)
+    alignment = unname(c(l = "left", c = "center", r = "right")[codes])
+  } else if (!is.null(alignment)) {
+    allowedAlignment = c("left", "center", "right")
+    validFullNames = is.character(alignment) && length(alignment) > 0L &&
+      !anyNA(alignment) && all(alignment %in% allowedAlignment)
+
+    if (validFullNames && !(length(alignment) %in% c(1L, ncol(x$data)))) {
       stop(
         paste0(
           "alignment must be NULL or a character vector of length one or ",
@@ -806,8 +858,21 @@ set_alignment = function(x, alignment) {
         call. = FALSE
       )
     }
-
-    alignment = rep(alignment, length.out = ncol(x$data))
+    if (!is.character(alignment) || length(alignment) == 0L || anyNA(alignment)) {
+      stop(
+        paste0(
+          "alignment must be NULL or a character vector of length one or ",
+          "the number of data columns, containing only left, center, or right."
+        ),
+        call. = FALSE
+      )
+    }
+    alignment = .xtraExpandCompactSpecification(
+      alignment,
+      ncol(x$data),
+      c(l = "left", c = "center", r = "right"),
+      "alignment"
+    )
   }
 
   x$format["alignment"] = list(alignment)
@@ -819,12 +884,14 @@ set_alignment = function(x, alignment) {
 #' Set xtra table digits
 #'
 #' Sets renderer-independent digit instructions for the data columns of an
-#' \code{xtra_table} object. Digit values are stored as formatting state and are
-#' not applied by this function.
+#' \code{xtra_table} object. With no \code{digits} argument, digits are inferred
+#' using the historical \code{xdigits()} rules.
 #'
 #' @param x An \code{xtra_table} object.
-#' @param digits \code{NULL}, or a non-negative integer vector containing one
-#'   value per data column. A single value is recycled across all data columns.
+#' @param digits Missing for automatic inference; \code{NULL} to clear the
+#'   setting; a non-negative integer vector of length one or the number of data
+#'   columns; or a non-negative integer matrix matching the data. A scalar is
+#'   recycled across all data columns.
 #'
 #' @return A modified \code{xtra_table} object. The input object is not modified
 #'   in place.
@@ -833,7 +900,7 @@ set_alignment = function(x, alignment) {
 #' data = data.frame(term = c("Intercept", "Slope"), estimate = c(1.25, 0.75))
 #'
 #' table = xtra_table(data) |>
-#'   format_digits(c(0, 2))
+#'   format_digits()
 #'
 #' table$format$digits
 #'
@@ -841,7 +908,9 @@ set_alignment = function(x, alignment) {
 format_digits = function(x, digits) {
   .xtraValidateObject(x)
 
-  if (!is.null(digits)) {
+  if (missing(digits)) {
+    digits = as.integer(xdigits(x$data, pad = FALSE))
+  } else if (!is.null(digits)) {
     validValues = is.numeric(digits) && !anyNA(digits) &&
       all(is.finite(digits)) && all(digits >= 0) &&
       all(digits == as.integer(digits))
@@ -877,14 +946,16 @@ format_digits = function(x, digits) {
 #' Set xtra table display formats
 #'
 #' Sets renderer-independent display-format instructions for the data columns
-#' of an \code{xtra_table} object. Display formats are stored as formatting
-#' state and are not applied by this function.
+#' of an \code{xtra_table} object. With no \code{display} argument, display
+#' formats are inferred using the historical \code{xdisplay()} rules. Explicit
+#' specifications may use full names, compact \code{s}, \code{d}, \code{f},
+#' \code{e}, and \code{g} codes, or a repetition such as \code{"*{6}{f}"}.
 #'
 #' @param x An \code{xtra_table} object.
-#' @param display \code{NULL}, or a character vector containing one value per
-#'   data column. Permitted values are \code{"string"}, \code{"integer"},
-#'   \code{"fixed"}, \code{"exponential"}, and \code{"general"}. A single
-#'   value is recycled across all data columns.
+#' @param display Missing for automatic inference; \code{NULL} to clear the
+#'   setting; or a character specification. A scalar full name or one-letter
+#'   code is recycled. A compact string and \code{"*{n}{code}"} form must
+#'   expand to the number of data columns.
 #'
 #' @return A modified \code{xtra_table} object. The input object is not modified
 #'   in place.
@@ -893,7 +964,7 @@ format_digits = function(x, digits) {
 #' data = data.frame(term = c("Intercept", "Slope"), estimate = c(1.25, 0.75))
 #'
 #' table = xtra_table(data) |>
-#'   set_display(c("string", "fixed"))
+#'   set_display()
 #'
 #' table$format$display
 #'
@@ -901,12 +972,30 @@ format_digits = function(x, digits) {
 set_display = function(x, display) {
   .xtraValidateObject(x)
 
-  allowedDisplay = c("string", "integer", "fixed", "exponential", "general")
+  displayCodes = c(
+    s = "string", d = "integer", f = "fixed",
+    e = "exponential", g = "general"
+  )
 
-  if (!is.null(display)) {
-    if (!is.character(display) || anyNA(display) ||
-        !(length(display) %in% c(1L, ncol(x$data))) ||
-        !all(display %in% allowedDisplay)) {
+  if (missing(display)) {
+    codes = xdisplay(x$data, pad = FALSE)
+    display = unname(displayCodes[codes])
+  } else if (!is.null(display)) {
+    allowedDisplay = unname(displayCodes)
+    validFullNames = is.character(display) && length(display) > 0L &&
+      !anyNA(display) && all(display %in% allowedDisplay)
+
+    if (validFullNames && !(length(display) %in% c(1L, ncol(x$data)))) {
+      stop(
+        paste0(
+          "display must be NULL or a character vector of length one or the ",
+          "number of data columns, containing only string, integer, fixed, ",
+          "exponential, or general."
+        ),
+        call. = FALSE
+      )
+    }
+    if (!is.character(display) || length(display) == 0L || anyNA(display)) {
       stop(
         paste0(
           "display must be NULL or a character vector of length one or the ",
@@ -917,7 +1006,26 @@ set_display = function(x, display) {
       )
     }
 
-    display = rep(display, length.out = ncol(x$data))
+    compactDisplay = length(display) == 1L && (
+      grepl("^[sdfeg]+$", display) || grepl("[*{}]", display)
+    )
+    if (!validFullNames && !compactDisplay) {
+      stop(
+        paste0(
+          "display must be NULL or a character vector of length one or the ",
+          "number of data columns, containing only string, integer, fixed, ",
+          "exponential, or general."
+        ),
+        call. = FALSE
+      )
+    }
+
+    display = .xtraExpandCompactSpecification(
+      display,
+      ncol(x$data),
+      displayCodes,
+      "display"
+    )
   }
 
   x$format["display"] = list(display)
@@ -1169,8 +1277,9 @@ set_latex_longtable_continuation = function(
 #' @param text A function used for ordinary cell text and metadata.
 #' @param rowNames A function used for row names.
 #' @param columnNames A function used for column names.
-#' @param style One of \code{"off"}, \code{"dollar"},
-#'   \code{"ensuremath"}, or \code{"UTF-8"}.
+#' @param style One of \code{"off"}, \code{"inline"},
+#'   \code{"ensuremath"}, or \code{"UTF-8"}; or a single logical value.
+#'   \code{TRUE} selects inline math and \code{FALSE} disables conversion.
 #'
 #' @return A modified \code{xtra_table} object.
 #'
@@ -1197,9 +1306,22 @@ set_latex_sanitizers = function(x, text = .xtraEscapeLatex,
 #' @rdname set_latex_sanitizers
 #' @export
 set_latex_math_style_exponents = function(
-    x, style = c("off", "dollar", "ensuremath", "UTF-8")) {
+    x, style = c("off", "inline", "ensuremath", "UTF-8")) {
   .xtraValidateObject(x)
-  style = match.arg(style)
+  if (is.logical(style)) {
+    if (length(style) != 1L || is.na(style)) {
+      stop("style must be a single non-missing logical value or supported style name.", call. = FALSE)
+    }
+    style = if (style) "inline" else "off"
+  } else {
+    supportedStyles = c("off", "inline", "ensuremath", "UTF-8")
+    if (length(style) != 1L || is.na(style) || !style %in% supportedStyles) {
+      stop(
+        "style must be a single non-missing logical value or supported style name.",
+        call. = FALSE
+      )
+    }
+  }
   x$renderers$latex$mathStyleExponents = style
   ## Return
   x

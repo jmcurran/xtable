@@ -6,11 +6,7 @@ set_alignment(x, alignment)
 }
 \arguments{
 \item{x}{An \code{xtra_table} object.}
-\item{alignment}{\code{NULL}, or a character vector containing one value per data column. Permitted values are \code{"left"}, \code{"center"}, and \code{"right"}. A single value is recycled across all data columns.}
+\item{alignment}{Missing for automatic inference; \code{NULL} to clear the setting; or a character specification. Full names are \code{"left"}, \code{"center"}, and \code{"right"}. Compact codes are \code{l}, \code{c}, and \code{r}. A scalar is recycled; a full string or a repetition such as \code{"*{6}{r}"} must expand to one value per data column.}
 }
-\value{
-A modified \code{xtra_table} object. The input object is not modified in place.
-}
-\description{
-Sets renderer-independent alignment instructions for the data columns of an \code{xtra_table} object.
-}
+\value{A modified \code{xtra_table} object.}
+\description{Stores renderer-independent alignment instructions. With no alignment argument, uses the historical \code{xalign()} inference rules.}
