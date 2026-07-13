@@ -232,7 +232,7 @@ as a workaround by redefining the data and associated labels.
 % STAGE18-EXAMPLE: E20
 <<e20, results='asis'>>=
 italic = function(x) {
-  paste0("{\\\\emph{", x, "}}")
+  paste0("{\\emph{", x, "}}")
 }
 mtcars$cyl = factor(mtcars$cyl, levels = c("four", "six", "eight"),
                     labels = c("four", italic("six"), "eight"))
