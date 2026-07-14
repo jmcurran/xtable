@@ -565,8 +565,11 @@ xtra_table = function(
     )
   )
   validHtmlNames = all(
-    names(x$renderers$html) %in% "tableAttributes"
+    names(x$renderers$html) %in% c("tableAttributes", "mathStyleExponents")
   )
+  validHtmlMathStyleExponents = is.null(x$renderers$html$mathStyleExponents) ||
+    identical(x$renderers$html$mathStyleExponents, "off") ||
+    identical(x$renderers$html$mathStyleExponents, "UTF-8")
   validHtmlAttributes = is.null(x$renderers$html$tableAttributes) ||
     (is.character(x$renderers$html$tableAttributes) &&
        !is.null(names(x$renderers$html$tableAttributes)) &&
@@ -584,6 +587,7 @@ xtra_table = function(
     is.list(x$renderers$html) &&
     validLatexNames &&
     validHtmlNames &&
+    validHtmlMathStyleExponents &&
     validHtmlAttributes
 
   if (!is.data.frame(x$data) || !validNames || !validTable ||
@@ -2072,6 +2076,31 @@ as_latex = function(x) {
   structure(unclass(render_latex(x)), class = c("Latex", "character"))
 }
 
+#' Configure HTML exponent formatting
+#'
+#' Converts values formatted in exponential notation to a multiplication sign,
+#' power of ten, and Unicode superscript exponent. This avoids requiring MathJax
+#' inside generated HTML table cells.
+#'
+#' @param x An \code{xtra_table} object.
+#' @param style Either \code{"off"} or \code{"UTF-8"}.
+#' @return A modified \code{xtra_table} object.
+#' @examples
+#' table = xtra_table(data.frame(value = c(1.2e-5, 3.4e6))) |>
+#'   set_display("exponential") |>
+#'   set_html_math_style_exponents("UTF-8")
+#' cat(render_html(table))
+#' @export
+set_html_math_style_exponents = function(
+    x, style = c("off", "UTF-8")) {
+  .xtraValidateObject(x)
+  style = match.arg(style)
+  x$renderers$html$mathStyleExponents = style
+
+  ## Return
+  x
+}
+
 #' Set structured HTML table attributes
 #'
 #' Sets escaped attributes on the opening HTML table element produced by
@@ -2212,6 +2241,30 @@ render_html = function(x) {
   alignment = .xtraResolveHtmlAlignment(x)
   cells = .xtraFormatHtmlCells(x)
   tableTag = .xtraHtmlTableTag(x)
+  ruleClasses = character()
+  defaultRules = identical(
+    x$table$rules,
+    list(positions = c(-1L, 0L, nrow(x$data)), style = "standard")
+  )
+  if (!defaultRules && -1L %in% x$table$rules$positions) {
+    ruleClasses = c(ruleClasses, "xtra-rule-top")
+  }
+  if (!defaultRules && 0L %in% x$table$rules$positions) {
+    ruleClasses = c(ruleClasses, "xtra-rule-heading-bottom")
+  }
+  if (!identical(x$table$rules$style, "standard")) {
+    ruleClasses = c(ruleClasses, paste0("xtra-rules-", x$table$rules$style))
+  }
+  if (length(ruleClasses) > 0L) {
+    classText = paste(ruleClasses, collapse = " ")
+    if (grepl(" class=\"", tableTag, fixed = TRUE)) {
+      tableTag = sub(" class=\"", paste0(" class=\"", classText, " "),
+        tableTag, fixed = TRUE)
+    } else {
+      tableTag = sub(">", paste0(" class=\"", classText, "\">"),
+        tableTag, fixed = TRUE)
+    }
+  }
   lines = tableTag
   if (!is.null(x$table$caption)) lines = c(lines, paste0("  <caption>", .xtraEscapeHtml(x$table$caption), "</caption>"))
 
@@ -2233,10 +2286,6 @@ render_html = function(x) {
     row = cells[i, , drop = TRUE]
     rowAlignment = alignment
     if (x$table$includeRowNames) row = c(.xtraEscapeHtml(rownames(x$data)[i]), row)
-    defaultRules = identical(
-      x$table$rules,
-      list(positions = c(-1L, 0L, nrow(x$data)), style = "standard")
-    )
     rowClass = if (!defaultRules && i %in% x$table$rules$positions) {
       " class=\"xtra-rule-after\""
     } else {
@@ -2352,6 +2401,17 @@ render_html = function(x) {
       },
       character(1)
     )
+
+    exponentStyle = if (is.null(x$renderers$html$mathStyleExponents)) {
+      "off"
+    } else {
+      x$renderers$html$mathStyleExponents
+    }
+    if (identical(exponentStyle, "UTF-8")) {
+      formatted = .xtraApplyMathStyleExponents(
+        formatted, "UTF-8", identity
+      )
+    }
 
     result[, j] = .xtraEscapeHtml(formatted)
   }
