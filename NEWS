@@ -1,3 +1,11 @@
+1.8-9.9000 (2026-07-14)
+
+  * Scoped xtra_table LaTeX table commands within a local TeX group so
+    settings such as tabcolsep do not leak into later tables.
+
+  * Added exact and focused tests for non-floating and floating command
+    scoping, and rebuilt the parallel gallery.
+
 1.8-9 (2026-07-10)
 
   * Stage 1 established a repeatable no-vignettes development check and a

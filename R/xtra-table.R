@@ -1625,7 +1625,10 @@ render_latex = function(x) {
       }
     }
   }
-  if (!is.null(config$tableCommands)) lines = c(lines, config$tableCommands)
+  hasTableCommands = !is.null(config$tableCommands)
+  if (hasTableCommands) {
+    lines = c(lines, "\\begingroup", config$tableCommands)
+  }
   isLongtable = identical(config$tabularEnvironment, "longtable")
   if (!isLongtable && !is.null(x$table$caption) && config$captionPosition == "top") {
     lines = c(lines, paste0("\\caption{", config$sanitizeText(x$table$caption), "}"))
@@ -1707,6 +1710,9 @@ render_latex = function(x) {
   }
   if (!isLongtable && !is.null(x$table$label) && config$captionPosition == "bottom") {
     lines = c(lines, paste0("\\label{", config$sanitizeText(x$table$label), "}"))
+  }
+  if (hasTableCommands) {
+    lines = c(lines, "\\endgroup")
   }
   if (config$floating) {
     if (!is.null(config$environments)) {
