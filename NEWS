@@ -1,4 +1,4 @@
-1.8.9.016 (2026-07-14)
+1.8.9.017 (2026-07-14)
 
   * Stage 19.2 added semantic column and row header scopes to the
     xtra_table HTML renderer while preserving historical xtable HTML
@@ -24,6 +24,10 @@
   * Stage 19.3 replaced obsolete align attributes in the xtra_table HTML
     renderer with CSS text-align declarations while preserving resolved
     alignment, semantic table structure, and historical xtable HTML output.
+
+  * Stage 19.4 added validated structured attributes for the opening
+    xtra_table HTML table element, with escaped values and table ids
+    remaining under set_label().
 1.8-9.9001 (2026-07-14)
 
   * Renamed permanent tests and maintenance checks for the behaviour they

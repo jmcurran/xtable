@@ -564,11 +564,27 @@ xtra_table = function(
       "longtableContinuation"
     )
   )
+  validHtmlNames = all(
+    names(x$renderers$html) %in% "tableAttributes"
+  )
+  validHtmlAttributes = is.null(x$renderers$html$tableAttributes) ||
+    (is.character(x$renderers$html$tableAttributes) &&
+       !is.null(names(x$renderers$html$tableAttributes)) &&
+       length(x$renderers$html$tableAttributes) > 0L &&
+       !anyNA(x$renderers$html$tableAttributes) &&
+       !anyNA(names(x$renderers$html$tableAttributes)) &&
+       all(nzchar(names(x$renderers$html$tableAttributes))) &&
+       !anyDuplicated(names(x$renderers$html$tableAttributes)) &&
+       all(grepl("^[A-Za-z_:][A-Za-z0-9_.:-]*$",
+         names(x$renderers$html$tableAttributes))) &&
+       !any(tolower(names(x$renderers$html$tableAttributes)) == "id"))
   validRenderers = is.list(x$renderers) &&
     identical(names(x$renderers), c("latex", "html")) &&
     is.list(x$renderers$latex) &&
     is.list(x$renderers$html) &&
-    validLatexNames
+    validLatexNames &&
+    validHtmlNames &&
+    validHtmlAttributes
 
   if (!is.data.frame(x$data) || !validNames || !validTable ||
       !validMathematicalColumnNames || !validFormat || !validRenderers) {
@@ -2056,6 +2072,80 @@ as_latex = function(x) {
   structure(unclass(render_latex(x)), class = c("Latex", "character"))
 }
 
+#' Set structured HTML table attributes
+#'
+#' Sets escaped attributes on the opening HTML table element produced by
+#' \code{render_html()}. The table \code{id} remains controlled by
+#' \code{set_label()} and cannot be supplied here.
+#'
+#' @param x An \code{xtra_table} object.
+#' @param attributes A named character vector of HTML attribute values, or
+#'   \code{NULL} to remove all configured attributes. Attribute names must be
+#'   unique valid HTML-style names and must not be \code{id}.
+#'
+#' @return The modified \code{xtra_table} object.
+#'
+#' @examples
+#' table = xtra_table(data.frame(x = 1:2)) |>
+#'   set_html_table_attributes(c(
+#'     class = "results",
+#'     `aria-label` = "Regression results"
+#'   ))
+#'
+#' render_html(table)
+#'
+#' @export
+set_html_table_attributes = function(x, attributes = NULL) {
+  .xtraValidateObject(x)
+  if (!is.null(attributes)) {
+    valid = is.character(attributes) &&
+      !is.null(names(attributes)) &&
+      length(attributes) > 0L &&
+      !anyNA(attributes) &&
+      !anyNA(names(attributes)) &&
+      all(nzchar(names(attributes))) &&
+      !anyDuplicated(names(attributes)) &&
+      all(grepl("^[A-Za-z_:][A-Za-z0-9_.:-]*$", names(attributes)))
+    if (!valid) {
+      stop(
+        "attributes must be NULL or a named character vector with unique valid names.",
+        call. = FALSE
+      )
+    }
+    if (any(tolower(names(attributes)) == "id")) {
+      stop("Use set_label() to configure the HTML table id.", call. = FALSE)
+    }
+  }
+  x$renderers$html["tableAttributes"] = list(attributes)
+  .xtraValidateObject(x)
+  ## Return
+  x
+}
+
+#' Render an HTML opening table tag
+#' @param x A validated \code{xtra_table} object.
+#' @return A single opening HTML table tag.
+#' @keywords internal
+.xtraHtmlTableTag = function(x) {
+  attributes = character()
+  if (!is.null(x$table$label)) {
+    attributes = c(id = x$table$label)
+  }
+  if (!is.null(x$renderers$html$tableAttributes)) {
+    attributes = c(attributes, x$renderers$html$tableAttributes)
+  }
+  if (length(attributes) == 0L) {
+    ## Return
+    "<table>"
+  } else {
+    rendered = paste0(
+      names(attributes), "=\"", .xtraEscapeHtml(attributes), "\""
+    )
+    ## Return
+    paste0("<table ", paste(rendered, collapse = " "), ">")
+  }
+}
+
 #' Render structured HTML heading rows
 #' @param x A validated \code{xtra_table} object.
 #' @param position Heading-row position.
@@ -2099,9 +2189,10 @@ as_latex = function(x) {
 #' emitted with CSS \code{text-align} declarations rather than obsolete HTML
 #' \code{align} attributes.
 #'
-#' Renderer-specific HTML settings are not yet supported. A non-empty
-#' \code{x$renderers$html} component causes an error rather than being silently
-#' ignored. Text and attribute values are escaped for ordinary HTML table use.
+#' Structured attributes for the opening table element may be configured with
+#' \code{set_html_table_attributes()}. Attribute names are validated and values
+#' are escaped. The table \code{id} remains controlled by \code{set_label()}.
+#' Text and attribute values are escaped for ordinary HTML table use.
 #'
 #' @examples
 #' data = data.frame(
@@ -2118,10 +2209,9 @@ as_latex = function(x) {
 #' @export
 render_html = function(x) {
   .xtraValidateObject(x)
-  if (length(x$renderers$html) != 0L) stop("Renderer-specific HTML settings are not supported yet.", call. = FALSE)
   alignment = .xtraResolveHtmlAlignment(x)
   cells = .xtraFormatHtmlCells(x)
-  tableTag = if (is.null(x$table$label)) "<table>" else paste0("<table id=\"", .xtraEscapeHtml(x$table$label), "\">")
+  tableTag = .xtraHtmlTableTag(x)
   lines = tableTag
   if (!is.null(x$table$caption)) lines = c(lines, paste0("  <caption>", .xtraEscapeHtml(x$table$caption), "</caption>"))
 
