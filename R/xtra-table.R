@@ -1949,6 +1949,8 @@ print.xtra_table_html = function(x, ...) {
       "$" = "\\$",
       "#" = "\\#",
       "_" = "\\_",
+      ">" = "$>$",
+      "<" = "$<$",
       "^" = "\\textasciicircum{}",
       "~" = "\\textasciitilde{}"
     )

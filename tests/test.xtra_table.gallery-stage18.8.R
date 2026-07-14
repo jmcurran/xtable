@@ -37,12 +37,12 @@ if (!is.null(vignettePath)) {
     fixed = TRUE
   ))
   stopifnot(grepl(
-    "The historical helper functions \\code{xalign}, \\code{xdigits}, and",
+    "The no-argument formatting verbs inspect the data already stored in the",
     vignetteText,
     fixed = TRUE
   ))
   stopifnot(grepl(
-    "This is the concise verb-based counterpart of the original gallery's automatic",
+    "historical \\code{xalign}, \\code{xdigits}, and \\code{xdisplay} helpers",
     vignetteText,
     fixed = TRUE
   ))

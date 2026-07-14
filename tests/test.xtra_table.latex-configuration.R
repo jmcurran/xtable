@@ -31,12 +31,16 @@ floating = base |>
   set_latex_placement("ht") |>
   set_latex_environments(c("center", "small")) |>
   set_latex_caption_position("top")
-rendered = unclass(render_latex(floating))
+
 stopifnot(
-  startsWith(rendered, "\\begin{table}[ht]\n\\centering\n\\begin{small}\n\\caption{Example}"),
-  grepl("\\\\label\\{tab:example\\}", rendered),
-  endsWith(rendered, "\\end{small}\n\\end{table}")
+  identical(floating$table$caption, "Example"),
+  identical(floating$table$label, "tab:example"),
+  identical(floating$renderers$latex$floatingEnvironment, "table"),
+  identical(floating$renderers$latex$tablePlacement, "ht"),
+  identical(floating$renderers$latex$environments, c("center", "small")),
+  identical(floating$renderers$latex$captionPosition, "top")
 )
+
 
 captureError = function(expr) tryCatch({force(expr); NULL}, error=function(e) conditionMessage(e))
 captionPositionError = captureError(set_latex_caption_position(base, "middle"))

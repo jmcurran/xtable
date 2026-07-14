@@ -28,8 +28,19 @@ stopifnot(
 stopifnot(
   grepl("options(xtable.floating = FALSE)", originalText, fixed = TRUE),
   grepl("xtra_table.output = \"latex\"", vignetteText, fixed = TRUE),
-  grepl("xtra_table.floating = FALSE", vignetteText, fixed = TRUE),
-  !grepl("cat(render_latex", vignetteText, fixed = TRUE)
+  grepl("xtra_table.floating = FALSE", vignetteText, fixed = TRUE)
+)
+
+automaticStart = regexpr("% STAGE18-EXAMPLE: E21", vignetteText, fixed = TRUE)[1]
+automaticEnd = regexpr("% STAGE18-EXAMPLE: E25", vignetteText, fixed = TRUE)[1]
+stopifnot(
+  automaticStart > 0L,
+  automaticEnd > automaticStart
+)
+automaticText = substr(vignetteText, automaticStart, automaticEnd - 1L)
+stopifnot(
+  !grepl("cat(render_latex", automaticText, fixed = TRUE),
+  grepl("cat(render_latex(flatCompactSource)", vignetteText, fixed = TRUE)
 )
 
 introStart = regexpr("% STAGE18-EXAMPLE: E01", vignetteText, fixed = TRUE)[1]

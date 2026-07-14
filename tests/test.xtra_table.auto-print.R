@@ -56,7 +56,8 @@ stopifnot(grepl("\\$\\\\Pr\\(>F\\)\\$", aovLatex))
 ordinary = xtra_table(data.frame("Pr(>F)" = 1, check.names = FALSE))
 ordinaryLatex = unclass(render_latex(ordinary))
 stopifnot(
-  grepl("Pr(>F)", ordinaryLatex, fixed = TRUE),
+  grepl("Pr($>$F)", ordinaryLatex, fixed = TRUE),
+  !grepl("Pr(>F)", ordinaryLatex, fixed = TRUE),
   !grepl("$\\Pr(>F)$", ordinaryLatex, fixed = TRUE)
 )
 

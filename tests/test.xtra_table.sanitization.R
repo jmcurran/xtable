@@ -72,6 +72,22 @@ stopifnot(
   grepl(">9.876</td>", htmlDigits, fixed = TRUE)
 )
 
+comparisonData = data.frame(
+  label = c("greater > value", "less < value"),
+  row.names = c("row > one", "row < two"),
+  check.names = FALSE
+)
+colnames(comparisonData) = "comparison > <"
+comparisonOutput = render_latex(xtra_table(comparisonData))
+stopifnot(
+  grepl("comparison $>$ $<$", comparisonOutput, fixed = TRUE),
+  grepl("row $>$ one", comparisonOutput, fixed = TRUE),
+  grepl("row $<$ two", comparisonOutput, fixed = TRUE),
+  grepl("greater $>$ value", comparisonOutput, fixed = TRUE),
+  grepl("less $<$ value", comparisonOutput, fixed = TRUE),
+  !grepl("comparison > <", comparisonOutput, fixed = TRUE)
+)
+
 captureError = function(expr) {
   tryCatch({ force(expr); NULL }, error = function(e) conditionMessage(e))
 }

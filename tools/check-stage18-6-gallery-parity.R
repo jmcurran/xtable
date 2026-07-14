@@ -17,7 +17,7 @@ ftableText = paste(readLines(ftableTest, warn = FALSE), collapse = "\n")
 stopifnot(
   grepl('expression[expression == ">Chi"] = ">\\\\mathrm{Chi}"', sourceText, fixed = TRUE),
   grepl("fit\nclass(fit)\nsummary(fit)", vignetteText, fixed = TRUE),
-  grepl("print(render_latex(flatCompactSource))", vignetteText, fixed = TRUE),
+  grepl("cat(render_latex(flatCompactSource), sep = \"\\n\")", vignetteText, fixed = TRUE),
   grepl('labels = c("four", italic("six"), "eight")', vignetteText, fixed = TRUE),
   grepl('$\\\\Pr(>\\\\mathrm{Chi})$', autoPrintText, fixed = TRUE),
   grepl('{\\\\emph{six}}', ftableText, fixed = TRUE)
