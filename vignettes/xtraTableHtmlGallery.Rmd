@@ -1,0 +1,288 @@
+---
+title: "The xtra_table HTML Gallery"
+author: "xtable maintainers"
+date: "`r Sys.Date()`"
+output:
+  rmarkdown::html_vignette:
+    mathjax: default
+vignette: >
+  %\VignetteIndexEntry{xtra_table HTML Gallery}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+library(xtable)
+
+oldOptions = options(
+  xtra_table.output = "html"
+)
+
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+# Purpose
+
+This companion gallery is a feasibility and shortcomings audit for the
+`xtra_table` HTML renderer. It is not intended to reproduce every example in
+the LaTeX gallery. The examples are classified as working directly in HTML,
+requiring HTML-specific treatment, or intentionally LaTeX-only.
+
+The gallery characterises current behaviour. In particular, it does not
+assume that mathematical content works merely because MathJax delimiters
+survive HTML generation.
+
+# Ordinary document mathematics
+
+Ordinary inline mathematics is rendered outside a table as
+\(E(Y \mid X = x) = \beta_0 + \beta_1x\).
+
+A displayed expression provides a second check that MathJax is active:
+
+\[
+\Pr(Y = 1 \mid X = x)
+  = \frac{\exp(\beta_0 + \beta_1x)}
+         {1 + \exp(\beta_0 + \beta_1x)}.
+\]
+
+# Basic tables
+
+## Data frame
+
+```{r basic-data-frame, results='asis'}
+data(tli)
+xtra_table(tli[1:6, ])
+```
+
+## Matrix and formatting
+
+The matrix example combines CSS-based alignment, explicit display formats,
+digit control, and missing-value formatting.
+
+```{r formatting, results='asis'}
+formattedData = data.frame(
+  term = c("Intercept", "Slope", "Residual"),
+  estimate = c(1.254, 0.748, NA_real_),
+  count = c(12L, 12L, 10L)
+)
+
+xtra_table(formattedData) |>
+  set_alignment(c("left", "right", "right")) |>
+  set_display(c("string", "fixed", "integer")) |>
+  format_digits(c(0, 2, 0)) |>
+  set_missing_value("NA")
+```
+
+## Fitted model
+
+```{r fitted-model, results='asis'}
+modelFit = lm(tlimth ~ sex * ethnicty, data = tli)
+xtra_table(modelFit)
+```
+
+## Name inclusion
+
+```{r name-inclusion, results='asis'}
+xtra_table(head(tli, 4)) |>
+  omit_row_names()
+
+xtra_table(head(tli, 4)) |>
+  omit_column_names()
+```
+
+# Captions, labels, and HTML table attributes
+
+In HTML output, `set_label()` supplies the table `id`. This is useful for
+links, scripts, and styling, but it is not a LaTeX cross-reference label.
+Additional opening-table attributes are supplied independently.
+
+```{r metadata-and-attributes, results='asis'}
+attributeTable = data.frame(
+  term = c("Intercept", "Slope"),
+  estimate = c(1.25, 0.75)
+) |>
+  xtra_table() |>
+  set_caption("Illustrative regression results") |>
+  set_label("regression-results") |>
+  set_html_table_attributes(c(
+    class = "xtra-table xtra-table--results",
+    `data-example` = "html-gallery",
+    `aria-label` = "Illustrative regression results"
+  ))
+
+attributeTable
+```
+
+# Structured headings
+
+The first heading precedes the ordinary column-name row. The second follows
+it. The generated HTML uses column-group header semantics for spanning
+headings.
+
+```{r structured-headings, results='asis'}
+headingData = data.frame(
+  estimate = c(1.25, 0.75),
+  standardError = c(0.20, 0.15),
+  lower = c(0.86, 0.46),
+  upper = c(1.64, 1.04),
+  row.names = c("Intercept", "Slope")
+)
+
+xtra_table(headingData) |>
+  add_heading_row(
+    labels = c("", "Model estimates", "Confidence interval"),
+    spans = c(1, 2, 2),
+    position = "before"
+  ) |>
+  add_heading_row(
+    labels = c("", "Point estimates", "Limits"),
+    spans = c(1, 2, 2),
+    position = "after"
+  ) |>
+  format_digits(2)
+```
+
+# Escaping ordinary text
+
+HTML-sensitive characters in ordinary headings and cells are escaped rather
+than interpreted as markup. The current renderer intentionally provides no
+general raw-HTML bypass.
+
+```{r ordinary-escaping, results='asis'}
+escapingData = data.frame(
+  `Measure & comparison` = c("A < B", "A > B"),
+  `Quoted value` = c('He said "yes"', "James' value"),
+  check.names = FALSE
+)
+
+xtra_table(escapingData) |>
+  set_caption("Escaping: A & B, A < B, and A > B")
+```
+
+# Mathematical headings
+
+These examples test whether MathJax delimiters survive table generation and
+whether MathJax subsequently processes them inside generated heading cells.
+The visible table is the primary observation; the displayed source separates
+HTML generation from browser-side mathematical rendering.
+
+## Mathematical column name
+
+```{r mathematical-column-name, results='asis'}
+mathColumnData = data.frame(
+  term = c("Intercept", "Slope"),
+  `$\\hat{\\beta}$` = c(1.25, 0.75),
+  check.names = FALSE
+)
+
+mathColumnTable = xtra_table(mathColumnData) |>
+  format_digits(c(0, 2))
+
+mathColumnTable
+```
+
+```{r mathematical-column-source}
+cat(unclass(render_html(mathColumnTable)))
+```
+
+## Mathematical spanning heading
+
+```{r mathematical-spanning-heading, results='asis'}
+mathHeadingTable = data.frame(
+  observed = c(0, 1),
+  fitted = c(0.20, 0.80),
+  row.names = c("First", "Second")
+) |>
+  xtra_table() |>
+  add_heading_row(
+    labels = c("", "$\\Pr(Y = 1 \\mid X)$"),
+    spans = c(1, 2),
+    position = "before"
+  ) |>
+  format_digits(c(0, 2))
+
+mathHeadingTable
+```
+
+```{r mathematical-heading-source}
+cat(unclass(render_html(mathHeadingTable)))
+```
+
+# Mathematical cell contents
+
+This example combines MathJax delimiters with `<`, `>`, and `&`, which are
+also significant to HTML. The renderer escapes HTML-sensitive characters.
+The rendered document therefore characterises whether MathJax correctly
+receives the resulting DOM text.
+
+```{r mathematical-cells, results='asis'}
+mathCellData = data.frame(
+  description = c(
+    "Squared term",
+    "Greek sum",
+    "Less than",
+    "Greater than",
+    "Ampersand"
+  ),
+  expression = c(
+    "$x^2$",
+    "$\\alpha + \\beta$",
+    "$x < y$",
+    "$a > b$",
+    "$A \\& B$"
+  ),
+  check.names = FALSE
+)
+
+mathCellTable = xtra_table(mathCellData) |>
+  set_alignment(c("left", "center"))
+
+mathCellTable
+```
+
+```{r mathematical-cell-source}
+cat(unclass(render_html(mathCellTable)))
+```
+
+# Feasibility audit
+
+## Works directly in HTML
+
+The current gallery demonstrates basic tabular output, ordinary formatting,
+row and column headings, captions, labels as HTML ids, CSS-based alignment,
+structured opening-table attributes, and safe escaping of ordinary text.
+
+## Requires HTML-specific treatment or further characterisation
+
+Mathematical headings and mathematical cell contents require explicit
+browser-level observation. Preservation of delimiters in generated source is
+necessary but does not by itself establish successful MathJax rendering.
+Cross-references, presentation styling, width management, rotation, and
+responsive behaviour would also require HTML-specific policies rather than
+direct translations of LaTeX options.
+
+## Intentionally LaTeX-only in the current interface
+
+The following existing gallery concepts are not reproduced as HTML features:
+
+- floating placement;
+- longtable pagination and continuation headings;
+- sideways tables;
+- scaling and rescaling;
+- fixed-width LaTeX column specifications;
+- LaTeX environments;
+- raw table-level LaTeX commands;
+- rule styles such as `booktabs`;
+- LaTeX-specific name-rotation commands;
+- LaTeX sanitiser overrides; and
+- automatic LaTeX math-style exponent conversion.
+
+These omissions are findings for later focused stages, not defects to be
+resolved by this gallery.
+
+```{r restore-options, include=FALSE}
+options(oldOptions)
+```

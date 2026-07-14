@@ -1,5 +1,5 @@
 Package: xtable
-Version: 1.8.9.017
+Version: 1.8.9.019
 Date: 2026-07-10
 Title: Export Tables to LaTeX or HTML
 Authors@R: c(person("David B.", "Dahl", role="aut"),
@@ -34,7 +34,7 @@ Authors@R: c(person("David B.", "Dahl", role="aut"),
              person("Uwe", "Ligges", role="ctb"))
 Maintainer: David Scott <d.scott@auckland.ac.nz>
 Imports: stats, utils, methods
-Suggests: knitr, zoo, survival, glue, tinytex
+Suggests: knitr, rmarkdown, zoo, survival, glue, tinytex
 VignetteBuilder: knitr
 Description: Coerce data to LaTeX and HTML tables.
 URL: http://xtable.r-forge.r-project.org/

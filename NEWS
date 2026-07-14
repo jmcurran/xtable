@@ -1,4 +1,4 @@
-1.8.9.017 (2026-07-14)
+1.8.9.019 (2026-07-14)
 
   * Stage 19.2 added semantic column and row header scopes to the
     xtra_table HTML renderer while preserving historical xtable HTML
@@ -28,6 +28,8 @@
   * Stage 19.4 added validated structured attributes for the opening
     xtra_table HTML table element, with escaped values and table ids
     remaining under set_label().
+
+  * Stage 19.5 added a compact MathJax-enabled HTML companion gallery to audit representative xtra_table output, mathematical headings and cells, HTML escaping, and intentionally LaTeX-only features.
 1.8-9.9001 (2026-07-14)
 
   * Renamed permanent tests and maintenance checks for the behaviour they
