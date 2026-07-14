@@ -1,9 +1,25 @@
-1.8.9.007 (2026-07-14)
+1.8.9.015 (2026-07-14)
 
-  * Stage 19.1 completed the remaining HTML context
-    characterisation needed before modernising the xtra_table HTML
-    renderer, without changing production output.
+  * Stage 19.2 added semantic column and row header scopes to the
+    xtra_table HTML renderer while preserving historical xtable HTML
+    output and deferring CSS-based alignment to a later stage.
 
+  * Cleaned the tools directory by retaining reusable parameterised and
+    workflow utilities, moving permanent NEWS coverage into the test
+    suite, and removing obsolete stage-bound structural checkers.
+
+
+  * Stage 19.2.1 corrected a stale HTML context characterisation
+    expectation so semantic xtra_table row headers are expected as
+    <th scope="row"> elements rather than ordinary table cells.
+
+  * Stage 19.2.2 relocated permanent NEWS and tools-layout assertions
+    to source-tree validation scripts so R CMD check does not run them
+    from an installed-package test directory without NEWS or tools/.
+
+  * Stage 19.2.3 repaired staging of relocated source-tree assertions
+    by staging tracked changes beneath tests/ and tools/ without naming
+    deleted top-level test files as literal pathspecs.
 1.8-9.9001 (2026-07-14)
 
   * Renamed permanent tests and maintenance checks for the behaviour they

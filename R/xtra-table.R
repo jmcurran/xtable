@@ -1578,7 +1578,9 @@ add_heading_row = function(x, labels, spans, position = c("before", "after")) {
 #' The initial renderer supports the current renderer-independent table and
 #' formatting state. It includes row and column names according to the logical
 #' table state, applies alignment, digits, display, and missing-value settings,
-#' and emits caption and label metadata when present.
+#' and emits caption and label metadata when present. Column headings are
+#' emitted as scoped column headers, structured spanning headings as column
+#' groups, and included row names as scoped row headers.
 #'
 #' Supported renderer-specific settings control floating output, placement,
 #' nested environments, raw tabular alignment, table-level commands, and
@@ -2067,7 +2069,7 @@ as_latex = function(x) {
   for (row in rows) {
     result = c(result, "    <tr class=\"xtra-heading-row\">")
     for (i in seq_along(row$labels)) {
-      result = c(result, paste0("      <th colspan=\"", row$spans[i], "\">",
+      result = c(result, paste0("      <th scope=\"colgroup\" colspan=\"", row$spans[i], "\">",
         .xtraEscapeHtml(row$labels[i]), "</th>"))
     }
     result = c(result, "    </tr>")
@@ -2091,7 +2093,9 @@ as_latex = function(x) {
 #' The initial renderer supports the current renderer-independent table and
 #' formatting state. It includes row and column names according to the logical
 #' table state, applies alignment, digits, display, and missing-value settings,
-#' and emits caption and label metadata when present.
+#' and emits caption and label metadata when present. Column headings are
+#' emitted as scoped column headers, structured spanning headings as column
+#' groups, and included row names as scoped row headers.
 #'
 #' Renderer-specific HTML settings are not yet supported. A non-empty
 #' \code{x$renderers$html} component causes an error rather than being silently
@@ -2126,7 +2130,7 @@ render_html = function(x) {
       if (x$table$includeRowNames) headings = c("", headings)
       headingClass = if (x$table$rotateColumnNames) " class=\"xtra-rotated\"" else ""
       lines = c(lines, "    <tr>")
-      for (heading in headings) lines = c(lines, paste0("      <th", headingClass, ">", .xtraEscapeHtml(heading), "</th>"))
+      for (heading in headings) lines = c(lines, paste0("      <th scope=\"col\"", headingClass, ">", .xtraEscapeHtml(heading), "</th>"))
       lines = c(lines, "    </tr>")
     }
     lines = c(lines, .xtraHtmlHeadingRows(x, "after"), "  </thead>")
@@ -2148,8 +2152,23 @@ render_html = function(x) {
     }
     lines = c(lines, paste0("    <tr", rowClass, ">"))
     for (j in seq_along(row)) {
-      cellClass = if (j == 1L && x$table$includeRowNames && x$table$rotateRowNames) " class=\"xtra-rotated\"" else ""
-      lines = c(lines, paste0("      <td", cellClass, " align=\"", rowAlignment[j], "\">", row[j], "</td>"))
+      isRowHeading = j == 1L && x$table$includeRowNames
+      cellClass = if (isRowHeading && x$table$rotateRowNames) {
+        " class=\"xtra-rotated\""
+      } else {
+        ""
+      }
+      if (isRowHeading) {
+        lines = c(lines, paste0(
+          "      <th scope=\"row\"", cellClass, " align=\"",
+          rowAlignment[j], "\">", row[j], "</th>"
+        ))
+      } else {
+        lines = c(lines, paste0(
+          "      <td", cellClass, " align=\"", rowAlignment[j],
+          "\">", row[j], "</td>"
+        ))
+      }
     }
     lines = c(lines, "    </tr>")
   }
