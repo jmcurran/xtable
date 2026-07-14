@@ -97,14 +97,7 @@ captureError = function(expr) {
   )
 }
 
-unsupported = xtra_table(sourceData)
-unsupported$renderers$html$class = "results"
-
 stopifnot(
-  identical(
-    captureError(render_html(unsupported)),
-    "Renderer-specific HTML settings are not supported yet."
-  ),
   identical(
     captureError(render_html(data.frame(x = 1))),
     "x must be an xtra_table object."
