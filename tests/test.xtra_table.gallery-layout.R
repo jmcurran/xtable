@@ -33,7 +33,6 @@ if (!is.null(vignettePath)) {
     "<<e32a, results='asis'>>=",
     "uncentered\n@\n\n\\FloatBarrier\n\n<<e32b, results='asis'>>=",
     "centered\n@\n\n\\FloatBarrier\n\\newpage\n\\subsection{Column alignment}",
-    "\\\\footnotesize\\\\setlength{\\\\tabcolsep}{4pt}",
     "flatCompactDisplay = gsub(",
     "renderer output itself is unchanged",
     "sessionLines = capture.output(sessionInfo())",
@@ -50,4 +49,6 @@ if (!is.null(vignettePath)) {
   )))
 
   stopifnot(!grepl("\\clearpage\n\\section{Format examples}", vignetteText, fixed = TRUE))
+  stopifnot(!grepl("\\footnotesize", vignetteText, fixed = TRUE))
+  stopifnot(!grepl("\\setlength{\\tabcolsep}{4pt}", vignetteText, fixed = TRUE))
 }

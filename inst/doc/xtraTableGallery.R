@@ -407,9 +407,6 @@ bigMatrix = matrix(rnorm(1000), ncol = 10)
 bigTable = xtra_table(bigMatrix) |>
   set_caption("A longtable spanning several pages") |>
   set_latex_tabular_environment("longtable") |>
-  set_latex_table_commands(
-    "\\footnotesize\\setlength{\\tabcolsep}{4pt}"
-  ) |>
   set_horizontal_rules(c(-1, 0))
 bigTable
 
