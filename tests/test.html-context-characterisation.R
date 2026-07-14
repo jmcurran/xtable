@@ -204,24 +204,25 @@ assertContains(
 )
 assertContains(
   xtraHtml,
-  "<th scope=\"row\" align=\"left\">row &lt;&amp;&gt;&quot;&#39;</th>",
+  "<th scope=\"row\" style=\"text-align: left;\">row &lt;&amp;&gt;&quot;&#39;</th>",
   "xtra_table escaped row name"
 )
 assertContains(
   xtraHtml,
-  "<td align=\"left\">cell &lt;&amp;&gt;&quot;&#39;</td>",
+  "<td style=\"text-align: left;\">cell &lt;&amp;&gt;&quot;&#39;</td>",
   "xtra_table escaped cell"
 )
-assertContains(xtraHtml, "<td align=\"right\">TRUE</td>", "xtra_table logical value")
-assertContains(xtraHtml, "<td align=\"right\">Inf</td>", "xtra_table positive infinity")
-assertContains(xtraHtml, "<td align=\"right\">-Inf</td>", "xtra_table negative infinity")
+assertContains(xtraHtml, "<td style=\"text-align: right;\">TRUE</td>", "xtra_table logical value")
+assertContains(xtraHtml, "<td style=\"text-align: right;\">Inf</td>", "xtra_table positive infinity")
+assertContains(xtraHtml, "<td style=\"text-align: right;\">-Inf</td>", "xtra_table negative infinity")
 
-## Current semantics: all ordinary headings are th, but row names remain td;
-## no scope attributes are emitted, and alignment remains presentational.
+## Current semantics: ordinary headings and row names use scoped th elements,
+## and cell alignment uses CSS rather than obsolete HTML align attributes.
 assertContains(xtraHtml, "<th scope=\"col\"></th>", "xtra_table empty corner heading")
-assertContains(xtraHtml, "<th scope=\"row\" align=\"left\">row", "xtra_table row names as row headers")
+assertContains(xtraHtml, "<th scope=\"row\" style=\"text-align: left;\">row", "xtra_table row names as row headers")
 assertContains(xtraHtml, "scope=\"col\"", "xtra_table column-header scopes")
-assertContains(xtraHtml, " align=\"", "xtra_table align attributes present")
+assertContains(xtraHtml, " style=\"text-align: ", "xtra_table CSS alignment present")
+assertNotContains(xtraHtml, " align=\"", "xtra_table obsolete align attributes absent")
 
 zeroRowHtml = xtra_table(data.frame(
   text = character(),
@@ -264,10 +265,10 @@ zeroColumnExpected = paste(
     "  </thead>",
     "  <tbody>",
     "    <tr>",
-    "      <th scope=\"row\" align=\"left\">first</th>",
+    "      <th scope=\"row\" style=\"text-align: left;\">first</th>",
     "    </tr>",
     "    <tr>",
-    "      <th scope=\"row\" align=\"left\">second</th>",
+    "      <th scope=\"row\" style=\"text-align: left;\">second</th>",
     "    </tr>",
     "  </tbody>",
     "</table>"
@@ -302,7 +303,7 @@ assertContains(
 )
 assertContains(
   structuredHtml,
-  '<th scope=\"row\" class="xtra-rotated" align="left">first</th>',
+  '<th scope=\"row\" class="xtra-rotated" style="text-align: left;">first</th>',
   "xtra_table rotated row name"
 )
 assertContains(

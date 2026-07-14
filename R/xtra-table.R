@@ -2095,7 +2095,9 @@ as_latex = function(x) {
 #' table state, applies alignment, digits, display, and missing-value settings,
 #' and emits caption and label metadata when present. Column headings are
 #' emitted as scoped column headers, structured spanning headings as column
-#' groups, and included row names as scoped row headers.
+#' groups, and included row names as scoped row headers. Cell alignment is
+#' emitted with CSS \code{text-align} declarations rather than obsolete HTML
+#' \code{align} attributes.
 #'
 #' Renderer-specific HTML settings are not yet supported. A non-empty
 #' \code{x$renderers$html} component causes an error rather than being silently
@@ -2160,13 +2162,13 @@ render_html = function(x) {
       }
       if (isRowHeading) {
         lines = c(lines, paste0(
-          "      <th scope=\"row\"", cellClass, " align=\"",
-          rowAlignment[j], "\">", row[j], "</th>"
+          "      <th scope=\"row\"", cellClass, " style=\"text-align: ",
+          rowAlignment[j], ";\">", row[j], "</th>"
         ))
       } else {
         lines = c(lines, paste0(
-          "      <td", cellClass, " align=\"", rowAlignment[j],
-          "\">", row[j], "</td>"
+          "      <td", cellClass, " style=\"text-align: ",
+          rowAlignment[j], ";\">", row[j], "</td>"
         ))
       }
     }

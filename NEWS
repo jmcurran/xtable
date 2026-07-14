@@ -1,4 +1,4 @@
-1.8.9.015 (2026-07-14)
+1.8.9.016 (2026-07-14)
 
   * Stage 19.2 added semantic column and row header scopes to the
     xtra_table HTML renderer while preserving historical xtable HTML
@@ -20,6 +20,10 @@
   * Stage 19.2.3 repaired staging of relocated source-tree assertions
     by staging tracked changes beneath tests/ and tools/ without naming
     deleted top-level test files as literal pathspecs.
+
+  * Stage 19.3 replaced obsolete align attributes in the xtra_table HTML
+    renderer with CSS text-align declarations while preserving resolved
+    alignment, semantic table structure, and historical xtable HTML output.
 1.8-9.9001 (2026-07-14)
 
   * Renamed permanent tests and maintenance checks for the behaviour they
