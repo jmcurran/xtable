@@ -67,4 +67,4 @@ if (!identical(print.definitions, "print.xtable")) {
   stop("R/print.xtable.R must define only print.xtable().", call. = FALSE)
 }
 
-cat("Stage 14 print file organisation checks passed.\n")
+cat("Print file organisation checks passed.\n")

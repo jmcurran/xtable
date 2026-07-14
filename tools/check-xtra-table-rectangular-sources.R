@@ -11,7 +11,7 @@ requiredFiles = c(
 
 missingFiles = requiredFiles[!file.exists(requiredFiles)]
 if (length(missingFiles) > 0L) {
-  stop("Missing Stage 17.8 files: ", paste(missingFiles, collapse = ", "))
+  stop("Missing xtra_table rectangular-source files: ", paste(missingFiles, collapse = ", "))
 }
 
 sourceText = paste(readLines("R/xtra-table.R", warn = FALSE), collapse = "\n")
@@ -165,4 +165,4 @@ if (any(!file.exists(legacyFiles))) {
   stop("Established xtable source files are missing.")
 }
 
-cat("Stage 17.8 rectangular-source structural checks passed.\n")
+cat("xtra_table rectangular-source structural checks passed.\n")

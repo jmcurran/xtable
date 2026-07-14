@@ -25,4 +25,4 @@ stopifnot(
   grepl('{\\\\emph{six}}', ftableText, fixed = TRUE)
 )
 
-cat("Stage 18.6 gallery parity checks passed.\n")
+cat("xtra_table gallery parity checks passed.\n")

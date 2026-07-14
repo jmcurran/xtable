@@ -3,7 +3,7 @@
 ## Failure
 
 The Stage 18.9 runner stopped in
-`tests/test.xtra_table.gallery-stage18.8.R` because that earlier structural test
+`tests/test.xtra_table.gallery-presentation.R` because that earlier structural test
 still required prose superseded by the Stage 18.9 public-API rewrite. The
 vignette itself contained the intended default, no-argument automatic, and
 compact explicit progression.

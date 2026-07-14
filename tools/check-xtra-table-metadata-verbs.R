@@ -12,7 +12,7 @@ requiredFiles = c(
 missingFiles = requiredFiles[!file.exists(requiredFiles)]
 if (length(missingFiles) > 0) {
   stop(
-    "Missing Stage 17.3 files: ",
+    "Missing xtra_table metadata verb files: ",
     paste(missingFiles, collapse = ", "),
     call. = FALSE
   )
@@ -137,4 +137,4 @@ stopifnot(
   identical(configured$renderers, original$renderers)
 )
 
-cat("Stage 17.3 metadata verb checks passed.\n")
+cat("xtra_table metadata verb checks passed.\n")

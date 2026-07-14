@@ -33,7 +33,7 @@ settings have yet been designed.
 * `man/render_html.Rd`
 * `man/xtra-table-internal.Rd`
 * `tests/test.xtra_table.html-renderer.R`
-* `tools/check-stage17-6-html-renderer.R`
+* `tools/check-xtra-table-html-renderer.R`
 * `review/stage17-xtra-table-design.md`
 * `review/stage17.6-xtra-table-html-renderer.md`
 

@@ -29,7 +29,7 @@ documentation files, public interfaces, or rendered output.
 
 ## Validation
 
-`tools/check-stage16-news-coverage.R` verifies that the 1.8-9 entry contains a
+`tools/check-news-coverage.R` verifies that the 1.8-9 entry contains a
 reference to every stage from 1 through 15 and that the DESCRIPTION and NEWS
 dates agree.
 

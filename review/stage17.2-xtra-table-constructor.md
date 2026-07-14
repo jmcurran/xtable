@@ -13,7 +13,7 @@ This step adds:
 * `R/xtra-table.R`, containing the documented `xtra_table()` constructor;
 * `man/xtra_table.Rd`, the equivalent hand-maintained documentation;
 * `tests/test.xtra_table.constructor.R`, focused constructor tests;
-* `tools/check-stage17-2-constructor.R`, a structural and documentation check;
+* `tools/check-xtra-table-constructor.R`, a structural and documentation check;
 * this step-specific review record; and
 * the `xtra_table` export in `NAMESPACE`.
 

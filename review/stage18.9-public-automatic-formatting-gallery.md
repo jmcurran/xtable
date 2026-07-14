@@ -23,7 +23,7 @@ LaTeX or HTML output outside this vignette section changes.
 
 ## Focused coverage
 
-`tests/test.xtra_table.gallery-stage18.9.R` verifies the default, automatic, and
+`tests/test.xtra_table.gallery-automatic-formatting.R` verifies the default, automatic, and
 explicit examples in order; requires the no-argument public workflow; and
 rejects the former explicit historical-helper pipeline. The stage runner builds
 the parallel gallery into `inst/doc/`, verifies the installed vignette products,

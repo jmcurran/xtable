@@ -2,7 +2,7 @@
 
 args <- commandArgs(trailingOnly = TRUE)
 if (length(args) != 2) {
-  stop("Usage: check-stage15-source-equivalence.R BEFORE_R_DIR AFTER_R_DIR",
+  stop("Usage: check-source-equivalence.R BEFORE_R_DIR AFTER_R_DIR",
        call. = FALSE)
 }
 
@@ -25,5 +25,5 @@ for (file in before.files) {
   }
 }
 
-cat("Stage 15 parsed-source equivalence checks passed for ",
+cat("Parsed-source equivalence checks passed for ",
     length(before.files), " R files.\n", sep = "")

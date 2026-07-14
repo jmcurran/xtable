@@ -23,4 +23,4 @@ stopifnot(
   grepl('attr(table, "mathematicalColumnNames")', sourceText, fixed = TRUE)
 )
 
-cat("Stage 18.5 structural checks passed.\n")
+cat("xtra_table auto-print and mathematical-heading checks passed.\n")

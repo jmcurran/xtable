@@ -1,3 +1,11 @@
+1.8-9.9001 (2026-07-14)
+
+  * Renamed permanent tests and maintenance checks for the behaviour they
+    protect rather than the stage in which they were introduced.
+
+  * Retained stage numbers in review history, runners, commits, and completed
+    code-base archive names.
+
 1.8-9.9000 (2026-07-14)
 
   * Scoped xtra_table LaTeX table commands within a local TeX group so

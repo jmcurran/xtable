@@ -35,3 +35,4 @@ so failed validation attempts remain distinguishable.
 After successful validation, the runner adds a concise version-numbered entry
 to `NEWS`. Completed archives use the explicit stage name:
 `xtable-stage18.13-codebase.zip`.
+

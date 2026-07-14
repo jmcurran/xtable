@@ -51,4 +51,4 @@ stopifnot(
   !grepl("render_latex", introText, fixed = TRUE)
 )
 
-cat("Stage 18.4 rendered-output and placement check passed.\n")
+cat("xtra_table rendered-output and placement check passed.\n")

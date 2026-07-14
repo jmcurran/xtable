@@ -11,7 +11,7 @@ requiredFiles = c(
 
 missingFiles = requiredFiles[!file.exists(requiredFiles)]
 if (length(missingFiles) > 0L) {
-  stop("Missing Stage 17.7 files: ", paste(missingFiles, collapse = ", "))
+  stop("Missing xtra_table name-inclusion files: ", paste(missingFiles, collapse = ", "))
 }
 
 sourceText = paste(readLines("R/xtra-table.R", warn = FALSE), collapse = "\n")
@@ -136,4 +136,4 @@ if (!grepl("if (x$table$includeColumnNames)", sourceText, fixed = TRUE) ||
   stop("The renderers no longer depend on the established inclusion state.")
 }
 
-cat("Stage 17.7 name-inclusion structural checks passed.\n")
+cat("xtra_table name-inclusion structural checks passed.\n")

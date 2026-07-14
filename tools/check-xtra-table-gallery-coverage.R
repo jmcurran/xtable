@@ -1,4 +1,4 @@
-# Stage 18.2 structural coverage check.
+# Parallel gallery structural coverage check.
 
 originalPath = file.path("vignettes", "xtableGallery.Rnw")
 parallelPath = file.path("vignettes", "xtraTableGallery.Rnw")
@@ -61,4 +61,4 @@ auditIds = sub(
 )
 stopifnot(identical(auditIds, expected))
 
-cat("Stage 18.2 gallery coverage check passed.\n")
+cat("Parallel gallery coverage check passed.\n")

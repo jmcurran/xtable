@@ -32,4 +32,4 @@ for (id in expected) {
 chunks <- grep("^<<", parallel_lines, value = TRUE)
 stopifnot(identical(chunks, "<<setup, include=FALSE>>="))
 
-cat("Stage 18.1 gallery structure check passed.\n")
+cat("Parallel gallery structure check passed.\n")

@@ -3,7 +3,7 @@ set -euo pipefail
 
 if [[ $# -lt 1 || $# -gt 2 ]]; then
   cat <<USAGE
-Usage: bash tools/xtable_finish_stage2.sh <completed-branch> [next-branch]
+Usage: bash tools/xtable_finish_stacked_branch.sh <completed-branch> [next-branch]
 
 This script tags the completed branch state, merges it into master, tags the
 merged master state, pushes master and both tags, and optionally creates the

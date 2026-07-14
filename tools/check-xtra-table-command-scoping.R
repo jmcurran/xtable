@@ -13,4 +13,4 @@ stopifnot(
   grepl('endGroupIndex < endFloatIndex', testText, fixed = TRUE)
 )
 
-cat("Stage 18.13 table-command scoping checks passed.\n")
+cat("xtra_table table-command scoping checks passed.\n")

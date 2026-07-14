@@ -1,4 +1,4 @@
-# Stage 18.3 gallery completion check.
+# Parallel gallery completion check.
 
 originalPath = file.path("vignettes", "xtableGallery.Rnw")
 parallelPath = file.path("vignettes", "xtraTableGallery.Rnw")
@@ -64,4 +64,4 @@ for (phrase in requiredReviewPhrases) {
   stopifnot(grepl(phrase, reviewText, fixed = TRUE))
 }
 
-cat("Stage 18.3 gallery completion check passed.\n")
+cat("Parallel gallery completion check passed.\n")

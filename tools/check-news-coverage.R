@@ -19,4 +19,4 @@ for (stage in seq_len(15L)) {
     }
 }
 
-cat("Stage 16 NEWS coverage check passed.\n")
+cat("NEWS coverage check passed.\n")

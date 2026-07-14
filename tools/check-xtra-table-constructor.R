@@ -10,7 +10,7 @@ requiredFiles = c(
 missingFiles = requiredFiles[!file.exists(requiredFiles)]
 if (length(missingFiles) > 0) {
   stop(
-    "Missing Stage 17.2 files: ",
+    "Missing xtra_table constructor files: ",
     paste(missingFiles, collapse = ", "),
     call. = FALSE
   )
@@ -101,4 +101,4 @@ stopifnot(
             c("data", "table", "format", "renderers"))
 )
 
-cat("Stage 17.2 constructor checks passed.\n")
+cat("xtra_table constructor checks passed.\n")

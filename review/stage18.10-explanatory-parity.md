@@ -31,7 +31,7 @@ historical vignette is changed.
 ## Focused coverage
 
 `tests/test.xtra_table.gallery-explanations.R` and
-`tools/check-stage18-10-explanatory-parity.R` check for the required concepts,
+`tools/check-gallery-explanatory-parity.R` check for the required concepts,
 examples, and package-requirement boundary. They deliberately avoid complete
 paragraph matching so that later editorial improvements do not require brittle
 fixture updates.

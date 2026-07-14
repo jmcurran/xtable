@@ -9,7 +9,7 @@ requiredFiles = c(
 
 missingFiles = requiredFiles[!file.exists(requiredFiles)]
 if (length(missingFiles) > 0L) {
-  stop("Missing Stage 17.6 files: ", paste(missingFiles, collapse = ", "))
+  stop("Missing xtra_table HTML renderer files: ", paste(missingFiles, collapse = ", "))
 }
 
 sourceText = paste(readLines("R/xtra-table.R", warn = FALSE), collapse = "\n")
@@ -49,4 +49,4 @@ if (grepl("print.xtra_table", sourceText, fixed = TRUE) ||
   stop("Stage 17.6 must not add printing or file-writing behaviour.")
 }
 
-cat("Stage 17.6 HTML renderer checks passed.\n")
+cat("xtra_table HTML renderer checks passed.\n")

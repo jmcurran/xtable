@@ -20,4 +20,4 @@ No renderer, formatting verb, sanitization behaviour, or released `xtable` outpu
 
 ## Focused coverage
 
-`tests/test.xtra_table.gallery-stage18.8.R` checks the revised explanatory progression and the split UTF-8 chunks. The runner additionally builds the PDF and verifies the three installed vignette products and the absence of root-level build artifacts.
+`tests/test.xtra_table.gallery-presentation.R` checks the revised explanatory progression and the split UTF-8 chunks. The runner additionally builds the PDF and verifies the three installed vignette products and the absence of root-level build artifacts.

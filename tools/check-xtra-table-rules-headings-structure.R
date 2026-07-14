@@ -18,4 +18,4 @@ requiredFiles = c(
   "review/stage17-gallery-parity-audit.md"
 )
 stopifnot(all(file.exists(requiredFiles)))
-cat("Stage 17.12 rules, headings and structure checks passed.\n")
+cat("xtra_table rules, headings and structure checks passed.\n")

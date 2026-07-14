@@ -44,4 +44,4 @@ if (length(missingPatterns) > 0L) {
   )
 }
 
-cat("Stage 17.1 design specification check passed.\n")
+cat("xtra_table design specification check passed.\n")

@@ -11,4 +11,4 @@ stopifnot(all(vapply(required[1:7], function(x) any(grepl(x, namespace, fixed=TR
 stopifnot(file.exists("man/set_latex_floating.Rd"))
 stopifnot(file.exists("tests/test.xtra_table.latex-configuration.R"))
 stopifnot(file.exists("review/stage17.10-xtra-table-latex-configuration.md"))
-cat("Stage 17.10 LaTeX configuration structural checks passed.\n")
+cat("xtra_table LaTeX configuration structural checks passed.\n")

@@ -12,7 +12,7 @@ This step adds:
 * `review/stage17-xtra-table-design.md`, the authoritative Stage 17 design
   specification;
 * this step-specific review record; and
-* `tools/check-stage17-1-design.R`, a structural check for the required design
+* `tools/check-xtra-table-design.R`, a structural check for the required design
   artefacts and major design decisions.
 
 The design specification records:
@@ -40,7 +40,7 @@ behaviour remains untouched.
 
 ## Validation
 
-`tools/check-stage17-1-design.R` checks that both Markdown files exist and that
+`tools/check-xtra-table-design.R` checks that both Markdown files exist and that
 the authoritative specification records the agreed class name, pipeline,
 documentation policy, compatibility boundary, and 17.x implementation
 sequence.

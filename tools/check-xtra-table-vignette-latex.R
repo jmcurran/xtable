@@ -63,4 +63,4 @@ if (invalidBodyCount != 0L) {
   )
 }
 
-cat("Stage 18.6.2 vignette LaTeX repair check passed.\n")
+cat("xtra_table vignette LaTeX check passed.\n")

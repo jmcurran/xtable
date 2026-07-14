@@ -43,4 +43,4 @@ stopifnot(grepl(
   fixed = TRUE
 ))
 
-cat("Stage 18.12.6 longtable-default checks passed.\n")
+cat("xtra_table longtable-default checks passed.\n")
