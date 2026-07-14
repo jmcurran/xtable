@@ -276,6 +276,11 @@ moneyTable
 
 
 ## ----e32, results='asis'------------------------------------------------------
+uncentered = xtra_table(anova(fm3)) |>
+  set_caption("latex environments = none") |>
+  set_latex_floating(TRUE)
+uncentered
+
 centered = xtra_table(anova(fm3)) |>
   set_caption("latex environments = center") |>
   set_latex_floating(TRUE) |>
@@ -353,9 +358,8 @@ withoutNames
 
 
 ## ----e45, results='asis'------------------------------------------------------
-rotatedNames = fixedWidth |>
+fixedWidth |>
   set_name_rotation(rowNames = TRUE, columnNames = TRUE)
-rotatedNames
 
 
 ## ----e46, results='asis'------------------------------------------------------
@@ -371,15 +375,13 @@ bktbs
 
 
 ## ----e49, results='asis'------------------------------------------------------
-largeTable = xtra_table(anova(fm3)) |>
+xtra_table(anova(fm3)) |>
   set_latex_table_commands("\\large")
-largeTable
 
 
 ## ----e50, results='asis'------------------------------------------------------
-spacedTable = xtra_table(anova(fm3)) |>
+xtra_table(anova(fm3)) |>
   set_latex_table_commands("\\setlength{\\tabcolsep}{12pt}")
-spacedTable
 
 
 ## ----e51, results='asis'------------------------------------------------------
@@ -429,9 +431,8 @@ sideTable
 
 
 ## ----e57, results='asis'------------------------------------------------------
-scaledTable = xtra_table(bigMatrix[1:20, ]) |>
+xtra_table(bigMatrix[1:20, ]) |>
   set_latex_scalebox(0.7)
-scaledTable
 
 
 ## ----e58, results='asis'------------------------------------------------------
@@ -454,13 +455,13 @@ widthTable
 
 
 ## ----e61, results='asis'------------------------------------------------------
+library(glue)
 now = format(as.Date(Sys.Date()), "%d %B, %Y")
-computedCaption = paste("Printed on", now)
-captionTable = xtra_table(Cohort) |>
+computedCaption = glue("Printed on {now}")
+xtra_table(Cohort) |>
   set_caption(computedCaption) |>
   set_latex_floating(TRUE) |>
   set_latex_environments("center")
-captionTable
 
 
 ## ----e62----------------------------------------------------------------------

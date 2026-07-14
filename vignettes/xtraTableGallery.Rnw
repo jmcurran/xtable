@@ -378,6 +378,10 @@ cat("\n\\end{verbatim}\n")
 
 \section{Sanitization}
 
+LaTeX reserves several characters for markup, so table text is sanitized by
+default before it is rendered. The first example shows the standard treatment
+of those characters in ordinary cells and column names.
+
 % STAGE18-EXAMPLE: E26
 <<e26, results='asis'>>=
 insane = data.frame(
@@ -390,6 +394,10 @@ colnames(insane)[2] = paste(insane[, 2], collapse = "")
 xtra_table(insane)
 @
 
+Sometimes a table needs a more selective policy. A custom text sanitizer can
+be supplied for ordinary cells; here only underscores are escaped, leaving the
+mathematical expression available to LaTeX.
+
 % STAGE18-EXAMPLE: E27
 <<e27, results='asis'>>=
 underscoreOnly = function(x) gsub("_", "\\_", x, fixed = TRUE)
@@ -397,6 +405,10 @@ wantTex = xtra_table(data.frame(Column = paste0("Value_is $10^{-", 1:3, "}$"))) 
   set_latex_sanitizers(text = underscoreOnly)
 wantTex
 @
+
+Sanitization can also be controlled separately for row names and column names.
+The next example applies distinct formatting functions to those two regions
+while leaving the table cells under the default policy.
 
 % STAGE18-EXAMPLE: E28
 <<e28>>=
@@ -417,6 +429,10 @@ sanitizedNames
 \newpage
 \subsection{Markup in tables}
 
+Markup can be included in table cells, column names, and row names by using an
+identity sanitizer for the relevant regions. This deliberately bypasses the
+default escaping and should therefore be used only for trusted LaTeX content.
+
 % STAGE18-EXAMPLE: E30
 <<e30, results='asis'>>=
 markupMatrix = round(matrix(c(0.9, 0.89, 200, 0.045, 2.0), nrow = 1), 4)
@@ -429,6 +445,10 @@ markupTable = xtra_table(markupMatrix) |>
 markupTable
 @
 
+The sanitizers for cells, row names, and column names are independent. In the
+following table only the row name is treated as trusted LaTeX; column names and
+cell contents continue to use the default sanitization.
+
 % STAGE18-EXAMPLE: E31
 <<e31, results='asis'>>=
 money = matrix(c("$1,000", "$900", "$100"), ncol = 3,
@@ -439,11 +459,22 @@ moneyTable = xtra_table(money) |>
 moneyTable
 @
 
+\clearpage
 \section{Format examples}
 \subsection{Adding a centering environment}
 
+The historical gallery compares a floating table with no additional LaTeX
+environment against one wrapped in a \code{center} environment. The structured
+API keeps that distinction explicit: floating controls the table environment,
+whereas \code{set\_latex\_environments()} controls additional wrappers.
+
 % STAGE18-EXAMPLE: E32
 <<e32, results='asis'>>=
+uncentered = xtra_table(anova(fm3)) |>
+  set_caption("latex environments = none") |>
+  set_latex_floating(TRUE)
+uncentered
+
 centered = xtra_table(anova(fm3)) |>
   set_caption("latex environments = center") |>
   set_latex_floating(TRUE) |>
@@ -453,6 +484,12 @@ centered
 
 \newpage
 \subsection{Column alignment}
+
+Semantic alignment and raw LaTeX alignment are separate operations. The
+formatting verb \code{set\_alignment()} describes data-column alignment in a
+renderer-independent form. The examples in this section instead use
+\code{set\_latex\_alignment()} because vertical rules and fixed-width column
+types are LaTeX-specific layout instructions.
 
 % STAGE18-EXAMPLE: E33
 <<e33, results='asis'>>=
@@ -482,6 +519,12 @@ fixedWidth
 \newpage
 \subsection{Number of digits}
 
+Digit specifications apply to the data columns stored in an
+\code{xtra\_table}. Unlike the historical \code{xtable} attribute, they do not
+include an extra leading entry for a row-name pseudo-column.
+
+A scalar supplies one number of digits for every data column.
+
 % STAGE18-EXAMPLE: E36
 <<e36, results='asis'>>=
 digitsAll = fixedWidth |>
@@ -490,12 +533,17 @@ digitsAll = fixedWidth |>
 digitsAll
 @
 
+A vector supplies one number for each data column.
+
 % STAGE18-EXAMPLE: E37
 <<e37, results='asis'>>=
 digitsColumns = fixedWidth |>
   format_digits(1:ncol(tli))
 digitsColumns
 @
+
+A matrix supplies a separate number for every data cell. Its dimensions match
+the table data, again without a row-name pseudo-column.
 
 % STAGE18-EXAMPLE: E38
 <<e38, results='asis'>>=
@@ -515,6 +563,9 @@ withoutRows = xtra_table(tli[1:10, ]) |>
   omit_row_names()
 withoutRows
 @
+
+After row names are omitted, a vertical rule at the new left edge must be
+expressed in the LaTeX alignment specification.
 
 % STAGE18-EXAMPLE: E40
 <<e40, results='asis'>>=
@@ -558,16 +609,23 @@ withoutNames
 \newpage
 \subsection{Rotate row/column names}
 
+The row and column names can be rotated independently with
+\code{set\_name\_rotation()}. This is a LaTeX-specific presentation feature
+and requires \code{\\usepackage\{rotating\}} in the document preamble.
+
 % STAGE18-EXAMPLE: E45
 <<e45, results='asis'>>=
-rotatedNames = fixedWidth |>
+fixedWidth |>
   set_name_rotation(rowNames = TRUE, columnNames = TRUE)
-rotatedNames
 @
 
 \newpage
 \subsection{Horizontal lines}
 \subsubsection{Line locations}
+
+Rule positions refer to structural boundaries in the rendered table. A
+position-zero rule is emitted after a heading region; when no heading region
+exists, the renderer suppresses that otherwise meaningless rule.
 
 % STAGE18-EXAMPLE: E46
 <<e46, results='asis'>>=
@@ -578,7 +636,14 @@ anovaRule
 
 \subsubsection{Line styles}
 
-% STAGE18-EXAMPLE: E47
+With \code{style = "booktabs"}, position \code{-1} produces a
+\code{\\toprule}, the number of data rows produces a
+\code{\\bottomrule}, and other positions produce \code{\\midrule}s.
+The top and bottom rules are heavier than middle rules; their widths are
+controlled by the LaTeX lengths \code{\\heavyrulewidth} and
+\code{\\lightrulewidth}. This style requires
+\code{\\usepackage\{booktabs\}} in the document preamble.
+
 The parallel structural model deliberately supports standard and
 \code{booktabs} rules rather than arbitrary injected rule strings. Rule
 positions remain renderer-independent.
@@ -592,21 +657,29 @@ bktbs
 
 \subsection{Table level commands}
 
+\code{set\_latex\_table\_commands()} inserts raw LaTeX commands at table
+scope. The first example changes the table font size; the second changes the
+horizontal padding between columns through \code{\\tabcolsep}. These are
+renderer-specific layout commands rather than semantic table formatting.
+
 % STAGE18-EXAMPLE: E49
 <<e49, results='asis'>>=
-largeTable = xtra_table(anova(fm3)) |>
+xtra_table(anova(fm3)) |>
   set_latex_table_commands("\\large")
-largeTable
 @
 
 % STAGE18-EXAMPLE: E50
 <<e50, results='asis'>>=
-spacedTable = xtra_table(anova(fm3)) |>
+xtra_table(anova(fm3)) |>
   set_latex_table_commands("\\setlength{\\tabcolsep}{12pt}")
-spacedTable
 @
 
 \subsection{Long tables}
+
+The \code{longtable} environment is selected explicitly for a multipage,
+non-floating table. It requires \code{\\usepackage\{longtable\}} in the
+document preamble. The base table below uses ordinary structured rules and a
+caption.
 
 % STAGE18-EXAMPLE: E51
 <<e51, results='asis'>>=
@@ -618,6 +691,11 @@ bigTable = xtra_table(bigMatrix) |>
 bigTable
 @
 
+The historical gallery injects raw continuation commands with
+\code{add.to.row}. The structured API instead provides the intended
+continuation workflow directly. It adds the continuation text and repeated
+longtable material without claiming unrestricted raw-command parity.
+
 % STAGE18-EXAMPLE: E52
 <<e52, results='asis'>>=
 continuedTable = bigTable |>
@@ -627,7 +705,12 @@ continuedTable
 @
 
 \newpage
-\subsection{Use of \code{add.to.row} argument}
+\subsection{Structured heading rows}
+
+The historical \code{add.to.row} argument can inject arbitrary text at chosen
+row boundaries. The structured API deliberately replaces the common grouped-
+heading use case with \code{add\_heading\_row()}. Heading labels, spans, and
+placement are represented as table structure rather than raw renderer commands.
 
 % STAGE18-EXAMPLE: E53
 <<e53>>=
@@ -656,6 +739,10 @@ cohortHeadings
 
 \subsection{Sideways tables}
 
+A sideways table rotates the complete floating table by selecting the
+\code{sidewaystable} environment. This requires
+\code{\\usepackage\{rotating\}} in the document preamble.
+
 % STAGE18-EXAMPLE: E56
 <<e56, results='asis'>>=
 sideTable = xtra_table(bigMatrix[1:30, ]) |>
@@ -668,17 +755,25 @@ sideTable
 
 \subsection{Rescaled tables}
 
+\code{set\_latex\_scalebox()} rescales the complete rendered table. A value
+below one reduces its size; it does not change the stored data, digit
+formatting, or individual column widths.
+
 % STAGE18-EXAMPLE: E57
 <<e57, results='asis'>>=
-scaledTable = xtra_table(bigMatrix[1:20, ]) |>
+xtra_table(bigMatrix[1:20, ]) |>
   set_latex_scalebox(0.7)
-scaledTable
 @
 
 \subsection{Aligning fixed width columns}
 
-The \pkg{array} package can define left-, centre-, and right-aligned fixed-width
-column types. The final alignment is supplied directly to the LaTeX renderer.
+Ordinary \code{p\{...\}} columns are fixed-width and left aligned. Changing
+their internal alignment is a LaTeX concern rather than an \pkg{xtable}
+formatting operation. The \pkg{array} package can define reusable
+left-, centre-, and right-aligned fixed-width column types; the first three
+definitions below also preserve appropriate line breaking. These definitions
+belong in the LaTeX preamble, and the final alignment is supplied directly to
+the LaTeX renderer.
 
 \newcolumntype{L}[1]{>{\raggedright\let\newline\\
     \arraybackslash\hspace{0pt}}m{#1}}
@@ -700,6 +795,11 @@ fixedAligned
 \newpage
 \subsection{Table width}
 
+The \code{tabularx} environment creates a table with a prescribed overall
+width. Columns of type \code{X} expand to fill the available space, while
+\code{set\_latex\_width("\\textwidth")} supplies the target width. This
+requires \code{\\usepackage\{tabularx\}} in the document preamble.
+
 % STAGE18-EXAMPLE: E59
 <<e59, results='asis'>>=
 widthData = data.frame(One = c("item 1", "A"), Two = c("item 2", "B"),
@@ -714,18 +814,19 @@ widthTable
 \subsection{Using \texttt{glue} to create captions}
 
 % STAGE18-EXAMPLE: E60
-A computed caption does not require an additional package. Here it is created
-with base R so that the vignette keeps no optional runtime dependency.
+The \pkg{glue} package provides a concise way to interpolate computed values
+into captions. The resulting character value is passed to the structured
+caption verb in the same way as any other caption.
 
 % STAGE18-EXAMPLE: E61
 <<e61, results='asis'>>=
+library(glue)
 now = format(as.Date(Sys.Date()), "%d %B, %Y")
-computedCaption = paste("Printed on", now)
-captionTable = xtra_table(Cohort) |>
+computedCaption = glue("Printed on {now}")
+xtra_table(Cohort) |>
   set_caption(computedCaption) |>
   set_latex_floating(TRUE) |>
   set_latex_environments("center")
-captionTable
 @
 
 \newpage
