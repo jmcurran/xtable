@@ -10,6 +10,7 @@
 \usepackage{booktabs}
 \usepackage{longtable}
 \usepackage{parskip}
+\usepackage{placeins}
 \usepackage{rotating}
 \usepackage{tabularx}
 \usepackage{titlesec}
@@ -187,13 +188,22 @@ tbl = ftable(mtcars$cyl, mtcars$vs, mtcars$am, mtcars$gear,
 tbl
 @
 
-Here is the \LaTeX{} produced:
+Here is the \LaTeX{} produced. For readability in the gallery, line breaks
+are inserted after alignment separators in the displayed source only; the
+renderer output itself is unchanged.
 
 % STAGE18-EXAMPLE: E16
 <<e16>>=
 flatCompactSource = xtra_table(tbl, ftableMethod = "compact") |>
   set_horizontal_rules(c(-1, 0, nrow(tbl)), style = "booktabs")
-cat(render_latex(flatCompactSource), sep = "\n")
+flatCompactLatex = render_latex(flatCompactSource)
+flatCompactDisplay = gsub(
+  " & ",
+  " &\n  ",
+  flatCompactLatex,
+  fixed = TRUE
+)
+cat(flatCompactDisplay, sep = "\n")
 @
 
 And here is a basic flat table:
@@ -451,15 +461,23 @@ cell contents continue to use the default sanitization.
 
 % STAGE18-EXAMPLE: E31
 <<e31, results='asis'>>=
-money = matrix(c("$1,000", "$900", "$100"), ncol = 3,
-               dimnames = list("$\\alpha$",
-                               c("Income (US$)", "Expenses (US$)", "Profit (US$)")))
+money = matrix(
+  c("$1,000", "$900", "$100"),
+  ncol = 3,
+  dimnames = list(
+    "$\\alpha$",
+    c(
+      "Income (US$)",
+      "Expenses (US$)",
+      "Profit (US$)"
+    )
+  )
+)
 moneyTable = xtra_table(money) |>
   set_latex_sanitizers(rowNames = identity)
 moneyTable
 @
 
-\clearpage
 \section{Format examples}
 \subsection{Adding a centering environment}
 
@@ -482,6 +500,7 @@ centered = xtra_table(anova(fm3)) |>
 centered
 @
 
+\FloatBarrier
 \newpage
 \subsection{Column alignment}
 
@@ -611,7 +630,7 @@ withoutNames
 
 The row and column names can be rotated independently with
 \code{set\_name\_rotation()}. This is a LaTeX-specific presentation feature
-and requires \code{\\usepackage\{rotating\}} in the document preamble.
+and requires \code{\textbackslash{}usepackage\{rotating\}} in the document preamble.
 
 % STAGE18-EXAMPLE: E45
 <<e45, results='asis'>>=
@@ -637,12 +656,12 @@ anovaRule
 \subsubsection{Line styles}
 
 With \code{style = "booktabs"}, position \code{-1} produces a
-\code{\\toprule}, the number of data rows produces a
-\code{\\bottomrule}, and other positions produce \code{\\midrule}s.
+\code{\textbackslash{}toprule}, the number of data rows produces a
+\code{\textbackslash{}bottomrule}, and other positions produce \code{\textbackslash{}midrule}s.
 The top and bottom rules are heavier than middle rules; their widths are
-controlled by the LaTeX lengths \code{\\heavyrulewidth} and
-\code{\\lightrulewidth}. This style requires
-\code{\\usepackage\{booktabs\}} in the document preamble.
+controlled by the LaTeX lengths \code{\textbackslash{}heavyrulewidth} and
+\code{\textbackslash{}lightrulewidth}. This style requires
+\code{\textbackslash{}usepackage\{booktabs\}} in the document preamble.
 
 The parallel structural model deliberately supports standard and
 \code{booktabs} rules rather than arbitrary injected rule strings. Rule
@@ -659,7 +678,7 @@ bktbs
 
 \code{set\_latex\_table\_commands()} inserts raw LaTeX commands at table
 scope. The first example changes the table font size; the second changes the
-horizontal padding between columns through \code{\\tabcolsep}. These are
+horizontal padding between columns through \code{\textbackslash{}tabcolsep}. These are
 renderer-specific layout commands rather than semantic table formatting.
 
 % STAGE18-EXAMPLE: E49
@@ -677,7 +696,7 @@ xtra_table(anova(fm3)) |>
 \subsection{Long tables}
 
 The \code{longtable} environment is selected explicitly for a multipage,
-non-floating table. It requires \code{\\usepackage\{longtable\}} in the
+non-floating table. It requires \code{\textbackslash{}usepackage\{longtable\}} in the
 document preamble. The base table below uses ordinary structured rules and a
 caption.
 
@@ -687,6 +706,9 @@ bigMatrix = matrix(rnorm(1000), ncol = 10)
 bigTable = xtra_table(bigMatrix) |>
   set_caption("A longtable spanning several pages") |>
   set_latex_tabular_environment("longtable") |>
+  set_latex_table_commands(
+    "\\footnotesize\\setlength{\\tabcolsep}{4pt}"
+  ) |>
   set_horizontal_rules(c(-1, 0))
 bigTable
 @
@@ -741,7 +763,7 @@ cohortHeadings
 
 A sideways table rotates the complete floating table by selecting the
 \code{sidewaystable} environment. This requires
-\code{\\usepackage\{rotating\}} in the document preamble.
+\code{\textbackslash{}usepackage\{rotating\}} in the document preamble.
 
 % STAGE18-EXAMPLE: E56
 <<e56, results='asis'>>=
@@ -784,8 +806,12 @@ the LaTeX renderer.
 
 % STAGE18-EXAMPLE: E58
 <<e58, results='asis'>>=
-fixedData = data.frame(name = c("A", "B"), right = c(1.4, 34.6),
-                       left = c(1.4, 34.6), text = c("txt1", "txt2"))
+fixedData = data.frame(
+  name = c("A", "B"),
+  right = c(1.4, 34.6),
+  left = c(1.4, 34.6),
+  text = c("txt1", "txt2")
+)
 fixedAligned = xtra_table(fixedData) |>
   omit_row_names() |>
   set_latex_alignment("|c|R{3cm}|L{3cm}|p{3cm}|")
@@ -798,12 +824,16 @@ fixedAligned
 The \code{tabularx} environment creates a table with a prescribed overall
 width. Columns of type \code{X} expand to fill the available space, while
 \code{set\_latex\_width("\\textwidth")} supplies the target width. This
-requires \code{\\usepackage\{tabularx\}} in the document preamble.
+requires \code{\textbackslash{}usepackage\{tabularx\}} in the document preamble.
 
 % STAGE18-EXAMPLE: E59
 <<e59, results='asis'>>=
-widthData = data.frame(One = c("item 1", "A"), Two = c("item 2", "B"),
-                       Three = c("item 3", "C"), Four = c("item 4", "D"))
+widthData = data.frame(
+  One = c("item 1", "A"),
+  Two = c("item 2", "B"),
+  Three = c("item 3", "C"),
+  Four = c("item 4", "D")
+)
 widthTable = xtra_table(widthData) |>
   set_latex_alignment("|l|X|l|l|l|") |>
   set_latex_tabular_environment("tabularx") |>
@@ -853,9 +883,13 @@ rather than imitated because the new API stores table state explicitly.
 
 \section{Session information}
 
+The session information is wrapped for display so that long library paths
+remain inside the text block. No session details are omitted.
+
 % STAGE18-EXAMPLE: E64
 <<e64>>=
-sessionInfo()
+sessionLines = capture.output(sessionInfo())
+cat(strwrap(sessionLines, width = 76, exdent = 2), sep = "\n")
 @
 
 \end{document}

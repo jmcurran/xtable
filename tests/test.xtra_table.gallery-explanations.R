@@ -33,9 +33,9 @@ if (!is.null(vignettePath)) {
     "custom text sanitizer",
     "only the row name is treated as trusted LaTeX",
     "vertical rule at the new left edge",
-    "requires \\code{\\\\usepackage\\{rotating\\}}",
+    "requires \\code{\\textbackslash{}usepackage\\{rotating\\}}",
     "position \\code{-1} produces a",
-    "\\code{\\\\heavyrulewidth}",
+    "\\code{\\textbackslash{}heavyrulewidth}",
     "renderer-specific layout commands rather than semantic table formatting",
     "non-floating table",
     "without claiming unrestricted raw-command parity",
@@ -54,7 +54,7 @@ if (!is.null(vignettePath)) {
     fixed = TRUE
   )))
 
-  stopifnot(grepl("\\clearpage\n\\section{Format examples}", vignetteText, fixed = TRUE))
+  stopifnot(grepl("\\FloatBarrier\n\\newpage\n\\subsection{Column alignment}", vignetteText, fixed = TRUE))
   stopifnot(grepl("library(glue)", vignetteText, fixed = TRUE))
   stopifnot(!grepl("captionTable = xtra_table(Cohort)", vignetteText, fixed = TRUE))
   stopifnot(!grepl("rotatedNames = fixedWidth", vignetteText, fixed = TRUE))

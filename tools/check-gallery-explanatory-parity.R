@@ -26,18 +26,18 @@ stopifnot(identical(vignetteLines, installedLines))
 stopifnot(grepl("default before it is rendered", vignetteText, fixed = TRUE))
 stopifnot(grepl("only the row name is treated as trusted LaTeX", vignetteText, fixed = TRUE))
 stopifnot(grepl("vertical rule at the new left edge", vignetteText, fixed = TRUE))
-stopifnot(grepl("\\\\heavyrulewidth", vignetteText, fixed = TRUE))
+stopifnot(grepl("\\textbackslash{}heavyrulewidth", vignetteText, fixed = TRUE))
 stopifnot(grepl("renderer-specific layout commands", vignetteText, fixed = TRUE))
-stopifnot(grepl("\\\\usepackage\\{longtable\\}", vignetteText, fixed = TRUE))
+stopifnot(grepl("\\code{\\textbackslash{}usepackage\\{longtable\\}}", vignetteText, fixed = TRUE))
 stopifnot(grepl("rotates the complete floating table", vignetteText, fixed = TRUE))
 stopifnot(grepl("rescales the complete rendered table", vignetteText, fixed = TRUE))
 stopifnot(grepl("Columns of type \\code{X} expand", vignetteText, fixed = TRUE))
 stopifnot(grepl("library(glue)", vignetteText, fixed = TRUE))
 stopifnot(grepl("computedCaption = glue", vignetteText, fixed = TRUE))
 stopifnot(grepl("glue", descriptionText, fixed = TRUE))
-stopifnot(grepl("\\clearpage\n\\section{Format examples}", vignetteText, fixed = TRUE))
+stopifnot(grepl("\\FloatBarrier\n\\newpage\n\\subsection{Column alignment}", vignetteText, fixed = TRUE))
 
-requiredLatexPackages = c("array", "booktabs", "longtable", "rotating", "tabularx")
+requiredLatexPackages = c("array", "booktabs", "longtable", "placeins", "rotating", "tabularx")
 stopifnot(all(vapply(
   requiredLatexPackages,
   function(packageName) {

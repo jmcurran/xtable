@@ -105,7 +105,14 @@ tbl
 ## ----e16----------------------------------------------------------------------
 flatCompactSource = xtra_table(tbl, ftableMethod = "compact") |>
   set_horizontal_rules(c(-1, 0, nrow(tbl)), style = "booktabs")
-cat(render_latex(flatCompactSource), sep = "\n")
+flatCompactLatex = render_latex(flatCompactSource)
+flatCompactDisplay = gsub(
+  " & ",
+  " &\n  ",
+  flatCompactLatex,
+  fixed = TRUE
+)
+cat(flatCompactDisplay, sep = "\n")
 
 
 ## ----e17, results='asis'------------------------------------------------------
@@ -267,9 +274,18 @@ markupTable
 
 
 ## ----e31, results='asis'------------------------------------------------------
-money = matrix(c("$1,000", "$900", "$100"), ncol = 3,
-               dimnames = list("$\\alpha$",
-                               c("Income (US$)", "Expenses (US$)", "Profit (US$)")))
+money = matrix(
+  c("$1,000", "$900", "$100"),
+  ncol = 3,
+  dimnames = list(
+    "$\\alpha$",
+    c(
+      "Income (US$)",
+      "Expenses (US$)",
+      "Profit (US$)"
+    )
+  )
+)
 moneyTable = xtra_table(money) |>
   set_latex_sanitizers(rowNames = identity)
 moneyTable
@@ -389,6 +405,9 @@ bigMatrix = matrix(rnorm(1000), ncol = 10)
 bigTable = xtra_table(bigMatrix) |>
   set_caption("A longtable spanning several pages") |>
   set_latex_tabular_environment("longtable") |>
+  set_latex_table_commands(
+    "\\footnotesize\\setlength{\\tabcolsep}{4pt}"
+  ) |>
   set_horizontal_rules(c(-1, 0))
 bigTable
 
@@ -436,8 +455,12 @@ xtra_table(bigMatrix[1:20, ]) |>
 
 
 ## ----e58, results='asis'------------------------------------------------------
-fixedData = data.frame(name = c("A", "B"), right = c(1.4, 34.6),
-                       left = c(1.4, 34.6), text = c("txt1", "txt2"))
+fixedData = data.frame(
+  name = c("A", "B"),
+  right = c(1.4, 34.6),
+  left = c(1.4, 34.6),
+  text = c("txt1", "txt2")
+)
 fixedAligned = xtra_table(fixedData) |>
   omit_row_names() |>
   set_latex_alignment("|c|R{3cm}|L{3cm}|p{3cm}|")
@@ -445,8 +468,12 @@ fixedAligned
 
 
 ## ----e59, results='asis'------------------------------------------------------
-widthData = data.frame(One = c("item 1", "A"), Two = c("item 2", "B"),
-                       Three = c("item 3", "C"), Four = c("item 4", "D"))
+widthData = data.frame(
+  One = c("item 1", "A"),
+  Two = c("item 2", "B"),
+  Three = c("item 3", "C"),
+  Four = c("item 4", "D")
+)
 widthTable = xtra_table(widthData) |>
   set_latex_alignment("|l|X|l|l|l|") |>
   set_latex_tabular_environment("tabularx") |>
@@ -476,5 +503,6 @@ xLtx
 
 
 ## ----e64----------------------------------------------------------------------
-sessionInfo()
+sessionLines = capture.output(sessionInfo())
+cat(strwrap(sessionLines, width = 76, exdent = 2), sep = "\n")
 
