@@ -291,12 +291,14 @@ moneyTable = xtra_table(money) |>
 moneyTable
 
 
-## ----e32, results='asis'------------------------------------------------------
+## ----e32a, results='asis'-----------------------------------------------------
 uncentered = xtra_table(anova(fm3)) |>
   set_caption("latex environments = none") |>
   set_latex_floating(TRUE)
 uncentered
 
+
+## ----e32b, results='asis'-----------------------------------------------------
 centered = xtra_table(anova(fm3)) |>
   set_caption("latex environments = center") |>
   set_latex_floating(TRUE) |>

@@ -30,7 +30,9 @@ if (!is.null(vignettePath)) {
 
   requiredLayoutFragments = c(
     "\\usepackage{placeins}",
-    "\\FloatBarrier\n\\newpage\n\\subsection{Column alignment}",
+    "<<e32a, results='asis'>>=",
+    "uncentered\n@\n\n\\FloatBarrier\n\n<<e32b, results='asis'>>=",
+    "centered\n@\n\n\\FloatBarrier\n\\newpage\n\\subsection{Column alignment}",
     "\\\\footnotesize\\\\setlength{\\\\tabcolsep}{4pt}",
     "flatCompactDisplay = gsub(",
     "renderer output itself is unchanged",

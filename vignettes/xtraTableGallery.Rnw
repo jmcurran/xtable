@@ -487,12 +487,16 @@ API keeps that distinction explicit: floating controls the table environment,
 whereas \code{set\_latex\_environments()} controls additional wrappers.
 
 % STAGE18-EXAMPLE: E32
-<<e32, results='asis'>>=
+<<e32a, results='asis'>>=
 uncentered = xtra_table(anova(fm3)) |>
   set_caption("latex environments = none") |>
   set_latex_floating(TRUE)
 uncentered
+@
 
+\FloatBarrier
+
+<<e32b, results='asis'>>=
 centered = xtra_table(anova(fm3)) |>
   set_caption("latex environments = center") |>
   set_latex_floating(TRUE) |>
