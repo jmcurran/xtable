@@ -1,5 +1,6 @@
-1.8.9.020 (2026-07-15)
+1.8.9.032 (2026-07-15)
 
+* Removed an unqualified `tail()` call from the HTML column-specification parser.
   * Stage 19.2 added semantic column and row header scopes to the
     xtra_table HTML renderer while preserving historical xtable HTML
     output and deferring CSS-based alignment to a later stage.
@@ -32,6 +33,11 @@
   * Stage 19.5 added a compact MathJax-enabled HTML companion gallery to audit representative xtra_table output, mathematical headings and cells, HTML escaping, and intentionally LaTeX-only features.
 
   * Stage 19.6 corrected and expanded the HTML companion gallery, added CSS rule hooks and UTF-8 exponent formatting, and documented the MathJax escaping limitation for HTML-sensitive characters.
+
+
+  * Stage 19.7 added MathJax-aware HTML table content, portable l/c/r/| column specifications, stable CSS hooks, and table-scoped custom CSS.
+
+  * Stage 19.7.9 aligned the HTML vignette title metadata and added rendered HTML and extracted R sources under inst/doc.
 1.8-9.9001 (2026-07-14)
 
   * Renamed permanent tests and maintenance checks for the behaviour they

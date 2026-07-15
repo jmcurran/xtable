@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<meta name="author" content="xtable maintainers" />
+
+<meta name="date" content="2026-07-16" />
+
+<title>The xtra_table HTML Gallery</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">The xtra_table HTML Gallery</h1>
+<h4 class="author">xtable maintainers</h4>
+<h4 class="date">2026-07-16</h4>
+
+
+
+<style>
+table.xtra-vertical-rules th,
+table.xtra-vertical-rules td {
+border-left: 1px solid #888;
+border-right: 1px solid #888;
+}
+table.xtra-custom-rules.xtra-rule-top {
+border-top: 4px solid #222;
+}
+table.xtra-custom-rules.xtra-rule-heading-bottom thead {
+border-bottom: 2px solid #555;
+}
+table.xtra-custom-rules tr.xtra-rule-after > * {
+border-bottom: 3px double #555;
+}
+table.xtra-compact {
+width: 80%;
+font-size: 90%;
+}
+table.xtra-compact th,
+table.xtra-compact td {
+padding: 0.25em 0.5em;
+}
+</style>
+<div id="purpose" class="section level1">
+<h1>Purpose</h1>
+<p>This HTML companion gallery demonstrates the current
+<code>xtra_table</code> HTML renderer and records where HTML-specific
+treatment is required. It is not a complete translation of the LaTeX
+gallery.</p>
+</div>
+<div id="basic-tables" class="section level1">
+<h1>Basic tables</h1>
+<div id="data-frame" class="section level2">
+<h2>Data frame</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">data</span>(tli)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">xtra_table</span>(tli[<span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>, ])</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th scope="col">
+</th>
+<th scope="col">
+grade
+</th>
+<th scope="col">
+sex
+</th>
+<th scope="col">
+disadvg
+</th>
+<th scope="col">
+ethnicty
+</th>
+<th scope="col">
+tlimth
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" style="text-align: left;">
+1
+</th>
+<td style="text-align: right;">
+6
+</td>
+<td style="text-align: left;">
+M
+</td>
+<td style="text-align: left;">
+YES
+</td>
+<td style="text-align: left;">
+HISPANIC
+</td>
+<td style="text-align: right;">
+43
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+2
+</th>
+<td style="text-align: right;">
+7
+</td>
+<td style="text-align: left;">
+M
+</td>
+<td style="text-align: left;">
+NO
+</td>
+<td style="text-align: left;">
+BLACK
+</td>
+<td style="text-align: right;">
+88
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+3
+</th>
+<td style="text-align: right;">
+5
+</td>
+<td style="text-align: left;">
+F
+</td>
+<td style="text-align: left;">
+YES
+</td>
+<td style="text-align: left;">
+HISPANIC
+</td>
+<td style="text-align: right;">
+34
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+4
+</th>
+<td style="text-align: right;">
+3
+</td>
+<td style="text-align: left;">
+M
+</td>
+<td style="text-align: left;">
+YES
+</td>
+<td style="text-align: left;">
+HISPANIC
+</td>
+<td style="text-align: right;">
+65
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+5
+</th>
+<td style="text-align: right;">
+8
+</td>
+<td style="text-align: left;">
+M
+</td>
+<td style="text-align: left;">
+YES
+</td>
+<td style="text-align: left;">
+WHITE
+</td>
+<td style="text-align: right;">
+75
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+6
+</th>
+<td style="text-align: right;">
+5
+</td>
+<td style="text-align: left;">
+M
+</td>
+<td style="text-align: left;">
+NO
+</td>
+<td style="text-align: left;">
+BLACK
+</td>
+<td style="text-align: right;">
+74
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="matrix" class="section level2">
+<h2>Matrix</h2>
+<p>A matrix remains a matrix source rather than being replaced by a
+data-frame example.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>sourceMatrix <span class="ot">=</span> <span class="fu">matrix</span>(</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>  <span class="fu">c</span>(<span class="fl">1.254</span>, <span class="fl">0.748</span>, <span class="fl">2.106</span>, <span class="fl">0.315</span>, <span class="fl">1.912</span>, <span class="fl">0.441</span>),</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>  <span class="at">nrow =</span> <span class="dv">3</span>,</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>  <span class="at">byrow =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>  <span class="at">dimnames =</span> <span class="fu">list</span>(</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>    <span class="fu">c</span>(<span class="st">&quot;Intercept&quot;</span>, <span class="st">&quot;Slope&quot;</span>, <span class="st">&quot;Residual&quot;</span>),</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>    <span class="fu">c</span>(<span class="st">&quot;Estimate&quot;</span>, <span class="st">&quot;Standard error&quot;</span>)</span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>  )</span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>)</span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="fu">xtra_table</span>(sourceMatrix) <span class="sc">|&gt;</span></span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a>  <span class="fu">format_digits</span>(<span class="dv">3</span>)</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th scope="col">
+</th>
+<th scope="col">
+Estimate
+</th>
+<th scope="col">
+Standard error
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" style="text-align: left;">
+Intercept
+</th>
+<td style="text-align: right;">
+1.254
+</td>
+<td style="text-align: right;">
+0.748
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+Slope
+</th>
+<td style="text-align: right;">
+2.106
+</td>
+<td style="text-align: right;">
+0.315
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+Residual
+</th>
+<td style="text-align: right;">
+1.912
+</td>
+<td style="text-align: right;">
+0.441
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div id="formatting" class="section level1">
+<h1>Formatting</h1>
+<div id="column-alignment" class="section level2">
+<h2>Column alignment</h2>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>alignmentData <span class="ot">=</span> <span class="fu">data.frame</span>(</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>  <span class="at">term =</span> <span class="fu">c</span>(<span class="st">&quot;Intercept&quot;</span>, <span class="st">&quot;Slope&quot;</span>),</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>  <span class="at">estimate =</span> <span class="fu">c</span>(<span class="fl">1.254</span>, <span class="fl">0.748</span>),</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>  <span class="at">note =</span> <span class="fu">c</span>(<span class="st">&quot;baseline&quot;</span>, <span class="st">&quot;change&quot;</span>)</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>)</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="fu">xtra_table</span>(alignmentData) <span class="sc">|&gt;</span></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a>  <span class="fu">set_alignment</span>(<span class="fu">c</span>(<span class="st">&quot;left&quot;</span>, <span class="st">&quot;center&quot;</span>, <span class="st">&quot;right&quot;</span>))</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th scope="col">
+</th>
+<th scope="col">
+term
+</th>
+<th scope="col">
+estimate
+</th>
+<th scope="col">
+note
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" style="text-align: left;">
+1
+</th>
+<td style="text-align: left;">
+Intercept
+</td>
+<td style="text-align: center;">
+1.25
+</td>
+<td style="text-align: right;">
+baseline
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+2
+</th>
+<td style="text-align: left;">
+Slope
+</td>
+<td style="text-align: center;">
+0.75
+</td>
+<td style="text-align: right;">
+change
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="number-of-digits-and-display-format" class="section level2">
+<h2>Number of digits and display format</h2>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">xtra_table</span>(alignmentData) <span class="sc">|&gt;</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>  <span class="fu">set_display</span>(<span class="fu">c</span>(<span class="st">&quot;string&quot;</span>, <span class="st">&quot;fixed&quot;</span>, <span class="st">&quot;string&quot;</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>  <span class="fu">format_digits</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>))</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th scope="col">
+</th>
+<th scope="col">
+term
+</th>
+<th scope="col">
+estimate
+</th>
+<th scope="col">
+note
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" style="text-align: left;">
+1
+</th>
+<td style="text-align: left;">
+Intercept
+</td>
+<td style="text-align: right;">
+1.3
+</td>
+<td style="text-align: left;">
+baseline
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+2
+</th>
+<td style="text-align: left;">
+Slope
+</td>
+<td style="text-align: right;">
+0.7
+</td>
+<td style="text-align: left;">
+change
+</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a></span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="fu">xtra_table</span>(alignmentData) <span class="sc">|&gt;</span></span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>  <span class="fu">set_display</span>(<span class="fu">c</span>(<span class="st">&quot;string&quot;</span>, <span class="st">&quot;fixed&quot;</span>, <span class="st">&quot;string&quot;</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>  <span class="fu">format_digits</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">4</span>, <span class="dv">0</span>))</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th scope="col">
+</th>
+<th scope="col">
+term
+</th>
+<th scope="col">
+estimate
+</th>
+<th scope="col">
+note
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" style="text-align: left;">
+1
+</th>
+<td style="text-align: left;">
+Intercept
+</td>
+<td style="text-align: right;">
+1.2540
+</td>
+<td style="text-align: left;">
+baseline
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+2
+</th>
+<td style="text-align: left;">
+Slope
+</td>
+<td style="text-align: right;">
+0.7480
+</td>
+<td style="text-align: left;">
+change
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="automatic-exponent-formatting" class="section level2">
+<h2>Automatic exponent formatting</h2>
+<p>HTML can convert exponential notation to a multiplication sign and
+Unicode superscripts without relying on MathJax inside table cells.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>exponentData <span class="ot">=</span> <span class="fu">data.frame</span>(</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>  <span class="at">quantity =</span> <span class="fu">c</span>(<span class="st">&quot;Small&quot;</span>, <span class="st">&quot;Large&quot;</span>),</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>  <span class="at">value =</span> <span class="fu">c</span>(<span class="fl">1.234e-7</span>, <span class="fl">5.678e8</span>)</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>)</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="fu">xtra_table</span>(exponentData) <span class="sc">|&gt;</span></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>  <span class="fu">set_display</span>(<span class="fu">c</span>(<span class="st">&quot;string&quot;</span>, <span class="st">&quot;exponential&quot;</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a>  <span class="fu">format_digits</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">2</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a>  <span class="fu">set_html_math_style_exponents</span>(<span class="st">&quot;UTF-8&quot;</span>)</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th scope="col">
+</th>
+<th scope="col">
+quantity
+</th>
+<th scope="col">
+value
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" style="text-align: left;">
+1
+</th>
+<td style="text-align: left;">
+Small
+</td>
+<td style="text-align: right;">
+1.23 × 10⁻⁷
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+2
+</th>
+<td style="text-align: left;">
+Large
+</td>
+<td style="text-align: right;">
+5.68 × 10⁸
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div id="rules-and-css" class="section level1">
+<h1>Rules and CSS</h1>
+<div id="vertical-rules" class="section level2">
+<h2>Vertical rules</h2>
+<p>The portable <code>l</code>, <code>c</code>, <code>r</code>, and
+<code>|</code> subset of a LaTeX tabular specification can be
+interpreted directly for HTML. Alignment becomes CSS
+<code>text-align</code>, and vertical bars become stable border classes
+whose appearance remains controlled by CSS.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">xtra_table</span>(sourceMatrix) <span class="sc">|&gt;</span></span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>  <span class="fu">format_digits</span>(<span class="dv">2</span>) <span class="sc">|&gt;</span></span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>  <span class="fu">set_html_column_specification</span>(<span class="st">&quot;|l|c|&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>  <span class="fu">set_html_css</span>(<span class="st">&quot;</span></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="st">    .xtra-rule-left { border-left: 2px solid #555; }</span></span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a><span class="st">    .xtra-rule-right { border-right: 2px solid #555; }</span></span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a><span class="st">  &quot;</span>)</span></code></pre></div>
+<style>
+.xtra-rule-left { border-left: 2px solid #555; }
+.xtra-rule-right { border-right: 2px solid #555; }
+</style>
+<table>
+<thead>
+<tr>
+<th scope="col">
+</th>
+<th scope="col" class="xtra-rule-left">
+Estimate
+</th>
+<th scope="col" class="xtra-rule-left xtra-rule-right">
+Standard error
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" style="text-align: left;">
+Intercept
+</th>
+<td class="xtra-rule-left" style="text-align: left;">
+1.25
+</td>
+<td class="xtra-rule-left xtra-rule-right" style="text-align: center;">
+0.75
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+Slope
+</th>
+<td class="xtra-rule-left" style="text-align: left;">
+2.11
+</td>
+<td class="xtra-rule-left xtra-rule-right" style="text-align: center;">
+0.32
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+Residual
+</th>
+<td class="xtra-rule-left" style="text-align: left;">
+1.91
+</td>
+<td class="xtra-rule-left xtra-rule-right" style="text-align: center;">
+0.44
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="horizontal-rule-positions-and-thickness" class="section level2">
+<h2>Horizontal rule positions and thickness</h2>
+<p><code>set_horizontal_rules()</code> supplies stable classes for
+non-default rule positions. CSS determines colour, thickness, and line
+style.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="fu">xtra_table</span>(sourceMatrix) <span class="sc">|&gt;</span></span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>  <span class="fu">format_digits</span>(<span class="dv">2</span>) <span class="sc">|&gt;</span></span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>  <span class="fu">set_horizontal_rules</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">3</span>), <span class="at">style =</span> <span class="st">&quot;booktabs&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>  <span class="fu">set_html_table_attributes</span>(<span class="fu">c</span>(<span class="at">class =</span> <span class="st">&quot;xtra-custom-rules&quot;</span>))</span></code></pre></div>
+<table class="xtra-rule-top xtra-rule-heading-bottom xtra-rules-booktabs xtra-custom-rules">
+<thead>
+<tr>
+<th scope="col">
+</th>
+<th scope="col">
+Estimate
+</th>
+<th scope="col">
+Standard error
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="xtra-rule-after">
+<th scope="row" style="text-align: left;">
+Intercept
+</th>
+<td style="text-align: right;">
+1.25
+</td>
+<td style="text-align: right;">
+0.75
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+Slope
+</th>
+<td style="text-align: right;">
+2.11
+</td>
+<td style="text-align: right;">
+0.32
+</td>
+</tr>
+<tr class="xtra-rule-after">
+<th scope="row" style="text-align: left;">
+Residual
+</th>
+<td style="text-align: right;">
+1.91
+</td>
+<td style="text-align: right;">
+0.44
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="overriding-style-defaults-with-custom-css" class="section level2">
+<h2>Overriding style defaults with custom CSS</h2>
+<p><code>set_html_css()</code> accepts arbitrary CSS rather than
+attempting to provide one R function for every visual choice. A label or
+custom class can scope selectors to a single table. This example removes
+header shading and bold headings, adds alternating row shading, and
+highlights one cell.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="fu">xtra_table</span>(alignmentData) <span class="sc">|&gt;</span></span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>  <span class="fu">format_digits</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">0</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>  <span class="fu">set_label</span>(<span class="st">&quot;custom-presentation&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>  <span class="fu">set_html_css</span>(<span class="st">&quot;</span></span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a><span class="st">    #custom-presentation thead { background: transparent; }</span></span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a><span class="st">    #custom-presentation th { font-weight: normal; }</span></span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a><span class="st">    #custom-presentation tbody tr:nth-child(even) { background: #f3f3f3; }</span></span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a><span class="st">    #custom-presentation tbody tr:nth-child(2) td:nth-child(3) {</span></span>
+<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a><span class="st">      background: #fff1a8;</span></span>
+<span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a><span class="st">    }</span></span>
+<span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a><span class="st">  &quot;</span>)</span></code></pre></div>
+<style>
+#custom-presentation thead { background: transparent; }
+#custom-presentation th { font-weight: normal; }
+#custom-presentation tbody tr:nth-child(even) { background: #f3f3f3; }
+#custom-presentation tbody tr:nth-child(2) td:nth-child(3) {
+background: #fff1a8;
+}
+</style>
+<table id="custom-presentation">
+<thead>
+<tr>
+<th scope="col">
+</th>
+<th scope="col">
+term
+</th>
+<th scope="col">
+estimate
+</th>
+<th scope="col">
+note
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" style="text-align: left;">
+1
+</th>
+<td style="text-align: left;">
+Intercept
+</td>
+<td style="text-align: right;">
+1.25
+</td>
+<td style="text-align: left;">
+baseline
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+2
+</th>
+<td style="text-align: left;">
+Slope
+</td>
+<td style="text-align: right;">
+0.75
+</td>
+<td style="text-align: left;">
+change
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div id="headings-captions-and-labels" class="section level1">
+<h1>Headings, captions, and labels</h1>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="fu">xtra_table</span>(sourceMatrix) <span class="sc">|&gt;</span></span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>  <span class="fu">format_digits</span>(<span class="dv">2</span>) <span class="sc">|&gt;</span></span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>  <span class="fu">add_heading_row</span>(</span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>    <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">&quot;&quot;</span>, <span class="st">&quot;Model summary&quot;</span>),</span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a>    <span class="at">spans =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>),</span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a>    <span class="at">position =</span> <span class="st">&quot;before&quot;</span></span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a>  <span class="fu">set_caption</span>(<span class="st">&quot;Illustrative model summary&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a>  <span class="fu">set_label</span>(<span class="st">&quot;model-summary&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a>  <span class="fu">set_html_table_attributes</span>(<span class="fu">c</span>(</span>
+<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a>    <span class="at">class =</span> <span class="st">&quot;xtra-compact&quot;</span>,</span>
+<span id="cb10-12"><a href="#cb10-12" tabindex="-1"></a>    <span class="st">`</span><span class="at">aria-label</span><span class="st">`</span> <span class="ot">=</span> <span class="st">&quot;Illustrative model summary&quot;</span></span>
+<span id="cb10-13"><a href="#cb10-13" tabindex="-1"></a>  ))</span></code></pre></div>
+<table id="model-summary" class="xtra-compact" aria-label="Illustrative model summary">
+<caption>
+Illustrative model summary
+</caption>
+<thead>
+<tr class="xtra-heading-row">
+<th scope="colgroup" colspan="1">
+</th>
+<th scope="colgroup" colspan="2">
+Model summary
+</th>
+</tr>
+<tr>
+<th scope="col">
+</th>
+<th scope="col">
+Estimate
+</th>
+<th scope="col">
+Standard error
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" style="text-align: left;">
+Intercept
+</th>
+<td style="text-align: right;">
+1.25
+</td>
+<td style="text-align: right;">
+0.75
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+Slope
+</th>
+<td style="text-align: right;">
+2.11
+</td>
+<td style="text-align: right;">
+0.32
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+Residual
+</th>
+<td style="text-align: right;">
+1.91
+</td>
+<td style="text-align: right;">
+0.44
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="mathematical-content" class="section level1">
+<h1>Mathematical content</h1>
+<p>Ordinary document mathematics works with MathJax: <span class="math inline">\(E(Y \mid X=x)=\beta_0+\beta_1x\)</span>.</p>
+<p>Mathematical headings and cells that contain no HTML-sensitive
+characters also work:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>mathData <span class="ot">=</span> <span class="fu">data.frame</span>(</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>  <span class="at">term =</span> <span class="fu">c</span>(<span class="st">&quot;Intercept&quot;</span>, <span class="st">&quot;Slope&quot;</span>),</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>  <span class="st">`</span><span class="at">$</span><span class="sc">\\</span><span class="at">hat{</span><span class="sc">\\</span><span class="at">beta}$</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="st">&quot;$</span><span class="sc">\\</span><span class="st">alpha$&quot;</span>, <span class="st">&quot;$x^2$&quot;</span>),</span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a>  <span class="at">check.names =</span> <span class="cn">FALSE</span></span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a>)</span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a></span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a><span class="fu">xtra_table</span>(mathData)</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th scope="col">
+</th>
+<th scope="col">
+term
+</th>
+<th scope="col">
+<span class="math inline">\(\hat{\beta}\)</span>
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" style="text-align: left;">
+1
+</th>
+<td style="text-align: left;">
+Intercept
+</td>
+<td style="text-align: left;">
+<span class="math inline">\(\alpha\)</span>
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+2
+</th>
+<td style="text-align: left;">
+Slope
+</td>
+<td style="text-align: left;">
+<span class="math inline">\(x^2\)</span>
+</td>
+</tr>
+</tbody>
+</table>
+<div id="html-sensitive-mathematical-operators" class="section level2">
+<h2>HTML-sensitive mathematical operators</h2>
+<p>Complete dollar-delimited mathematical cells receive narrow
+MathJax-aware handling. Literal <code>&lt;</code> and <code>&gt;</code>
+are converted to TeX operators, while an escaped ampersand is preserved.
+Ordinary non-mathematical text continues to be safely HTML-escaped.</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>problemData <span class="ot">=</span> <span class="fu">data.frame</span>(</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>  <span class="at">description =</span> <span class="fu">c</span>(<span class="st">&quot;Less than&quot;</span>, <span class="st">&quot;Greater than&quot;</span>, <span class="st">&quot;Ampersand&quot;</span>),</span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a>  <span class="at">expression =</span> <span class="fu">c</span>(<span class="st">&quot;$x &lt; y$&quot;</span>, <span class="st">&quot;$a &gt; b$&quot;</span>, <span class="st">&quot;$A </span><span class="sc">\\</span><span class="st">&amp; B$&quot;</span>),</span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a>  <span class="at">check.names =</span> <span class="cn">FALSE</span></span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a>)</span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a></span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a><span class="fu">xtra_table</span>(problemData)</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th scope="col">
+</th>
+<th scope="col">
+description
+</th>
+<th scope="col">
+expression
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" style="text-align: left;">
+1
+</th>
+<td style="text-align: left;">
+Less than
+</td>
+<td style="text-align: left;">
+<span class="math inline">\(x \lt{} y\)</span>
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+2
+</th>
+<td style="text-align: left;">
+Greater than
+</td>
+<td style="text-align: left;">
+<span class="math inline">\(a \gt{} b\)</span>
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+3
+</th>
+<td style="text-align: left;">
+Ampersand
+</td>
+<td style="text-align: left;">
+<span class="math inline">\(A \&amp; B\)</span>
+</td>
+</tr>
+</tbody>
+</table>
+<p>The implementation deliberately does not provide a general raw-HTML
+bypass. Only complete inline mathematical fragments receive this special
+treatment.</p>
+</div>
+</div>
+<div id="current-html-specific-limitations" class="section level1">
+<h1>Current HTML-specific limitations</h1>
+<p>The HTML renderer still does not attempt to reproduce floating
+placement, longtable pagination, sideways tables, LaTeX environments,
+fixed-width LaTeX column specifications, or raw LaTeX commands. CSS can
+provide width, responsive layout, vertical rules, and alternative rule
+presentation.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

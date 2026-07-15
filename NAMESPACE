@@ -88,3 +88,5 @@ S3method("print", "xtra_table_latex")
 S3method("print", "xtra_table_html")
 
 S3method("print", "xtra_table")
+export(set_html_column_specification)
+export(set_html_css)

@@ -6,7 +6,7 @@ output:
   rmarkdown::html_vignette:
     mathjax: default
 vignette: >
-  %\VignetteIndexEntry{xtra_table HTML Gallery}
+  %\VignetteIndexEntry{The xtra_table HTML Gallery}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -130,13 +130,19 @@ xtra_table(exponentData) |>
 
 ## Vertical rules
 
-Vertical rules are presentation rather than table semantics. Assigning a class
-to the table allows document CSS to add them without changing default output.
+The portable `l`, `c`, `r`, and `|` subset of a LaTeX tabular specification
+can be interpreted directly for HTML. Alignment becomes CSS `text-align`, and
+vertical bars become stable border classes whose appearance remains controlled
+by CSS.
 
 ```{r vertical-rules, results='asis'}
 xtra_table(sourceMatrix) |>
   format_digits(2) |>
-  set_html_table_attributes(c(class = "xtra-vertical-rules"))
+  set_html_column_specification("|l|c|") |>
+  set_html_css("
+    .xtra-rule-left { border-left: 2px solid #555; }
+    .xtra-rule-right { border-right: 2px solid #555; }
+  ")
 ```
 
 ## Horizontal rule positions and thickness
@@ -153,14 +159,23 @@ xtra_table(sourceMatrix) |>
 
 ## Overriding style defaults with custom CSS
 
-The existing `class` attribute is the intended hook. A separate R function for
-CSS would duplicate `set_html_table_attributes()` and would mix document-level
-presentation into the table renderer.
+`set_html_css()` accepts arbitrary CSS rather than attempting to provide one R
+function for every visual choice. A label or custom class can scope selectors
+to a single table. This example removes header shading and bold headings, adds
+alternating row shading, and highlights one cell.
 
 ```{r custom-css, results='asis'}
 xtra_table(alignmentData) |>
   format_digits(c(0, 2, 0)) |>
-  set_html_table_attributes(c(class = "xtra-compact"))
+  set_label("custom-presentation") |>
+  set_html_css("
+    #custom-presentation thead { background: transparent; }
+    #custom-presentation th { font-weight: normal; }
+    #custom-presentation tbody tr:nth-child(even) { background: #f3f3f3; }
+    #custom-presentation tbody tr:nth-child(2) td:nth-child(3) {
+      background: #fff1a8;
+    }
+  ")
 ```
 
 # Headings, captions, and labels
@@ -199,14 +214,14 @@ mathData = data.frame(
 xtra_table(mathData)
 ```
 
-## Confirmed escaping limitation
+## HTML-sensitive mathematical operators
 
-Literal `<`, `>`, and `&` inside MathJax-delimited table cells do not render
-correctly. The HTML renderer escapes them for safe ordinary HTML, after which
-Pandoc preserves the escaped entities inside the mathematical span. The
-browser then shows entity text rather than the intended operators.
+Complete dollar-delimited mathematical cells receive narrow MathJax-aware
+handling. Literal `<` and `>` are converted to TeX operators, while an escaped
+ampersand is preserved. Ordinary non-mathematical text continues to be safely
+HTML-escaped.
 
-```{r mathjax-escaping-limitation, results='asis'}
+```{r mathjax-sensitive-operators, results='asis'}
 problemData = data.frame(
   description = c("Less than", "Greater than", "Ampersand"),
   expression = c("$x < y$", "$a > b$", "$A \\& B$"),
@@ -216,9 +231,8 @@ problemData = data.frame(
 xtra_table(problemData)
 ```
 
-This is a characterised limitation. Stage 19.6 does not introduce a raw-HTML
-or MathJax-aware sanitiser bypass because that would require a separate safety
-and API design decision.
+The implementation deliberately does not provide a general raw-HTML bypass.
+Only complete inline mathematical fragments receive this special treatment.
 
 # Current HTML-specific limitations
 
