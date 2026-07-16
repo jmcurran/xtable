@@ -1,4 +1,6 @@
-1.8.9.037 (2026-07-15)
+1.8.9.045 (2026-07-16)
+
+* Stage 19.9 made HTML column specifications cover every displayed column, including row names, centred structured spanning headings explicitly, and documented compact alignment and display specifications in the HTML gallery.
 
 * Stage 19.8 aligned ordinary HTML column headings with the resolved column alignment used by their body cells, preserving centred spanning headings and CSS overrides.
 

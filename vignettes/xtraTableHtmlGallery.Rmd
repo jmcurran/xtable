@@ -103,6 +103,9 @@ xtra_table(alignmentData) |>
   set_alignment(c("left", "center", "right"))
 ```
 
+Compact specifications are also accepted, so the same alignment can be written
+as `set_alignment("lcr")`.
+
 ## Number of digits and display format
 
 ```{r digits, results='asis'}
@@ -114,6 +117,10 @@ xtra_table(alignmentData) |>
   set_display(c("string", "fixed", "string")) |>
   format_digits(c(0, 4, 0))
 ```
+
+Display formats have the same compact form. For example,
+`set_display("sfs")` is equivalent to
+`set_display(c("string", "fixed", "string"))`.
 
 ## Automatic exponent formatting
 
@@ -139,12 +146,14 @@ xtra_table(exponentData) |>
 The portable `l`, `c`, `r`, and `|` subset of a LaTeX tabular specification
 can be interpreted directly for HTML. Alignment becomes CSS `text-align`, and
 vertical bars become stable border classes whose appearance remains controlled
-by CSS.
+by CSS. As in an `xtable` LaTeX specification, the row-name column is a displayed
+column: when row names are included, the specification must therefore contain
+one extra alignment code for that column.
 
 ```{r vertical-rules, results='asis'}
 xtra_table(sourceMatrix) |>
   format_digits(2) |>
-  set_html_column_specification("|l|c|") |>
+  set_html_column_specification("|l|c|r|") |>
   set_html_css("
     .xtra-rule-left { border-left: 2px solid #555; }
     .xtra-rule-right { border-right: 2px solid #555; }

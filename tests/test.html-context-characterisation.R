@@ -293,7 +293,7 @@ assertContains(
 )
 assertContains(
   structuredHtml,
-  '<th scope=\"colgroup\" colspan="2">Group &lt;&amp;&gt;&quot;&#39;</th>',
+  '<th scope=\"colgroup\" colspan="2" style="text-align: center;">Group &lt;&amp;&gt;&quot;&#39;</th>',
   "xtra_table heading label and colspan"
 )
 assertContains(

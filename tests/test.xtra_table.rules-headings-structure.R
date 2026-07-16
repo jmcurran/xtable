@@ -19,7 +19,7 @@ stopifnot(
 html = render_html(structured)
 stopifnot(
   grepl("class=\"xtra-heading-row\"", html, fixed = TRUE),
-  grepl("scope=\"colgroup\" colspan=\"2\">Measurements", html, fixed = TRUE),
+  grepl("scope=\"colgroup\" colspan=\"2\" style=\"text-align: center;\">Measurements", html, fixed = TRUE),
   grepl("class=\"xtra-rotated\"", html, fixed = TRUE),
   grepl("class=\"xtra-rule-after\"", html, fixed = TRUE)
 )

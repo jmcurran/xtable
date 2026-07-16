@@ -577,11 +577,13 @@ xtra_table = function(
     (is.list(x$renderers$html$columnSpecification) &&
        identical(names(x$renderers$html$columnSpecification),
          c("alignment", "leftRules", "rightRule")) &&
-       length(x$renderers$html$columnSpecification$alignment) == ncol(x$data) &&
+       length(x$renderers$html$columnSpecification$alignment) ==
+         ncol(x$data) + as.integer(x$table$includeRowNames) &&
        all(x$renderers$html$columnSpecification$alignment %in% c("left", "center", "right")) &&
        is.integer(x$renderers$html$columnSpecification$leftRules) &&
        all(x$renderers$html$columnSpecification$leftRules >= 1L &
-         x$renderers$html$columnSpecification$leftRules <= ncol(x$data)) &&
+         x$renderers$html$columnSpecification$leftRules <=
+           ncol(x$data) + as.integer(x$table$includeRowNames)) &&
        is.logical(x$renderers$html$columnSpecification$rightRule) &&
        length(x$renderers$html$columnSpecification$rightRule) == 1L &&
        !is.na(x$renderers$html$columnSpecification$rightRule))
@@ -2124,10 +2126,12 @@ set_html_math_style_exponents = function(
 #' of LaTeX tabular column specifications for HTML output.
 #' @param x An \code{xtra_table} object.
 #' @param specification \code{NULL}, or one specification with one alignment
-#'   letter per data column and optional vertical bars.
+#'   letter per displayed column and optional vertical bars. When row names are
+#'   included, the first letter configures the row-name column.
 #' @return A modified \code{xtra_table} object.
 #' @examples
 #' xtra_table(data.frame(a = 1, b = 2, c = 3)) |>
+#'   omit_row_names() |>
 #'   set_html_column_specification("l|c|r")
 #' @export
 set_html_column_specification = function(x, specification = NULL) {
@@ -2139,8 +2143,16 @@ set_html_column_specification = function(x, specification = NULL) {
       !is.na(specification) && nzchar(specification) &&
       grepl("^\\|?[lcr](\\|?[lcr])*\\|?$", specification)
     codes = if (valid) strsplit(gsub("|", "", specification, fixed = TRUE), "", fixed = TRUE)[[1]] else character()
-    if (!valid || length(codes) != ncol(x$data)) {
-      stop("specification must contain one l, c, or r code per data column, with optional vertical bars.", call. = FALSE)
+    displayedColumns = ncol(x$data) + as.integer(x$table$includeRowNames)
+    if (!valid || length(codes) != displayedColumns) {
+      stop(
+        paste0(
+          "specification must contain one l, c, or r code per displayed ",
+          "column, including the row-name column when row names are shown, ",
+          "with optional vertical bars."
+        ),
+        call. = FALSE
+      )
     }
     pieces = strsplit(specification, "", fixed = TRUE)[[1]]
     codePositions = which(pieces %in% c("l", "c", "r"))
@@ -2266,8 +2278,11 @@ set_html_table_attributes = function(x, attributes = NULL) {
   for (row in rows) {
     result = c(result, "    <tr class=\"xtra-heading-row\">")
     for (i in seq_along(row$labels)) {
-      result = c(result, paste0("      <th scope=\"colgroup\" colspan=\"", row$spans[i], "\">",
-        .xtraEscapeHtmlText(row$labels[i]), "</th>"))
+      result = c(result, paste0(
+        "      <th scope=\"colgroup\" colspan=\"", row$spans[i],
+        "\" style=\"text-align: center;\">",
+        .xtraEscapeHtmlText(row$labels[i]), "</th>"
+      ))
     }
     result = c(result, "    </tr>")
   }
@@ -2358,10 +2373,10 @@ render_html = function(x) {
       if (x$table$includeRowNames) headings = c("", headings)
       lines = c(lines, "    <tr>")
       for (j in seq_along(headings)) {
-        dataColumn = j - as.integer(x$table$includeRowNames)
+        displayedColumn = j
         classes = character()
         if (x$table$rotateColumnNames) classes = c(classes, "xtra-rotated")
-        boundary = .xtraHtmlColumnClasses(x, dataColumn)
+        boundary = .xtraHtmlColumnClasses(x, displayedColumn)
         classes = c(classes, boundary)
         classText = if (length(classes) == 0L) "" else
           paste0(" class=\"", paste(classes, collapse = " "), "\"")
@@ -2389,20 +2404,20 @@ render_html = function(x) {
     lines = c(lines, paste0("    <tr", rowClass, ">"))
     for (j in seq_along(row)) {
       isRowHeading = j == 1L && x$table$includeRowNames
-      cellClass = if (isRowHeading && x$table$rotateRowNames) {
-        " class=\"xtra-rotated\""
-      } else {
-        ""
-      }
+      boundary = .xtraHtmlColumnClasses(x, j)
+      cellClasses = c(
+        if (isRowHeading && x$table$rotateRowNames) "xtra-rotated" else character(),
+        boundary
+      )
+      classText = if (length(cellClasses) == 0L) "" else
+        paste0(" class=\"", paste(cellClasses, collapse = " "), "\"")
       if (isRowHeading) {
         lines = c(lines, paste0(
-          "      <th scope=\"row\"", cellClass, " style=\"text-align: ",
+          "      <th scope=\"row\"", classText, " style=\"text-align: ",
           rowAlignment[j], ";\">", row[j], "</th>"
         ))
       } else {
-        dataColumn = j - as.integer(x$table$includeRowNames)
-        boundary = .xtraHtmlColumnClasses(x, dataColumn)
-        cellClasses = c(if (nzchar(cellClass)) "xtra-rotated" else character(), boundary)
+        cellClasses = boundary
         classText = if (length(cellClasses) == 0L) "" else
           paste0(" class=\"", paste(cellClasses, collapse = " "), "\"")
         lines = c(lines, paste0(
@@ -2423,7 +2438,7 @@ render_html = function(x) {
 
 #' Render HTML classes for a configured data-column boundary
 #' @param x A validated \code{xtra_table} object.
-#' @param column A data-column index.
+#' @param column A displayed-column index.
 #' @return An empty string or a class attribute fragment.
 #' @keywords internal
 .xtraHtmlColumnClasses = function(x, column) {
@@ -2436,7 +2451,8 @@ render_html = function(x) {
   if (column %in% specification$leftRules) {
     classes = c(classes, "xtra-rule-left")
   }
-  if (isTRUE(specification$rightRule) && column == ncol(x$data)) {
+  displayedColumns = ncol(x$data) + as.integer(x$table$includeRowNames)
+  if (isTRUE(specification$rightRule) && column == displayedColumns) {
     classes = c(classes, "xtra-rule-right")
   }
   ## Return
@@ -2474,7 +2490,7 @@ render_html = function(x) {
     )
   }
 
-  if (x$table$includeRowNames) {
+  if (x$table$includeRowNames && is.null(x$renderers$html$columnSpecification)) {
     alignment = c("left", alignment)
   }
 

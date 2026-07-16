@@ -659,6 +659,8 @@ change
 </tr>
 </tbody>
 </table>
+<p>Compact specifications are also accepted, so the same alignment can
+be written as <code>set_alignment(&quot;lcr&quot;)</code>.</p>
 </div>
 <div id="number-of-digits-and-display-format" class="section level2">
 <h2>Number of digits and display format</h2>
@@ -763,6 +765,9 @@ change
 </tr>
 </tbody>
 </table>
+<p>Display formats have the same compact form. For example,
+<code>set_display(&quot;sfs&quot;)</code> is equivalent to
+<code>set_display(c(&quot;string&quot;, &quot;fixed&quot;, &quot;string&quot;))</code>.</p>
 </div>
 <div id="automatic-exponent-formatting" class="section level2">
 <h2>Automatic exponent formatting</h2>
@@ -825,10 +830,13 @@ Large
 <code>|</code> subset of a LaTeX tabular specification can be
 interpreted directly for HTML. Alignment becomes CSS
 <code>text-align</code>, and vertical bars become stable border classes
-whose appearance remains controlled by CSS.</p>
+whose appearance remains controlled by CSS. As in an <code>xtable</code>
+LaTeX specification, the row-name column is a displayed column: when row
+names are included, the specification must therefore contain one extra
+alignment code for that column.</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">xtra_table</span>(sourceMatrix) <span class="sc">|&gt;</span></span>
 <span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>  <span class="fu">format_digits</span>(<span class="dv">2</span>) <span class="sc">|&gt;</span></span>
-<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>  <span class="fu">set_html_column_specification</span>(<span class="st">&quot;|l|c|&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>  <span class="fu">set_html_column_specification</span>(<span class="st">&quot;|l|c|r|&quot;</span>) <span class="sc">|&gt;</span></span>
 <span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>  <span class="fu">set_html_css</span>(<span class="st">&quot;</span></span>
 <span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="st">    .xtra-rule-left { border-left: 2px solid #555; }</span></span>
 <span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a><span class="st">    .xtra-rule-right { border-right: 2px solid #555; }</span></span>
@@ -840,47 +848,47 @@ whose appearance remains controlled by CSS.</p>
 <table>
 <thead>
 <tr>
-<th scope="col" style="text-align: left;">
-</th>
 <th scope="col" class="xtra-rule-left" style="text-align: left;">
+</th>
+<th scope="col" class="xtra-rule-left" style="text-align: center;">
 Estimate
 </th>
-<th scope="col" class="xtra-rule-left xtra-rule-right" style="text-align: center;">
+<th scope="col" class="xtra-rule-left xtra-rule-right" style="text-align: right;">
 Standard error
 </th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<th scope="row" style="text-align: left;">
+<th scope="row" class="xtra-rule-left" style="text-align: left;">
 Intercept
 </th>
-<td class="xtra-rule-left" style="text-align: left;">
+<td class="xtra-rule-left" style="text-align: center;">
 1.25
 </td>
-<td class="xtra-rule-left xtra-rule-right" style="text-align: center;">
+<td class="xtra-rule-left xtra-rule-right" style="text-align: right;">
 0.75
 </td>
 </tr>
 <tr>
-<th scope="row" style="text-align: left;">
+<th scope="row" class="xtra-rule-left" style="text-align: left;">
 Slope
 </th>
-<td class="xtra-rule-left" style="text-align: left;">
+<td class="xtra-rule-left" style="text-align: center;">
 2.11
 </td>
-<td class="xtra-rule-left xtra-rule-right" style="text-align: center;">
+<td class="xtra-rule-left xtra-rule-right" style="text-align: right;">
 0.32
 </td>
 </tr>
 <tr>
-<th scope="row" style="text-align: left;">
+<th scope="row" class="xtra-rule-left" style="text-align: left;">
 Residual
 </th>
-<td class="xtra-rule-left" style="text-align: left;">
+<td class="xtra-rule-left" style="text-align: center;">
 1.91
 </td>
-<td class="xtra-rule-left xtra-rule-right" style="text-align: center;">
+<td class="xtra-rule-left xtra-rule-right" style="text-align: right;">
 0.44
 </td>
 </tr>
@@ -1042,9 +1050,9 @@ Illustrative model summary
 </caption>
 <thead>
 <tr class="xtra-heading-row">
-<th scope="colgroup" colspan="1">
+<th scope="colgroup" colspan="1" style="text-align: center;">
 </th>
-<th scope="colgroup" colspan="2">
+<th scope="colgroup" colspan="2" style="text-align: center;">
 Model summary
 </th>
 </tr>

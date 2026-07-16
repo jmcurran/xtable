@@ -33,8 +33,13 @@ stopifnot(!grepl("xtra-rule-left", plainColumnHtml, fixed = TRUE))
 stopifnot(!grepl("xtra-rule-right", plainColumnHtml, fixed = TRUE))
 
 columnTable = xtra_table(data.frame(a = "left", b = "centre", c = 3)) |>
-  set_html_column_specification("|l|c|r|")
+  set_html_column_specification("|l|l|c|r|")
 columnHtml = unclass(render_html(columnTable))
+stopifnot(grepl(
+  'scope="row" class="xtra-rule-left" style="text-align: left;"',
+  columnHtml,
+  fixed = TRUE
+))
 stopifnot(grepl(
   'scope="col" class="xtra-rule-left" style="text-align: left;"',
   columnHtml,
@@ -69,8 +74,12 @@ captureError = function(expr) {
   tryCatch({ force(expr); NULL }, error = function(e) conditionMessage(e))
 }
 stopifnot(identical(
-  captureError(set_html_column_specification(xtra_table(data.frame(a = 1, b = 2)), "l|r|c")),
-  "specification must contain one l, c, or r code per data column, with optional vertical bars."
+  captureError(set_html_column_specification(xtra_table(data.frame(a = 1, b = 2)), "l|r")),
+  paste0(
+    "specification must contain one l, c, or r code per displayed column, ",
+    "including the row-name column when row names are shown, with optional ",
+    "vertical bars."
+  )
 ))
 stopifnot(identical(
   captureError(set_html_css(xtra_table(data.frame(a = 1)), "")),
