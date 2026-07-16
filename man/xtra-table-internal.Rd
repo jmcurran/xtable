@@ -6,12 +6,12 @@
 \alias{.xtraApplyMathStyleExponents}
 \alias{.xtraResolveLatexConfiguration}
 \alias{.xtraResolveLatexAlignment}
+\alias{.xtraFormatCells}
+\alias{.xtraFormatValue}
 \alias{.xtraFormatLatexCells}
-\alias{.xtraFormatLatexValue}
 \alias{.xtraEscapeLatex}
 \alias{.xtraResolveHtmlAlignment}
 \alias{.xtraFormatHtmlCells}
-\alias{.xtraFormatHtmlValue}
 \alias{.xtraEscapeHtml}
 \alias{.xtraSourceSpecification}
 \alias{.xtraAnovaSpecification}
@@ -36,7 +36,9 @@
 
 .xtraFormatLatexCells(x, config = .xtraResolveLatexConfiguration(x))
 
-.xtraFormatLatexValue(value, display, digits)
+.xtraFormatCells(x)
+
+.xtraFormatValue(value, display, digits)
 
 .xtraEscapeLatex(x)
 
@@ -44,7 +46,6 @@
 
 .xtraFormatHtmlCells(x)
 
-.xtraFormatHtmlValue(value, display, digits)
 
 .xtraEscapeHtml(x)
 }

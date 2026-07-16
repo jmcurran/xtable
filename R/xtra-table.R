@@ -2013,17 +2013,17 @@ print.xtra_table_html = function(x, ...) {
   alignment
 }
 
-#' Format xtra table cells for LaTeX
+#' Format xtra table cells independently of the renderer
 #'
-#' Applies renderer-independent display, digits, and missing-value state, then
-#' escapes the resulting values for ordinary LaTeX table use.
+#' Applies the shared display, digits, and missing-value state before any
+#' renderer-specific exponent conversion, sanitisation, or escaping.
 #'
 #' @param x A validated \code{xtra_table} object.
 #'
 #' @return A character matrix with one row and column per source-data cell.
 #'
 #' @keywords internal
-.xtraFormatLatexCells = function(x, config = .xtraResolveLatexConfiguration(x)) {
+.xtraFormatCells = function(x) {
   result = matrix("", nrow = nrow(x$data), ncol = ncol(x$data))
 
   for (j in seq_len(ncol(x$data))) {
@@ -2047,22 +2047,16 @@ print.xtra_table_html = function(x, ...) {
       rep(x$format$digits[j], length(column))
     }
 
-    formatted = vapply(
+    result[, j] = vapply(
       seq_along(column),
       function(i) {
         if (is.na(column[i])) {
           x$format$missingValue
         } else {
-          .xtraFormatLatexValue(column[i], display, digits[i])
+          .xtraFormatValue(column[i], display, digits[i])
         }
       },
       character(1)
-    )
-
-    result[, j] = .xtraApplyMathStyleExponents(
-      formatted,
-      config$mathStyleExponents,
-      config$sanitizeText
     )
   }
 
@@ -2070,7 +2064,7 @@ print.xtra_table_html = function(x, ...) {
   result
 }
 
-#' Format one xtra table value for LaTeX
+#' Format one xtra table value independently of the renderer
 #'
 #' @param value A single non-missing source value.
 #' @param display A validated renderer-independent display category.
@@ -2079,7 +2073,7 @@ print.xtra_table_html = function(x, ...) {
 #' @return A single unescaped character value.
 #'
 #' @keywords internal
-.xtraFormatLatexValue = function(value, display, digits) {
+.xtraFormatValue = function(value, display, digits) {
   if (display == "string") {
     result = as.character(value)
   } else if (display == "integer") {
@@ -2090,6 +2084,32 @@ print.xtra_table_html = function(x, ...) {
     result = formatC(as.numeric(value), format = "e", digits = digits)
   } else {
     result = formatC(as.numeric(value), format = "g", digits = digits)
+  }
+
+  ## Return
+  result
+}
+
+#' Format xtra table cells for LaTeX
+#'
+#' Applies renderer-specific exponent conversion and sanitisation to the shared
+#' raw formatted cell matrix.
+#'
+#' @param x A validated \code{xtra_table} object.
+#' @param config A resolved LaTeX renderer configuration.
+#'
+#' @return A character matrix with one row and column per source-data cell.
+#'
+#' @keywords internal
+.xtraFormatLatexCells = function(x, config = .xtraResolveLatexConfiguration(x)) {
+  result = .xtraFormatCells(x)
+
+  for (j in seq_len(ncol(result))) {
+    result[, j] = .xtraApplyMathStyleExponents(
+      result[, j],
+      config$mathStyleExponents,
+      config$sanitizeText
+    )
   }
 
   ## Return
@@ -2621,8 +2641,8 @@ render_html = function(x) {
 
 #' Format xtra table cells for HTML
 #'
-#' Applies renderer-independent display, digits, and missing-value state, then
-#' escapes the resulting values for ordinary HTML table use.
+#' Applies renderer-specific exponent conversion and escaping to the shared raw
+#' formatted cell matrix.
 #'
 #' @param x A validated \code{xtra_table} object.
 #'
@@ -2630,79 +2650,21 @@ render_html = function(x) {
 #'
 #' @keywords internal
 .xtraFormatHtmlCells = function(x) {
-  result = matrix("", nrow = nrow(x$data), ncol = ncol(x$data))
+  result = .xtraFormatCells(x)
+  exponentStyle = if (is.null(x$renderers$html$mathStyleExponents)) {
+    "off"
+  } else {
+    x$renderers$html$mathStyleExponents
+  }
 
-  for (j in seq_len(ncol(x$data))) {
-    column = x$data[[j]]
-    display = if (is.null(x$format$display)) {
-      if (is.integer(column)) {
-        "integer"
-      } else if (is.numeric(column)) {
-        "fixed"
-      } else {
-        "string"
-      }
-    } else {
-      x$format$display[j]
-    }
-    digits = if (is.null(x$format$digits)) {
-      rep(2L, length(column))
-    } else if (is.matrix(x$format$digits)) {
-      x$format$digits[, j]
-    } else {
-      rep(x$format$digits[j], length(column))
-    }
-
-    formatted = vapply(
-      seq_along(column),
-      function(i) {
-        if (is.na(column[i])) {
-          x$format$missingValue
-        } else {
-          .xtraFormatHtmlValue(column[i], display, digits[i])
-        }
-      },
-      character(1)
-    )
-
-    exponentStyle = if (is.null(x$renderers$html$mathStyleExponents)) {
-      "off"
-    } else {
-      x$renderers$html$mathStyleExponents
-    }
+  for (j in seq_len(ncol(result))) {
+    formatted = result[, j]
     if (identical(exponentStyle, "UTF-8")) {
       formatted = .xtraApplyMathStyleExponents(
         formatted, "UTF-8", identity
       )
     }
-
     result[, j] = .xtraEscapeHtmlText(formatted)
-  }
-
-  ## Return
-  result
-}
-
-#' Format one xtra table value for HTML
-#'
-#' @param value A single non-missing source value.
-#' @param display A validated renderer-independent display category.
-#' @param digits A validated non-negative integer.
-#'
-#' @return A single unescaped character value.
-#'
-#' @keywords internal
-.xtraFormatHtmlValue = function(value, display, digits) {
-  if (display == "string") {
-    result = as.character(value)
-  } else if (display == "integer") {
-    result = formatC(as.numeric(value), format = "d")
-  } else if (display == "fixed") {
-    result = formatC(as.numeric(value), format = "f", digits = digits)
-  } else if (display == "exponential") {
-    result = formatC(as.numeric(value), format = "e", digits = digits)
-  } else {
-    result = formatC(as.numeric(value), format = "g", digits = digits)
   }
 
   ## Return
