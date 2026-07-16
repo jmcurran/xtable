@@ -32,7 +32,8 @@ stopifnot(
       rules = list(positions = c(-1L, 0L, nrow(sourceData)), style = "standard"),
       rotateRowNames = FALSE,
       rotateColumnNames = FALSE,
-      headingRows = list()
+      headingRows = list(),
+      notes = list()
     )
   ),
   identical(

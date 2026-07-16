@@ -32,7 +32,7 @@
 #' The initial object has the following defaults:
 #'
 #' \itemize{
-#'   \item no caption or label;
+#'   \item no caption, label, or table notes;
 #'   \item row and column names included;
 #'   \item no explicit alignment, digits, or display formats;
 #'   \item an empty string for missing values; and
@@ -75,7 +75,8 @@ xtra_table = function(
         rules = specification$table$rules,
         rotateRowNames = FALSE,
         rotateColumnNames = FALSE,
-        headingRows = specification$table$headingRows
+        headingRows = specification$table$headingRows,
+        notes = list()
       ),
       format = list(
         alignment = specification$alignment,
@@ -490,7 +491,7 @@ xtra_table = function(
     identical(
       names(x$table),
       c("caption", "label", "includeRowNames", "includeColumnNames", "rules",
-        "rotateRowNames", "rotateColumnNames", "headingRows")
+        "rotateRowNames", "rotateColumnNames", "headingRows", "notes")
     ) &&
     (is.null(x$table$caption) ||
        (is.character(x$table$caption) &&
@@ -518,7 +519,9 @@ xtra_table = function(
     !is.na(x$table$rotateColumnNames) &&
     is.list(x$table$headingRows) &&
     all(vapply(x$table$headingRows, .xtraValidHeadingRow, logical(1),
-      columnCount = ncol(x$data) + as.integer(x$table$includeRowNames)))
+      columnCount = ncol(x$data) + as.integer(x$table$includeRowNames))) &&
+    is.list(x$table$notes) &&
+    all(vapply(x$table$notes, .xtraValidTableNote, logical(1)))
 
   mathematicalColumnNames = attr(x, "mathematicalColumnNames", exact = TRUE)
   validMathematicalColumnNames = is.null(mathematicalColumnNames) ||
@@ -618,6 +621,32 @@ xtra_table = function(
   invisible(x)
 }
 
+
+#' Validate one table-note record
+#'
+#' @param note A prospective table-note record.
+#'
+#' @return A single logical value.
+#'
+#' @keywords internal
+.xtraValidTableNote = function(note) {
+  valid = is.list(note) &&
+    identical(names(note), c("text", "marker", "position")) &&
+    is.character(note$text) &&
+    length(note$text) == 1L &&
+    !is.na(note$text) &&
+    nzchar(note$text) &&
+    (is.null(note$marker) ||
+       (is.character(note$marker) &&
+          length(note$marker) == 1L &&
+          !is.na(note$marker) &&
+          nzchar(note$marker))) &&
+    identical(note$position, "below")
+
+  ## Return
+  valid
+}
+
 #' Set an xtra table caption
 #'
 #' Sets renderer-independent caption metadata on an \code{xtra_table} object.
@@ -651,6 +680,60 @@ set_caption = function(x, caption) {
   }
 
   x$table["caption"] = list(caption)
+
+  ## Return
+  x
+}
+
+
+#' Add a table-level note
+#'
+#' Appends a renderer-independent note beneath an \code{xtra_table}. Notes are
+#' stored semantically and are rendered safely by both the LaTeX and HTML
+#' renderers. Multiple notes retain their insertion order.
+#'
+#' @param x An \code{xtra_table} object.
+#' @param text A single non-missing, non-empty character value.
+#' @param marker An optional single non-missing, non-empty character value
+#'   displayed before the note text.
+#'
+#' @return A modified \code{xtra_table} object. The input object is not modified
+#'   in place.
+#'
+#' @examples
+#' data = data.frame(term = c("Intercept", "Slope"))
+#'
+#' table = xtra_table(data) |>
+#'   add_table_note("Standard errors are shown in parentheses.") |>
+#'   add_table_note("Results are preliminary.", marker = "*")
+#'
+#' table$table$notes
+#'
+#' @export
+add_table_note = function(x, text, marker = NULL) {
+  .xtraValidateObject(x)
+
+  if (!is.character(text) || length(text) != 1L || is.na(text) ||
+      !nzchar(text)) {
+    stop(
+      "text must be a non-missing, non-empty character value.",
+      call. = FALSE
+    )
+  }
+  if (!is.null(marker) &&
+      (!is.character(marker) || length(marker) != 1L || is.na(marker) ||
+         !nzchar(marker))) {
+    stop(
+      "marker must be NULL or a non-missing, non-empty character value.",
+      call. = FALSE
+    )
+  }
+
+  x$table$notes[[length(x$table$notes) + 1L]] = list(
+    text = text,
+    marker = marker,
+    position = "below"
+  )
 
   ## Return
   x
@@ -1718,6 +1801,32 @@ add_heading_row = function(x, labels, spans, position = c("before", "after")) {
   defaults
 }
 
+#' Render configured table notes as LaTeX
+#'
+#' @param x A validated \code{xtra_table} object.
+#' @param config Resolved LaTeX renderer configuration.
+#'
+#' @return A character vector containing zero or more note lines.
+#'
+#' @keywords internal
+.xtraLatexTableNotes = function(x, config) {
+  lines = character()
+  for (note in x$table$notes) {
+    marker = if (is.null(note$marker)) {
+      ""
+    } else {
+      paste0("\\textsuperscript{", config$sanitizeText(note$marker), "} ")
+    }
+    lines = c(
+      lines,
+      paste0("{\\footnotesize ", marker, config$sanitizeText(note$text), "\\par}")
+    )
+  }
+
+  ## Return
+  lines
+}
+
 #' Render an xtra table as LaTeX
 #'
 #' Renders a validated \code{xtra_table} object as a deterministic LaTeX table
@@ -1868,6 +1977,7 @@ render_latex = function(x) {
   if (!isLongtable && !is.null(x$table$label) && config$captionPosition == "bottom") {
     lines = c(lines, paste0("\\label{", config$sanitizeText(x$table$label), "}"))
   }
+  lines = c(lines, .xtraLatexTableNotes(x, config))
   if (hasTableCommands) {
     lines = c(lines, "\\endgroup")
   }
@@ -2448,6 +2558,40 @@ set_html_table_attributes = function(x, attributes = NULL) {
   result
 }
 
+#' Render configured table notes as HTML
+#'
+#' @param x A validated \code{xtra_table} object.
+#'
+#' @return A character vector containing structured note elements.
+#'
+#' @keywords internal
+.xtraHtmlTableNotes = function(x) {
+  lines = character()
+  for (note in x$table$notes) {
+    marker = if (is.null(note$marker)) {
+      ""
+    } else {
+      paste0(
+        "<span class=\"xtra-table-note-marker\">",
+        .xtraEscapeHtmlText(note$marker),
+        "</span> "
+      )
+    }
+    lines = c(
+      lines,
+      paste0(
+        "    <div class=\"xtra-table-note\">", marker,
+        "<span class=\"xtra-table-note-text\">",
+        .xtraEscapeHtmlText(note$text),
+        "</span></div>"
+      )
+    )
+  }
+
+  ## Return
+  lines
+}
+
 #' Render an xtra table as HTML
 #'
 #' Renders a validated \code{xtra_table} object as a deterministic HTML table
@@ -2517,10 +2661,15 @@ render_html = function(x) {
         tableTag, fixed = TRUE)
     }
   }
+  hasNotes = length(x$table$notes) > 0L
   lines = if (is.null(x$renderers$html$css)) {
-    tableTag
+    if (hasNotes) c("<div class=\"xtra-table-container\">", tableTag) else tableTag
   } else {
-    c("<style>", x$renderers$html$css, "</style>", tableTag)
+    c(
+      "<style>", x$renderers$html$css, "</style>",
+      if (hasNotes) "<div class=\"xtra-table-container\">" else character(),
+      tableTag
+    )
   }
   if (!is.null(x$table$caption)) lines = c(lines, paste0("  <caption>", .xtraEscapeHtml(x$table$caption), "</caption>"))
 
@@ -2587,6 +2736,15 @@ render_html = function(x) {
     lines = c(lines, "    </tr>")
   }
   lines = c(lines, "  </tbody>", "</table>")
+  if (hasNotes) {
+    lines = c(
+      lines,
+      "  <div class=\"xtra-table-notes xtra-table-notes-below\">",
+      .xtraHtmlTableNotes(x),
+      "  </div>",
+      "</div>"
+    )
+  }
   ## Return
   structure(
     paste(lines, collapse = "\n"),

@@ -38,7 +38,7 @@ univariate periods with missing values.
 
 The initial object has the following defaults:
 \itemize{
-  \item no caption or label;
+  \item no caption, label, or table notes;
   \item row and column names included;
   \item no explicit alignment, digits, or display formats;
   \item an empty string for missing values; and

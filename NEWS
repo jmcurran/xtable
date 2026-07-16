@@ -1,3 +1,9 @@
+1.8-9.065 (2026-07-17)
+
+  * Stage 21.1 added ordered renderer-independent table-level notes with
+    optional user-supplied markers, safe LaTeX and HTML rendering, and
+    defined one-time placement beneath longtable output.
+
 1.8-9.063 (2026-07-16)
 
   * Stage 20.4 extracted renderer-independent semantic alignment resolution
