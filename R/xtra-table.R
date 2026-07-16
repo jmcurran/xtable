@@ -641,7 +641,10 @@ xtra_table = function(
           length(note$marker) == 1L &&
           !is.na(note$marker) &&
           nzchar(note$marker))) &&
-    identical(note$position, "below")
+    is.character(note$position) &&
+    length(note$position) == 1L &&
+    !is.na(note$position) &&
+    note$position %in% c("below", "above")
 
   ## Return
   valid
@@ -688,14 +691,15 @@ set_caption = function(x, caption) {
 
 #' Add a table-level note
 #'
-#' Appends a renderer-independent note beneath an \code{xtra_table}. Notes are
-#' stored semantically and are rendered safely by both the LaTeX and HTML
-#' renderers. Multiple notes retain their insertion order.
+#' Appends a renderer-independent note above or below an \code{xtra_table}.
+#' Notes are stored semantically and are rendered safely by both the LaTeX and
+#' HTML renderers. Multiple notes at each position retain their insertion order.
 #'
 #' @param x An \code{xtra_table} object.
 #' @param text A single non-missing, non-empty character value.
 #' @param marker An optional single non-missing, non-empty character value
 #'   displayed before the note text.
+#' @param position Whether the note is rendered below or above the table.
 #'
 #' @return A modified \code{xtra_table} object. The input object is not modified
 #'   in place.
@@ -704,13 +708,18 @@ set_caption = function(x, caption) {
 #' data = data.frame(term = c("Intercept", "Slope"))
 #'
 #' table = xtra_table(data) |>
+#'   add_table_note("Regression estimates", position = "above") |>
 #'   add_table_note("Standard errors are shown in parentheses.") |>
 #'   add_table_note("Results are preliminary.", marker = "*")
 #'
 #' table$table$notes
 #'
 #' @export
-add_table_note = function(x, text, marker = NULL) {
+add_table_note = function(
+    x,
+    text,
+    marker = NULL,
+    position = c("below", "above")) {
   .xtraValidateObject(x)
 
   if (!is.character(text) || length(text) != 1L || is.na(text) ||
@@ -729,10 +738,12 @@ add_table_note = function(x, text, marker = NULL) {
     )
   }
 
+  position = match.arg(position)
+
   x$table$notes[[length(x$table$notes) + 1L]] = list(
     text = text,
     marker = marker,
-    position = "below"
+    position = position
   )
 
   ## Return
@@ -1805,13 +1816,17 @@ add_heading_row = function(x, labels, spans, position = c("before", "after")) {
 #'
 #' @param x A validated \code{xtra_table} object.
 #' @param config Resolved LaTeX renderer configuration.
+#' @param position Note position to render.
 #'
 #' @return A character vector containing zero or more note lines.
 #'
 #' @keywords internal
-.xtraLatexTableNotes = function(x, config) {
+.xtraLatexTableNotes = function(x, config, position) {
+  notes = x$table$notes[vapply(x$table$notes, function(note) {
+    identical(note$position, position)
+  }, logical(1))]
   lines = character()
-  for (note in x$table$notes) {
+  for (note in notes) {
     marker = if (is.null(note$marker)) {
       ""
     } else {
@@ -1903,6 +1918,8 @@ render_latex = function(x) {
     lines = c(lines, paste0("\\label{", config$sanitizeText(x$table$label), "}"))
   }
 
+  lines = c(lines, .xtraLatexTableNotes(x, config, "above"))
+
   if (!is.null(config$scalebox)) {
     lines = c(lines, paste0("\\scalebox{", config$scalebox, "}{"))
   }
@@ -1977,7 +1994,7 @@ render_latex = function(x) {
   if (!isLongtable && !is.null(x$table$label) && config$captionPosition == "bottom") {
     lines = c(lines, paste0("\\label{", config$sanitizeText(x$table$label), "}"))
   }
-  lines = c(lines, .xtraLatexTableNotes(x, config))
+  lines = c(lines, .xtraLatexTableNotes(x, config, "below"))
   if (hasTableCommands) {
     lines = c(lines, "\\endgroup")
   }
@@ -2561,13 +2578,17 @@ set_html_table_attributes = function(x, attributes = NULL) {
 #' Render configured table notes as HTML
 #'
 #' @param x A validated \code{xtra_table} object.
+#' @param position Note position to render.
 #'
 #' @return A character vector containing structured note elements.
 #'
 #' @keywords internal
-.xtraHtmlTableNotes = function(x) {
+.xtraHtmlTableNotes = function(x, position) {
+  notes = x$table$notes[vapply(x$table$notes, function(note) {
+    identical(note$position, position)
+  }, logical(1))]
   lines = character()
-  for (note in x$table$notes) {
+  for (note in notes) {
     marker = if (is.null(note$marker)) {
       ""
     } else {
@@ -2671,6 +2692,21 @@ render_html = function(x) {
       tableTag
     )
   }
+  if (hasNotes) {
+    aboveNotes = .xtraHtmlTableNotes(x, "above")
+    if (length(aboveNotes) > 0L) {
+      tablePosition = match(tableTag, lines, nomatch = 0L)
+      lines = append(
+        lines,
+        c(
+          "  <div class=\"xtra-table-notes xtra-table-notes-above\">",
+          aboveNotes,
+          "  </div>"
+        ),
+        after = tablePosition - 1L
+      )
+    }
+  }
   if (!is.null(x$table$caption)) lines = c(lines, paste0("  <caption>", .xtraEscapeHtml(x$table$caption), "</caption>"))
 
   if (x$table$includeColumnNames || length(x$table$headingRows) > 0L) {
@@ -2737,13 +2773,16 @@ render_html = function(x) {
   }
   lines = c(lines, "  </tbody>", "</table>")
   if (hasNotes) {
-    lines = c(
-      lines,
-      "  <div class=\"xtra-table-notes xtra-table-notes-below\">",
-      .xtraHtmlTableNotes(x),
-      "  </div>",
-      "</div>"
-    )
+    belowNotes = .xtraHtmlTableNotes(x, "below")
+    if (length(belowNotes) > 0L) {
+      lines = c(
+        lines,
+        "  <div class=\"xtra-table-notes xtra-table-notes-below\">",
+        belowNotes,
+        "  </div>"
+      )
+    }
+    lines = c(lines, "</div>")
   }
   ## Return
   structure(

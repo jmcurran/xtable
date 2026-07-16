@@ -1,4 +1,9 @@
-1.8-9.065 (2026-07-17)
+1.8-9.069 (2026-07-17)
+
+  * Stage 21.2 added above-table notes to the renderer-independent note
+    interface while preserving ordered below-table notes and unchanged output
+    for tables without notes.
+
 
   * Stage 21.1 added ordered renderer-independent table-level notes with
     optional user-supplied markers, safe LaTeX and HTML rendering, and

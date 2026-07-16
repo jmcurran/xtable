@@ -10,6 +10,8 @@ sourceData = data.frame(
 
 original = xtra_table(sourceData)
 configured = original |>
+  add_table_note("Context & scope.", position = "above") |>
+  add_table_note("Second <context>.", marker = "a", position = "above") |>
   add_table_note("Standard errors & confidence limits.") |>
   add_table_note("Preliminary <result>.", marker = "*")
 
@@ -18,6 +20,16 @@ stopifnot(
   identical(
     configured$table$notes,
     list(
+      list(
+        text = "Context & scope.",
+        marker = NULL,
+        position = "above"
+      ),
+      list(
+        text = "Second <context>.",
+        marker = "a",
+        position = "above"
+      ),
       list(
         text = "Standard errors & confidence limits.",
         marker = NULL,
@@ -37,6 +49,8 @@ expectedLatex = paste(
   c(
     "\\begin{table}",
     "\\centering",
+    "{\\footnotesize Context \\& scope.\\par}",
+    "{\\footnotesize \\textsuperscript{a} Second $<$context$>$.\\par}",
     "\\begin{tabular}{llr}",
     "  \\hline",
     paste0("   & term & estimate", rowEnd),
@@ -56,6 +70,10 @@ stopifnot(identical(unclass(render_latex(configured)), expectedLatex))
 expectedHtml = paste(
   c(
     "<div class=\"xtra-table-container\">",
+    "  <div class=\"xtra-table-notes xtra-table-notes-above\">",
+    "    <div class=\"xtra-table-note\"><span class=\"xtra-table-note-text\">Context &amp; scope.</span></div>",
+    "    <div class=\"xtra-table-note\"><span class=\"xtra-table-note-marker\">a</span> <span class=\"xtra-table-note-text\">Second &lt;context&gt;.</span></div>",
+    "  </div>",
     "<table>",
     "  <thead>",
     "    <tr>",
@@ -83,16 +101,34 @@ expectedHtml = paste(
 
 stopifnot(identical(unclass(render_html(configured)), expectedHtml))
 
+aboveOnly = original |>
+  add_table_note("Above only", position = "above")
+stopifnot(
+  !grepl("xtra-table-notes-below", unclass(render_html(aboveOnly)), fixed = TRUE),
+  grepl("xtra-table-notes-above", unclass(render_html(aboveOnly)), fixed = TRUE)
+)
+
 longtable = configured |>
   set_latex_tabular_environment("longtable")
 longtableLatex = unclass(render_latex(longtable))
 stopifnot(
   grepl(
+    paste(
+      "{\\footnotesize Context \\& scope.\\par}",
+      "{\\footnotesize \\textsuperscript{a} Second $<$context$>$.\\par}",
+      "\\begin{longtable}",
+      sep = "\n"
+    ),
+    longtableLatex,
+    fixed = TRUE
+  ),
+  grepl(
     "\\end{longtable}\n{\\footnotesize Standard errors",
     longtableLatex,
     fixed = TRUE
   ),
-  length(gregexpr("Standard errors", longtableLatex, fixed = TRUE)[[1]]) == 1L
+  length(strsplit(longtableLatex, "Context \\& scope", fixed = TRUE)[[1]]) - 1L == 1L,
+  length(strsplit(longtableLatex, "Standard errors", fixed = TRUE)[[1]]) - 1L == 1L
 )
 
 stopifnot(
@@ -138,6 +174,21 @@ stopifnot(all(
   markerErrors ==
     "marker must be NULL or a non-missing, non-empty character value."
 ))
+
+invalidPosition = list("left", "", c("above", "below"), NA_character_)
+positionErrors = vapply(
+  invalidPosition,
+  function(value) captureError(
+    add_table_note(original, "Note", position = value)
+  ),
+  character(1)
+)
+stopifnot(
+  grepl("should be one of", positionErrors[1], fixed = TRUE),
+  grepl("should be one of", positionErrors[2], fixed = TRUE),
+  grepl("must be of length 1", positionErrors[3], fixed = TRUE),
+  nzchar(positionErrors[4])
+)
 
 malformed = original
 malformed$table$notes = list(list(text = "Note"))
