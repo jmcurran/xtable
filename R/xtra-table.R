@@ -1018,6 +1018,39 @@ format_digits = function(x, digits) {
   x
 }
 
+#' Set a renderer-independent column specification
+#'
+#' Configures the portable \code{l}, \code{c}, \code{r}, and \code{|} subset
+#' of LaTeX tabular column specifications for both the LaTeX and HTML
+#' renderers. Use \code{set_latex_alignment()} when a LaTeX-only specification
+#' requires constructs outside this portable subset.
+#'
+#' @param x An \code{xtra_table} object.
+#' @param specification \code{NULL}, or one specification with one alignment
+#'   letter per displayed column and optional vertical bars. When row names are
+#'   included, the first letter configures the row-name column.
+#'
+#' @return A modified \code{xtra_table} object. The input object is not modified
+#'   in place.
+#'
+#' @examples
+#' table = xtra_table(data.frame(a = 1, b = 2, c = 3)) |>
+#'   omit_row_names() |>
+#'   set_column_specification("l|c|r")
+#'
+#' render_latex(table)
+#' render_html(table)
+#'
+#' @export
+set_column_specification = function(x, specification = NULL) {
+  .xtraValidateObject(x)
+  x = set_html_column_specification(x, specification)
+  x = set_latex_alignment(x, specification)
+
+  ## Return
+  x
+}
+
 #' Set xtra table display formats
 #'
 #' Sets renderer-independent display-format instructions for the data columns
