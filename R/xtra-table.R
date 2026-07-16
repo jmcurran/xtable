@@ -1972,17 +1972,18 @@ print.xtra_table_html = function(x, ...) {
   headings
 }
 
-#' Resolve LaTeX alignment for an xtra table
+#' Resolve renderer-independent alignment for an xtra table
 #'
-#' Maps renderer-independent alignment state to a complete LaTeX tabular
-#' alignment vector, including the optional row-name column.
+#' Resolves explicit or inferred semantic alignment to a complete displayed
+#' column vector, including the optional row-name column.
 #'
 #' @param x A validated \code{xtra_table} object.
 #'
-#' @return A character vector of LaTeX alignment codes.
+#' @return A character vector containing \code{"left"}, \code{"center"},
+#'   or \code{"right"} for every displayed column.
 #'
 #' @keywords internal
-.xtraResolveLatexAlignment = function(x) {
+.xtraResolveAlignment = function(x) {
   alignment = x$format$alignment
 
   if (is.null(alignment)) {
@@ -1999,18 +2000,36 @@ print.xtra_table_html = function(x, ...) {
     )
   }
 
-  alignment = c(left = "l", center = "c", right = "r")[alignment]
-  unname(alignment) -> alignment
-
   if (x$table$includeRowNames) {
-    rowNameAlignment = attr(x$format$alignment, "rowNameAlignment", exact = TRUE)
-    if (is.null(rowNameAlignment)) rowNameAlignment = "left"
-    rowNameCode = c(left = "l", center = "c", right = "r")[[rowNameAlignment]]
-    alignment = c(rowNameCode, alignment)
+    rowNameAlignment = attr(
+      x$format$alignment,
+      "rowNameAlignment",
+      exact = TRUE
+    )
+    if (is.null(rowNameAlignment)) {
+      rowNameAlignment = "left"
+    }
+    alignment = c(rowNameAlignment, alignment)
   }
 
   ## Return
-  alignment
+  unname(alignment)
+}
+
+#' Resolve LaTeX alignment for an xtra table
+#'
+#' Maps renderer-independent semantic alignment to LaTeX tabular codes.
+#'
+#' @param x A validated \code{xtra_table} object.
+#'
+#' @return A character vector of LaTeX alignment codes.
+#'
+#' @keywords internal
+.xtraResolveLatexAlignment = function(x) {
+  codes = c(left = "l", center = "c", right = "r")
+
+  ## Return
+  unname(codes[.xtraResolveAlignment(x)])
 }
 
 #' Format xtra table cells independently of the renderer
@@ -2609,30 +2628,10 @@ render_html = function(x) {
 #'
 #' @keywords internal
 .xtraResolveHtmlAlignment = function(x) {
-  alignment = if (is.null(x$renderers$html$columnSpecification)) {
-    x$format$alignment
+  if (is.null(x$renderers$html$columnSpecification)) {
+    alignment = .xtraResolveAlignment(x)
   } else {
-    x$renderers$html$columnSpecification$alignment
-  }
-
-  if (is.null(alignment)) {
-    alignment = vapply(
-      x$data,
-      function(column) {
-        if (is.numeric(column) || is.logical(column)) {
-          "right"
-        } else {
-          "left"
-        }
-      },
-      character(1)
-    )
-  }
-
-  if (x$table$includeRowNames && is.null(x$renderers$html$columnSpecification)) {
-    rowNameAlignment = attr(x$format$alignment, "rowNameAlignment", exact = TRUE)
-    if (is.null(rowNameAlignment)) rowNameAlignment = "left"
-    alignment = c(rowNameAlignment, alignment)
+    alignment = x$renderers$html$columnSpecification$alignment
   }
 
   ## Return

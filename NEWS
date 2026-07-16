@@ -1,3 +1,8 @@
+1.8-9.063 (2026-07-16)
+
+  * Stage 20.4 extracted renderer-independent semantic alignment resolution
+    while retaining LaTeX code mapping and HTML column-specification overrides.
+
 1.8-9.061 (2026-07-16)
 
   * Stage 20.3 extracted renderer-independent cell and value formatting while
