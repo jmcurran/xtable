@@ -2292,9 +2292,10 @@ set_html_table_attributes = function(x, attributes = NULL) {
 #' table state, applies alignment, digits, display, and missing-value settings,
 #' and emits caption and label metadata when present. Column headings are
 #' emitted as scoped column headers, structured spanning headings as column
-#' groups, and included row names as scoped row headers. Cell alignment is
-#' emitted with CSS \code{text-align} declarations rather than obsolete HTML
-#' \code{align} attributes.
+#' groups, and included row names as scoped row headers. Ordinary column
+#' headings and body cells share the resolved column alignment, emitted with
+#' CSS \code{text-align} declarations rather than obsolete HTML \code{align}
+#' attributes. Structured spanning headings remain centred by default.
 #'
 #' Structured attributes for the opening table element may be configured with
 #' \code{set_html_table_attributes()}. Attribute names are validated and values
@@ -2364,8 +2365,11 @@ render_html = function(x) {
         classes = c(classes, boundary)
         classText = if (length(classes) == 0L) "" else
           paste0(" class=\"", paste(classes, collapse = " "), "\"")
-        lines = c(lines, paste0("      <th scope=\"col\"", classText, ">",
-          .xtraEscapeHtmlText(headings[j]), "</th>"))
+        lines = c(lines, paste0(
+          "      <th scope=\"col\"", classText,
+          " style=\"text-align: ", alignment[j], ";\">",
+          .xtraEscapeHtmlText(headings[j]), "</th>"
+        ))
       }
       lines = c(lines, "    </tr>")
     }

@@ -11,6 +11,7 @@ requiredText = c(
   "mathjax: default",
   "sourceMatrix = matrix(",
   "Column alignment",
+  "Ordinary column headings use the same resolved alignment",
   "set_alignment(c(\"left\", \"center\", \"right\"))",
   "Number of digits and display format",
   "format_digits(c(0, 1, 0))",

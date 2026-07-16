@@ -385,21 +385,21 @@ gallery.</p>
 <table>
 <thead>
 <tr>
-<th scope="col">
+<th scope="col" style="text-align: left;">
 </th>
-<th scope="col">
+<th scope="col" style="text-align: right;">
 grade
 </th>
-<th scope="col">
+<th scope="col" style="text-align: left;">
 sex
 </th>
-<th scope="col">
+<th scope="col" style="text-align: left;">
 disadvg
 </th>
-<th scope="col">
+<th scope="col" style="text-align: left;">
 ethnicty
 </th>
-<th scope="col">
+<th scope="col" style="text-align: right;">
 tlimth
 </th>
 </tr>
@@ -547,12 +547,12 @@ data-frame example.</p>
 <table>
 <thead>
 <tr>
-<th scope="col">
+<th scope="col" style="text-align: left;">
 </th>
-<th scope="col">
+<th scope="col" style="text-align: right;">
 Estimate
 </th>
-<th scope="col">
+<th scope="col" style="text-align: right;">
 Standard error
 </th>
 </tr>
@@ -599,6 +599,11 @@ Residual
 <h1>Formatting</h1>
 <div id="column-alignment" class="section level2">
 <h2>Column alignment</h2>
+<p>Ordinary column headings use the same resolved alignment as their
+data columns. This follows the effective <code>xtable</code> alignment:
+character columns are left aligned and numeric columns are right aligned
+unless <code>set_alignment()</code> or an HTML column specification
+overrides that default. Structured spanning headings remain centred.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>alignmentData <span class="ot">=</span> <span class="fu">data.frame</span>(</span>
 <span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>  <span class="at">term =</span> <span class="fu">c</span>(<span class="st">&quot;Intercept&quot;</span>, <span class="st">&quot;Slope&quot;</span>),</span>
 <span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>  <span class="at">estimate =</span> <span class="fu">c</span>(<span class="fl">1.254</span>, <span class="fl">0.748</span>),</span>
@@ -610,15 +615,15 @@ Residual
 <table>
 <thead>
 <tr>
-<th scope="col">
+<th scope="col" style="text-align: left;">
 </th>
-<th scope="col">
+<th scope="col" style="text-align: left;">
 term
 </th>
-<th scope="col">
+<th scope="col" style="text-align: center;">
 estimate
 </th>
-<th scope="col">
+<th scope="col" style="text-align: right;">
 note
 </th>
 </tr>
@@ -663,15 +668,15 @@ change
 <table>
 <thead>
 <tr>
-<th scope="col">
+<th scope="col" style="text-align: left;">
 </th>
-<th scope="col">
+<th scope="col" style="text-align: left;">
 term
 </th>
-<th scope="col">
+<th scope="col" style="text-align: right;">
 estimate
 </th>
-<th scope="col">
+<th scope="col" style="text-align: left;">
 note
 </th>
 </tr>
@@ -714,15 +719,15 @@ change
 <table>
 <thead>
 <tr>
-<th scope="col">
+<th scope="col" style="text-align: left;">
 </th>
-<th scope="col">
+<th scope="col" style="text-align: left;">
 term
 </th>
-<th scope="col">
+<th scope="col" style="text-align: right;">
 estimate
 </th>
-<th scope="col">
+<th scope="col" style="text-align: left;">
 note
 </th>
 </tr>
@@ -775,12 +780,12 @@ Unicode superscripts without relying on MathJax inside table cells.</p>
 <table>
 <thead>
 <tr>
-<th scope="col">
+<th scope="col" style="text-align: left;">
 </th>
-<th scope="col">
+<th scope="col" style="text-align: left;">
 quantity
 </th>
-<th scope="col">
+<th scope="col" style="text-align: right;">
 value
 </th>
 </tr>
@@ -835,12 +840,12 @@ whose appearance remains controlled by CSS.</p>
 <table>
 <thead>
 <tr>
-<th scope="col">
+<th scope="col" style="text-align: left;">
 </th>
-<th scope="col" class="xtra-rule-left">
+<th scope="col" class="xtra-rule-left" style="text-align: left;">
 Estimate
 </th>
-<th scope="col" class="xtra-rule-left xtra-rule-right">
+<th scope="col" class="xtra-rule-left xtra-rule-right" style="text-align: center;">
 Standard error
 </th>
 </tr>
@@ -894,12 +899,12 @@ style.</p>
 <table class="xtra-rule-top xtra-rule-heading-bottom xtra-rules-booktabs xtra-custom-rules">
 <thead>
 <tr>
-<th scope="col">
+<th scope="col" style="text-align: left;">
 </th>
-<th scope="col">
+<th scope="col" style="text-align: right;">
 Estimate
 </th>
-<th scope="col">
+<th scope="col" style="text-align: right;">
 Standard error
 </th>
 </tr>
@@ -970,15 +975,15 @@ background: #fff1a8;
 <table id="custom-presentation">
 <thead>
 <tr>
-<th scope="col">
+<th scope="col" style="text-align: left;">
 </th>
-<th scope="col">
+<th scope="col" style="text-align: left;">
 term
 </th>
-<th scope="col">
+<th scope="col" style="text-align: right;">
 estimate
 </th>
-<th scope="col">
+<th scope="col" style="text-align: left;">
 note
 </th>
 </tr>
@@ -1044,12 +1049,12 @@ Model summary
 </th>
 </tr>
 <tr>
-<th scope="col">
+<th scope="col" style="text-align: left;">
 </th>
-<th scope="col">
+<th scope="col" style="text-align: right;">
 Estimate
 </th>
-<th scope="col">
+<th scope="col" style="text-align: right;">
 Standard error
 </th>
 </tr>
@@ -1106,12 +1111,12 @@ characters also work:</p>
 <table>
 <thead>
 <tr>
-<th scope="col">
+<th scope="col" style="text-align: left;">
 </th>
-<th scope="col">
+<th scope="col" style="text-align: left;">
 term
 </th>
-<th scope="col">
+<th scope="col" style="text-align: left;">
 <span class="math inline">\(\hat{\beta}\)</span>
 </th>
 </tr>
@@ -1157,12 +1162,12 @@ Ordinary non-mathematical text continues to be safely HTML-escaped.</p>
 <table>
 <thead>
 <tr>
-<th scope="col">
+<th scope="col" style="text-align: left;">
 </th>
-<th scope="col">
+<th scope="col" style="text-align: left;">
 description
 </th>
-<th scope="col">
+<th scope="col" style="text-align: left;">
 expression
 </th>
 </tr>

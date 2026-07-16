@@ -1,4 +1,6 @@
-1.8.9.032 (2026-07-15)
+1.8.9.037 (2026-07-15)
+
+* Stage 19.8 aligned ordinary HTML column headings with the resolved column alignment used by their body cells, preserving centred spanning headings and CSS overrides.
 
 * Removed an unqualified `tail()` call from the HTML column-specification parser.
   * Stage 19.2 added semantic column and row header scopes to the

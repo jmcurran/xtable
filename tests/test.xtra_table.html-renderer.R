@@ -22,9 +22,9 @@ expected = paste(
     "  <caption>Regression &amp; results</caption>",
     "  <thead>",
     "    <tr>",
-    "      <th scope=\"col\"></th>",
-    "      <th scope=\"col\">term</th>",
-    "      <th scope=\"col\">estimate</th>",
+    "      <th scope=\"col\" style=\"text-align: left;\"></th>",
+    "      <th scope=\"col\" style=\"text-align: left;\">term</th>",
+    "      <th scope=\"col\" style=\"text-align: right;\">estimate</th>",
     "    </tr>",
     "  </thead>",
     "  <tbody>",
@@ -58,10 +58,10 @@ defaultExpected = paste(
     "<table>",
     "  <thead>",
     "    <tr>",
-    "      <th scope=\"col\"></th>",
-    "      <th scope=\"col\">name</th>",
-    "      <th scope=\"col\">count</th>",
-    "      <th scope=\"col\">value</th>",
+    "      <th scope=\"col\" style=\"text-align: left;\"></th>",
+    "      <th scope=\"col\" style=\"text-align: left;\">name</th>",
+    "      <th scope=\"col\" style=\"text-align: right;\">count</th>",
+    "      <th scope=\"col\" style=\"text-align: right;\">value</th>",
     "    </tr>",
     "  </thead>",
     "  <tbody>",
@@ -84,6 +84,30 @@ defaultExpected = paste(
 )
 
 stopifnot(identical(unclass(render_html(xtra_table(defaultData))), defaultExpected))
+
+explicitAlignment = xtra_table(data.frame(
+  term = "Intercept",
+  estimate = 1.25,
+  note = "baseline"
+)) |>
+  set_alignment(c("left", "center", "right"))
+
+explicitHtml = unclass(render_html(explicitAlignment))
+stopifnot(grepl(
+  '<th scope="col" style="text-align: left;">term</th>',
+  explicitHtml,
+  fixed = TRUE
+))
+stopifnot(grepl(
+  '<th scope="col" style="text-align: center;">estimate</th>',
+  explicitHtml,
+  fixed = TRUE
+))
+stopifnot(grepl(
+  '<th scope="col" style="text-align: right;">note</th>',
+  explicitHtml,
+  fixed = TRUE
+))
 
 captureError = function(expr) {
   tryCatch(

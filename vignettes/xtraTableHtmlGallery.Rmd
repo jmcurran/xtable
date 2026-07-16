@@ -86,6 +86,12 @@ xtra_table(sourceMatrix) |>
 
 ## Column alignment
 
+Ordinary column headings use the same resolved alignment as their data columns.
+This follows the effective `xtable` alignment: character columns are left
+aligned and numeric columns are right aligned unless `set_alignment()` or an
+HTML column specification overrides that default. Structured spanning headings
+remain centred.
+
 ```{r alignment, results='asis'}
 alignmentData = data.frame(
   term = c("Intercept", "Slope"),

@@ -35,8 +35,21 @@ stopifnot(!grepl("xtra-rule-right", plainColumnHtml, fixed = TRUE))
 columnTable = xtra_table(data.frame(a = "left", b = "centre", c = 3)) |>
   set_html_column_specification("|l|c|r|")
 columnHtml = unclass(render_html(columnTable))
-stopifnot(grepl('scope="col" class="xtra-rule-left"', columnHtml, fixed = TRUE))
-stopifnot(grepl('scope="col" class="xtra-rule-left xtra-rule-right"', columnHtml, fixed = TRUE))
+stopifnot(grepl(
+  'scope="col" class="xtra-rule-left" style="text-align: left;"',
+  columnHtml,
+  fixed = TRUE
+))
+stopifnot(grepl(
+  'scope="col" class="xtra-rule-left xtra-rule-right" style="text-align: right;"',
+  columnHtml,
+  fixed = TRUE
+))
+stopifnot(grepl(
+  'scope="col" class="xtra-rule-left" style="text-align: center;"',
+  columnHtml,
+  fixed = TRUE
+))
 stopifnot(grepl('class="xtra-rule-left" style="text-align: center;"', columnHtml, fixed = TRUE))
 stopifnot(grepl('class="xtra-rule-left xtra-rule-right" style="text-align: right;"', columnHtml, fixed = TRUE))
 

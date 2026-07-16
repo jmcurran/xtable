@@ -199,7 +199,7 @@ assertContains(
 )
 assertContains(
   xtraHtml,
-  "<th scope=\"col\">heading &lt;&amp;&gt;&quot;&#39;</th>",
+  "<th scope=\"col\" style=\"text-align: left;\">heading &lt;&amp;&gt;&quot;&#39;</th>",
   "xtra_table escaped column heading"
 )
 assertContains(
@@ -218,7 +218,7 @@ assertContains(xtraHtml, "<td style=\"text-align: right;\">-Inf</td>", "xtra_tab
 
 ## Current semantics: ordinary headings and row names use scoped th elements,
 ## and cell alignment uses CSS rather than obsolete HTML align attributes.
-assertContains(xtraHtml, "<th scope=\"col\"></th>", "xtra_table empty corner heading")
+assertContains(xtraHtml, "<th scope=\"col\" style=\"text-align: left;\"></th>", "xtra_table empty corner heading")
 assertContains(xtraHtml, "<th scope=\"row\" style=\"text-align: left;\">row", "xtra_table row names as row headers")
 assertContains(xtraHtml, "scope=\"col\"", "xtra_table column-header scopes")
 assertContains(xtraHtml, " style=\"text-align: ", "xtra_table CSS alignment present")
@@ -236,9 +236,9 @@ zeroRowExpected = paste(
     "<table>",
     "  <thead>",
     "    <tr>",
-    "      <th scope=\"col\"></th>",
-    "      <th scope=\"col\">text</th>",
-    "      <th scope=\"col\">value</th>",
+    "      <th scope=\"col\" style=\"text-align: left;\"></th>",
+    "      <th scope=\"col\" style=\"text-align: left;\">text</th>",
+    "      <th scope=\"col\" style=\"text-align: right;\">value</th>",
     "    </tr>",
     "  </thead>",
     "  <tbody>",
@@ -260,7 +260,7 @@ zeroColumnExpected = paste(
     "<table>",
     "  <thead>",
     "    <tr>",
-    "      <th scope=\"col\"></th>",
+    "      <th scope=\"col\" style=\"text-align: left;\"></th>",
     "    </tr>",
     "  </thead>",
     "  <tbody>",
@@ -298,7 +298,7 @@ assertContains(
 )
 assertContains(
   structuredHtml,
-  '<th scope=\"col\" class="xtra-rotated">A</th>',
+  '<th scope=\"col\" class="xtra-rotated" style="text-align: right;">A</th>',
   "xtra_table rotated column heading"
 )
 assertContains(
