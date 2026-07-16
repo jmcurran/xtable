@@ -1402,6 +1402,32 @@ set_latex_sanitizers = function(x, text = .xtraEscapeLatex,
   x
 }
 
+#' Configure renderer-independent exponent formatting
+#'
+#' Configures the portable exponent styles supported by both the LaTeX and
+#' HTML renderers. The setting is stored for both renderers so that the same
+#' table object can be rendered reproducibly in either format.
+#'
+#' @param x An \code{xtra_table} object.
+#' @param style Either \code{"off"} or \code{"UTF-8"}.
+#' @return A modified \code{xtra_table} object.
+#' @examples
+#' table = xtra_table(data.frame(value = c(1.2e-5, 3.4e6))) |>
+#'   set_display("exponential") |>
+#'   set_math_style_exponents("UTF-8")
+#' cat(render_latex(table))
+#' cat(render_html(table))
+#' @export
+set_math_style_exponents = function(x, style = c("off", "UTF-8")) {
+  .xtraValidateObject(x)
+  style = match.arg(style)
+  x = set_latex_math_style_exponents(x, style)
+  x = set_html_math_style_exponents(x, style)
+
+  ## Return
+  x
+}
+
 #' @rdname set_latex_sanitizers
 #' @export
 set_latex_math_style_exponents = function(

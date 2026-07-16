@@ -1,3 +1,9 @@
+1.8-9.056 (2026-07-16)
+
+  * Stage 20.1 added set_math_style_exponents() as a renderer-independent
+    interface for the portable off and UTF-8 exponent styles while retaining
+    the existing backend-specific setters.
+
 1.8-9.55 (2026-07-16)
 
   * Stage 19.9 added xtable-compatible displayed-column specifications, centred structured headings, and restored statistical-model examples in the HTML gallery.
