@@ -1,47 +1,9 @@
-1.8.9.045 (2026-07-16)
+1.8-9.55 (2026-07-16)
 
-* Stage 19.9 made HTML column specifications cover every displayed column, including row names, centred structured spanning headings explicitly, and documented compact alignment and display specifications in the HTML gallery.
+  * Stage 19.9 added xtable-compatible displayed-column specifications, centred structured headings, and restored statistical-model examples in the HTML gallery.
 
-* Stage 19.8 aligned ordinary HTML column headings with the resolved column alignment used by their body cells, preserving centred spanning headings and CSS overrides.
+  * Stage 19.9 repair releases preserved scalar recycling, updated affected characterisation tests, and corrected the targeted HTML vignette workflow.
 
-* Removed an unqualified `tail()` call from the HTML column-specification parser.
-  * Stage 19.2 added semantic column and row header scopes to the
-    xtra_table HTML renderer while preserving historical xtable HTML
-    output and deferring CSS-based alignment to a later stage.
-
-  * Cleaned the tools directory by retaining reusable parameterised and
-    workflow utilities, moving permanent NEWS coverage into the test
-    suite, and removing obsolete stage-bound structural checkers.
-
-
-  * Stage 19.2.1 corrected a stale HTML context characterisation
-    expectation so semantic xtra_table row headers are expected as
-    <th scope="row"> elements rather than ordinary table cells.
-
-  * Stage 19.2.2 relocated permanent NEWS and tools-layout assertions
-    to source-tree validation scripts so R CMD check does not run them
-    from an installed-package test directory without NEWS or tools/.
-
-  * Stage 19.2.3 repaired staging of relocated source-tree assertions
-    by staging tracked changes beneath tests/ and tools/ without naming
-    deleted top-level test files as literal pathspecs.
-
-  * Stage 19.3 replaced obsolete align attributes in the xtra_table HTML
-    renderer with CSS text-align declarations while preserving resolved
-    alignment, semantic table structure, and historical xtable HTML output.
-
-  * Stage 19.4 added validated structured attributes for the opening
-    xtra_table HTML table element, with escaped values and table ids
-    remaining under set_label().
-
-  * Stage 19.5 added a compact MathJax-enabled HTML companion gallery to audit representative xtra_table output, mathematical headings and cells, HTML escaping, and intentionally LaTeX-only features.
-
-  * Stage 19.6 corrected and expanded the HTML companion gallery, added CSS rule hooks and UTF-8 exponent formatting, and documented the MathJax escaping limitation for HTML-sensitive characters.
-
-
-  * Stage 19.7 added MathJax-aware HTML table content, portable l/c/r/| column specifications, stable CSS hooks, and table-scoped custom CSS.
-
-  * Stage 19.7.9 aligned the HTML vignette title metadata and added rendered HTML and extracted R sources under inst/doc.
 1.8-9.9001 (2026-07-14)
 
   * Renamed permanent tests and maintenance checks for the behaviour they

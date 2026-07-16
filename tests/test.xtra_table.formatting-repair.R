@@ -21,30 +21,40 @@ captureError = function(expr) {
   )
 }
 
+rowInclusiveAlignment = set_alignment(
+  original,
+  c("left", "right", "center")
+)
+rowInclusiveDisplay = set_display(
+  original,
+  c("string", "fixed", "general")
+)
+compactRowInclusiveAlignment = set_alignment(original, "rrr")
+
 stopifnot(
   identical(
-    captureError(set_alignment(original, c("left", "right", "center"))),
-    paste0(
-      "alignment must be NULL or a character vector of length one or ",
-      "the number of data columns, containing only left, center, or right."
-    )
+    as.character(rowInclusiveAlignment$format$alignment),
+    c("right", "center")
   ),
   identical(
-    captureError(set_display(original, c("string", "fixed", "general"))),
-    paste0(
-      "display must be NULL or a character vector of length one or the ",
-      "number of data columns, containing only string, integer, fixed, ",
-      "exponential, or general."
-    )
+    attr(rowInclusiveAlignment$format$alignment, "rowNameAlignment"),
+    "left"
+  ),
+  identical(
+    rowInclusiveDisplay$format$display,
+    c("fixed", "general")
+  ),
+  identical(
+    as.character(compactRowInclusiveAlignment$format$alignment),
+    c("right", "right")
+  ),
+  identical(
+    attr(compactRowInclusiveAlignment$format$alignment, "rowNameAlignment"),
+    "right"
   ),
   grepl(
     "unsupported specification",
     captureError(set_alignment(original, "r{2}")),
-    fixed = TRUE
-  ),
-  grepl(
-    "one value per data column",
-    captureError(set_alignment(original, "rrr")),
     fixed = TRUE
   )
 )

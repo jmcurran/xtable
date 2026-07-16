@@ -82,6 +82,91 @@ xtra_table(sourceMatrix) |>
   format_digits(3)
 ```
 
+# Statistical model examples
+
+The HTML gallery retains the principal statistical-source examples from the
+original `xtable` gallery.
+
+## Analysis of variance
+
+```{r model-aov, results='asis'}
+fm1 = aov(tlimth ~ sex + ethnicty + grade + disadvg, data = tli)
+xtra_table(fm1)
+```
+
+## Linear model
+
+```{r model-lm, results='asis'}
+fm2 = lm(tlimth ~ sex * ethnicty, data = tli)
+xtra_table(fm2)
+```
+
+### Analysis-of-variance tables
+
+```{r model-lm-anova, results='asis'}
+xtra_table(anova(fm2))
+
+fm2b = lm(tlimth ~ ethnicty, data = tli)
+xtra_table(anova(fm2b, fm2))
+```
+
+
+### Analysis-of-variance list
+
+```{r model-aov-list, results='asis'}
+Block = gl(8, 4)
+A = factor(rep(c(0, 1), 16))
+B = factor(c(
+  0, 0, 1, 1, 0, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 0,
+  0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1
+))
+C = factor(c(
+  0, 1, 1, 0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 1,
+  0, 1, 0, 1, 1, 0, 1, 0, 0, 0, 1, 1, 1, 1, 0, 0
+))
+Yield = c(
+  101, 373, 398, 291, 312, 106, 265, 450,
+  106, 306, 324, 449, 272, 89, 407, 338,
+  87, 324, 279, 471, 323, 128, 423, 334,
+  131, 103, 445, 437, 324, 361, 302, 272
+)
+aovData = data.frame(Block, A, B, C, Yield)
+oldContrasts = getOption("contrasts")
+options(contrasts = c("contr.helmert", "contr.poly"))
+fit = aov(Yield ~ A * B * C + Error(Block), data = aovData)
+xtra_table(fit)
+options(contrasts = oldContrasts)
+```
+
+## Generalised linear model
+
+```{r model-glm, results='asis'}
+fm3 = glm(disadvg ~ ethnicty * grade, data = tli, family = binomial)
+xtra_table(fm3)
+xtra_table(anova(fm3))
+```
+
+## Principal components
+
+```{r model-prcomp, results='asis'}
+pr1 = prcomp(USArrests)
+xtra_table(pr1)
+xtra_table(summary(pr1))
+```
+
+## Time series
+
+```{r model-time-series, results='asis'}
+set.seed(1)
+tempTs = ts(
+  cumsum(1 + round(rnorm(100), 0)),
+  start = c(1954, 7),
+  frequency = 12
+)
+xtra_table(tempTs) |>
+  format_digits(0)
+```
+
 # Formatting
 
 ## Column alignment
@@ -100,27 +185,29 @@ alignmentData = data.frame(
 )
 
 xtra_table(alignmentData) |>
-  set_alignment(c("left", "center", "right"))
+  set_alignment(c("right", "left", "center", "right"))
 ```
 
-Compact specifications are also accepted, so the same alignment can be written
-as `set_alignment("lcr")`.
+Compact specifications are also accepted, so the same alignment, including the leading row-name-column code, can be written
+as `set_alignment("rlcr")`.
 
 ## Number of digits and display format
 
 ```{r digits, results='asis'}
 xtra_table(alignmentData) |>
-  set_display(c("string", "fixed", "string")) |>
-  format_digits(c(0, 1, 0))
+  set_display(c("string", "string", "fixed", "string")) |>
+  format_digits(c(0, 0, 1, 0))
 
 xtra_table(alignmentData) |>
-  set_display(c("string", "fixed", "string")) |>
-  format_digits(c(0, 4, 0))
+  set_display(c("string", "string", "fixed", "string")) |>
+  format_digits(c(0, 0, 4, 0))
 ```
 
 Display formats have the same compact form. For example,
-`set_display("sfs")` is equivalent to
-`set_display(c("string", "fixed", "string"))`.
+`set_display("ssfs")` is equivalent to
+`set_display(c("string", "string", "fixed", "string"))`. The first
+entry is the row-name-column placeholder. Likewise, explicit digit vectors
+may begin with the conventional zero for that column.
 
 ## Automatic exponent formatting
 
@@ -134,8 +221,8 @@ exponentData = data.frame(
 )
 
 xtra_table(exponentData) |>
-  set_display(c("string", "exponential")) |>
-  format_digits(c(0, 2)) |>
+  set_display(c("string", "string", "exponential")) |>
+  format_digits(c(0, 0, 2)) |>
   set_html_math_style_exponents("UTF-8")
 ```
 
@@ -181,7 +268,7 @@ alternating row shading, and highlights one cell.
 
 ```{r custom-css, results='asis'}
 xtra_table(alignmentData) |>
-  format_digits(c(0, 2, 0)) |>
+  format_digits(c(0, 0, 2, 0)) |>
   set_label("custom-presentation") |>
   set_html_css("
     #custom-presentation thead { background: transparent; }

@@ -855,7 +855,7 @@ omit_col_names = omit_column_names
 
 #' Set xtra table column alignment
 #'
-#' Sets renderer-independent alignment instructions for the data columns of an
+#' Sets renderer-independent alignment instructions for the displayed columns of an
 #' \code{xtra_table} object. With no \code{alignment} argument, alignment is
 #' inferred using the historical \code{xalign()} rules. Explicit specifications
 #' may use full names, compact \code{l}, \code{c}, and \code{r} codes, or a
@@ -865,7 +865,9 @@ omit_col_names = omit_column_names
 #' @param alignment Missing for automatic inference; \code{NULL} to clear the
 #'   setting; or a character specification. A scalar full name or one-letter
 #'   code is recycled. A compact string and \code{"*{n}{code}"} form must
-#'   expand to the number of data columns.
+#'   expand to the number of displayed columns when row names are included; the
+#'   leading value controls the row-name column. Data-column-only specifications
+#'   remain accepted for compatibility.
 #'
 #' @return A modified \code{xtra_table} object. The input object is not modified
 #'   in place.
@@ -890,7 +892,11 @@ set_alignment = function(x, alignment) {
     validFullNames = is.character(alignment) && length(alignment) > 0L &&
       !anyNA(alignment) && all(alignment %in% allowedAlignment)
 
-    if (validFullNames && !(length(alignment) %in% c(1L, ncol(x$data)))) {
+    validAlignmentLengths = c(1L, ncol(x$data))
+    if (x$table$includeRowNames) {
+      validAlignmentLengths = c(validAlignmentLengths, ncol(x$data) + 1L)
+    }
+    if (validFullNames && !(length(alignment) %in% validAlignmentLengths)) {
       stop(
         paste0(
           "alignment must be NULL or a character vector of length one or ",
@@ -908,12 +914,31 @@ set_alignment = function(x, alignment) {
         call. = FALSE
       )
     }
+    displayedCount = ncol(x$data) + as.integer(x$table$includeRowNames)
+    displayedCompact = length(alignment) == 1L && grepl(
+      paste0("^[lcr]{", displayedCount, "}$"),
+      alignment
+    )
+    displayedRepetition = length(alignment) == 1L && grepl(
+      paste0("^\\*\\{", displayedCount, "\\}\\{[lcr]\\}$"),
+      alignment
+    )
+    requestedCount = if (x$table$includeRowNames && (
+      length(alignment) == displayedCount ||
+      displayedCompact ||
+      displayedRepetition
+    )) displayedCount else ncol(x$data)
     alignment = .xtraExpandCompactSpecification(
       alignment,
-      ncol(x$data),
+      requestedCount,
       c(l = "left", c = "center", r = "right"),
       "alignment"
     )
+    if (x$table$includeRowNames && length(alignment) == displayedCount) {
+      rowNameAlignment = alignment[[1L]]
+      alignment = alignment[-1L]
+      attr(alignment, "rowNameAlignment") = rowNameAlignment
+    }
   }
 
   x$format["alignment"] = list(alignment)
@@ -924,15 +949,17 @@ set_alignment = function(x, alignment) {
 
 #' Set xtra table digits
 #'
-#' Sets renderer-independent digit instructions for the data columns of an
-#' \code{xtra_table} object. With no \code{digits} argument, digits are inferred
+#' Sets renderer-independent digit instructions for an \code{xtra_table}
+#' object. With no \code{digits} argument, digits are inferred
 #' using the historical \code{xdigits()} rules.
 #'
 #' @param x An \code{xtra_table} object.
 #' @param digits Missing for automatic inference; \code{NULL} to clear the
 #'   setting; a non-negative integer vector of length one or the number of data
-#'   columns; or a non-negative integer matrix matching the data. A scalar is
-#'   recycled across all data columns.
+#'   columns; when row names are included, an xtable-compatible vector may contain
+#'   one additional leading value for the row-name column (normally zero); or a
+#'   non-negative integer matrix matching the data. A scalar is recycled across
+#'   all data columns.
 #'
 #' @return A modified \code{xtra_table} object. The input object is not modified
 #'   in place.
@@ -958,7 +985,10 @@ format_digits = function(x, digits) {
     validShape = if (is.matrix(digits)) {
       identical(dim(digits), dim(x$data))
     } else {
-      length(digits) %in% c(1L, ncol(x$data))
+      length(digits) %in% c(
+        1L, ncol(x$data),
+        ncol(x$data) + as.integer(x$table$includeRowNames)
+      )
     }
 
     if (!validValues || !validShape) {
@@ -974,7 +1004,11 @@ format_digits = function(x, digits) {
     if (is.matrix(digits)) {
       storage.mode(digits) = "integer"
     } else {
-      digits = rep(as.integer(digits), length.out = ncol(x$data))
+      digits = as.integer(digits)
+      if (x$table$includeRowNames && length(digits) == ncol(x$data) + 1L) {
+        digits = digits[-1L]
+      }
+      digits = rep(digits, length.out = ncol(x$data))
     }
   }
 
@@ -996,7 +1030,9 @@ format_digits = function(x, digits) {
 #' @param display Missing for automatic inference; \code{NULL} to clear the
 #'   setting; or a character specification. A scalar full name or one-letter
 #'   code is recycled. A compact string and \code{"*{n}{code}"} form must
-#'   expand to the number of data columns.
+#'   expand to the number of displayed columns when row names are included; the
+#'   leading value is the row-name-column placeholder. Data-column-only
+#'   specifications remain accepted for compatibility.
 #'
 #' @return A modified \code{xtra_table} object. The input object is not modified
 #'   in place.
@@ -1026,7 +1062,11 @@ set_display = function(x, display) {
     validFullNames = is.character(display) && length(display) > 0L &&
       !anyNA(display) && all(display %in% allowedDisplay)
 
-    if (validFullNames && !(length(display) %in% c(1L, ncol(x$data)))) {
+    validDisplayLengths = c(1L, ncol(x$data))
+    if (x$table$includeRowNames) {
+      validDisplayLengths = c(validDisplayLengths, ncol(x$data) + 1L)
+    }
+    if (validFullNames && !(length(display) %in% validDisplayLengths)) {
       stop(
         paste0(
           "display must be NULL or a character vector of length one or the ",
@@ -1062,12 +1102,29 @@ set_display = function(x, display) {
       )
     }
 
+    displayedCount = ncol(x$data) + as.integer(x$table$includeRowNames)
+    displayedCompact = length(display) == 1L && grepl(
+      paste0("^[sdfeg]{", displayedCount, "}$"),
+      display
+    )
+    displayedRepetition = length(display) == 1L && grepl(
+      paste0("^\\*\\{", displayedCount, "\\}\\{[sdfeg]\\}$"),
+      display
+    )
+    requestedCount = if (x$table$includeRowNames && (
+      length(display) == displayedCount ||
+      displayedCompact ||
+      displayedRepetition
+    )) displayedCount else ncol(x$data)
     display = .xtraExpandCompactSpecification(
       display,
-      ncol(x$data),
+      requestedCount,
       displayCodes,
       "display"
     )
+    if (x$table$includeRowNames && length(display) == displayedCount) {
+      display = display[-1L]
+    }
   }
 
   x$format["display"] = list(display)
@@ -1887,7 +1944,10 @@ print.xtra_table_html = function(x, ...) {
   unname(alignment) -> alignment
 
   if (x$table$includeRowNames) {
-    alignment = c("l", alignment)
+    rowNameAlignment = attr(x$format$alignment, "rowNameAlignment", exact = TRUE)
+    if (is.null(rowNameAlignment)) rowNameAlignment = "left"
+    rowNameCode = c(left = "l", center = "c", right = "r")[[rowNameAlignment]]
+    alignment = c(rowNameCode, alignment)
   }
 
   ## Return
@@ -2491,7 +2551,9 @@ render_html = function(x) {
   }
 
   if (x$table$includeRowNames && is.null(x$renderers$html$columnSpecification)) {
-    alignment = c("left", alignment)
+    rowNameAlignment = attr(x$format$alignment, "rowNameAlignment", exact = TRUE)
+    if (is.null(rowNameAlignment)) rowNameAlignment = "left"
+    alignment = c(rowNameAlignment, alignment)
   }
 
   ## Return
