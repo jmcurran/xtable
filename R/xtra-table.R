@@ -73,6 +73,7 @@ xtra_table = function(
         includeRowNames = specification$table$includeRowNames,
         includeColumnNames = specification$table$includeColumnNames,
         columnLabels = NULL,
+        rowNameLabel = NULL,
         rules = specification$table$rules,
         rotateRowNames = FALSE,
         rotateColumnNames = FALSE,
@@ -492,7 +493,7 @@ xtra_table = function(
     identical(
       names(x$table),
       c("caption", "label", "includeRowNames", "includeColumnNames",
-        "columnLabels", "rules", "rotateRowNames", "rotateColumnNames",
+        "columnLabels", "rowNameLabel", "rules", "rotateRowNames", "rotateColumnNames",
         "headingRows", "notes")
     ) &&
     (is.null(x$table$caption) ||
@@ -514,6 +515,10 @@ xtra_table = function(
           length(x$table$columnLabels) == ncol(x$data) &&
           !anyNA(x$table$columnLabels) &&
           is.null(names(x$table$columnLabels)))) &&
+    (is.null(x$table$rowNameLabel) ||
+       (is.character(x$table$rowNameLabel) &&
+          length(x$table$rowNameLabel) == 1L &&
+          !is.na(x$table$rowNameLabel))) &&
     is.list(x$table$rules) &&
     identical(names(x$table$rules), c("positions", "style")) &&
     is.integer(x$table$rules$positions) &&
@@ -993,6 +998,78 @@ set_column_labels = function(x, labels) {
 
   ## Return
   x
+}
+
+
+#' Set the xtra table row-name column display label
+#'
+#' Sets an optional renderer-independent heading for the row-name column without
+#' changing the row names stored in the table data. The label is displayed only
+#' when both row names and ordinary column headings are included.
+#'
+#' @param x An \code{xtra_table} object.
+#' @param label \code{NULL} to retain the blank row-name heading cell, or one
+#'   non-missing character value to display in that cell.
+#'
+#' @return A modified \code{xtra_table} object. The input object and its row
+#'   names are not modified in place.
+#'
+#' @details
+#' Complete inline mathematical fragments delimited by \code{$...$} or
+#' \code{\\(...\\)} are preserved by both renderers. Other labels are escaped
+#' as ordinary text by the selected renderer.
+#'
+#' @examples
+#' data = data.frame(
+#'   estimate = c(1.25, 0.75),
+#'   row.names = c("Intercept", "Slope")
+#' )
+#'
+#' table = xtra_table(data) |>
+#'   set_row_name_label("Model term")
+#'
+#' rownames(table$data)
+#' table$table$rowNameLabel
+#'
+#' @export
+set_row_name_label = function(x, label) {
+  .xtraValidateObject(x)
+
+  if (is.null(label)) {
+    x$table["rowNameLabel"] = list(NULL)
+
+    ## Return
+    return(x)
+  }
+  if (!is.character(label) || length(label) != 1L || is.na(label)) {
+    stop("label must be NULL or one non-missing character value.", call. = FALSE)
+  }
+
+  x$table$rowNameLabel = unname(label)
+  .xtraValidateObject(x)
+
+  ## Return
+  x
+}
+
+#' Format the xtra table row-name column label for LaTeX
+#'
+#' @param x A validated \code{xtra_table} object.
+#' @param config Resolved LaTeX renderer configuration.
+#'
+#' @return One rendered LaTeX heading value.
+#'
+#' @keywords internal
+.xtraFormatLatexRowNameLabel = function(x, config) {
+  label = x$table$rowNameLabel
+  if (is.null(label)) {
+    label = ""
+  } else if (!.xtraIsCompleteInlineMath(label)) {
+    label = config$sanitizeColumnNames(label)
+  }
+
+  ## Return
+  label
 }
 
 #' Resolve xtra table column display labels
@@ -2054,7 +2131,9 @@ render_latex = function(x) {
   if (x$table$includeColumnNames) {
     headings = .xtraFormatLatexColumnNames(x, config)
     if (x$table$rotateColumnNames) headings = paste0("\\begin{sideways}", headings, "\\end{sideways}")
-    if (x$table$includeRowNames) headings = c("", headings)
+    if (x$table$includeRowNames) {
+      headings = c(.xtraFormatLatexRowNameLabel(x, config), headings)
+    }
     lines = c(lines, paste0("  ", paste(headings, collapse = " & "), " \\\\"))
   }
   lines = c(lines, .xtraLatexHeadingRows(x, "after", config))
@@ -2840,7 +2919,11 @@ render_html = function(x) {
     lines = c(lines, "  <thead>", .xtraHtmlHeadingRows(x, "before"))
     if (x$table$includeColumnNames) {
       headings = .xtraResolveColumnLabels(x)
-      if (x$table$includeRowNames) headings = c("", headings)
+      if (x$table$includeRowNames) {
+        rowNameHeading = x$table$rowNameLabel
+        if (is.null(rowNameHeading)) rowNameHeading = ""
+        headings = c(rowNameHeading, headings)
+      }
       lines = c(lines, "    <tr>")
       for (j in seq_along(headings)) {
         displayedColumn = j
