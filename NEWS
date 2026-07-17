@@ -1,3 +1,9 @@
+1.8-9.077 (2026-07-17)
+
+  * Stage 22.1 added renderer-independent column display labels with complete
+    and exact-name partial replacement, preserved source names, safe LaTeX and
+    HTML rendering, and complete-fragment mathematical labels.
+
 1.8-9.069 (2026-07-17)
 
   * Stage 21.2 added above-table notes to the renderer-independent note

@@ -72,6 +72,7 @@ xtra_table = function(
         label = NULL,
         includeRowNames = specification$table$includeRowNames,
         includeColumnNames = specification$table$includeColumnNames,
+        columnLabels = NULL,
         rules = specification$table$rules,
         rotateRowNames = FALSE,
         rotateColumnNames = FALSE,
@@ -490,8 +491,9 @@ xtra_table = function(
   validTable = is.list(x$table) &&
     identical(
       names(x$table),
-      c("caption", "label", "includeRowNames", "includeColumnNames", "rules",
-        "rotateRowNames", "rotateColumnNames", "headingRows", "notes")
+      c("caption", "label", "includeRowNames", "includeColumnNames",
+        "columnLabels", "rules", "rotateRowNames", "rotateColumnNames",
+        "headingRows", "notes")
     ) &&
     (is.null(x$table$caption) ||
        (is.character(x$table$caption) &&
@@ -507,6 +509,11 @@ xtra_table = function(
     is.logical(x$table$includeColumnNames) &&
     length(x$table$includeColumnNames) == 1L &&
     !is.na(x$table$includeColumnNames) &&
+    (is.null(x$table$columnLabels) ||
+       (is.character(x$table$columnLabels) &&
+          length(x$table$columnLabels) == ncol(x$data) &&
+          !anyNA(x$table$columnLabels) &&
+          is.null(names(x$table$columnLabels)))) &&
     is.list(x$table$rules) &&
     identical(names(x$table$rules), c("positions", "style")) &&
     is.integer(x$table$rules$positions) &&
@@ -900,6 +907,110 @@ omit_column_names = function(x) {
 #' @rdname include_column_names
 #' @export
 omit_col_names = omit_column_names
+
+#' Set xtra table column display labels
+#'
+#' Sets renderer-independent labels for the ordinary column-heading row without
+#' changing the source column names stored in the table data. Complete unnamed
+#' vectors replace every displayed label. Fully named vectors replace only the
+#' exactly matching source columns.
+#'
+#' @param x An \code{xtra_table} object.
+#' @param labels \code{NULL} to restore the source names, an unnamed character
+#'   vector with one label per data column, or a fully named character vector
+#'   containing exact source-column names and their replacement labels.
+#'
+#' @return A modified \code{xtra_table} object. The input object and its source
+#'   column names are not modified in place.
+#'
+#' @details
+#' Named replacements are matched exactly against \code{names(x$data)}. Partial
+#' matching, case conversion, and syntactic-name conversion are not performed.
+#' Complete inline mathematical fragments delimited by \code{$...$} or
+#' \code{\\(...\\)} are preserved by both renderers. Other labels are escaped as
+#' ordinary text by the selected renderer.
+#'
+#' @examples
+#' data = data.frame(
+#'   term = c("Intercept", "Slope"),
+#'   estimate = c(1.25, 0.75),
+#'   check.names = FALSE
+#' )
+#'
+#' table = xtra_table(data) |>
+#'   set_column_labels(c(
+#'     term = "Model term",
+#'     estimate = "$\\\\hat{\\\\beta}$"
+#'   ))
+#'
+#' names(table$data)
+#' table$table$columnLabels
+#'
+#' @export
+set_column_labels = function(x, labels) {
+  .xtraValidateObject(x)
+
+  if (is.null(labels)) {
+    x$table["columnLabels"] = list(NULL)
+
+    ## Return
+    return(x)
+  }
+  if (!is.character(labels) || anyNA(labels)) {
+    stop("labels must be NULL or a non-missing character vector.", call. = FALSE)
+  }
+
+  labelNames = names(labels)
+  hasNames = !is.null(labelNames)
+  if (!hasNames) {
+    if (length(labels) != ncol(x$data)) {
+      stop("unnamed labels must contain one value per data column.", call. = FALSE)
+    }
+    resolved = unname(labels)
+  } else {
+    if (length(labels) == 0L || anyNA(labelNames) || any(!nzchar(labelNames))) {
+      stop("named labels must have non-empty source-column names.", call. = FALSE)
+    }
+    if (anyDuplicated(labelNames)) {
+      stop("named labels must have unique non-empty source-column names.", call. = FALSE)
+    }
+    if (anyDuplicated(names(x$data))) {
+      stop("named labels require unique source column names.", call. = FALSE)
+    }
+    unknown = setdiff(labelNames, names(x$data))
+    if (length(unknown) > 0L) {
+      stop(
+        paste0("unknown source column name: ", paste(unknown, collapse = ", "), "."),
+        call. = FALSE
+      )
+    }
+    resolved = names(x$data)
+    resolved[match(labelNames, names(x$data))] = unname(labels)
+  }
+
+  x$table$columnLabels = unname(resolved)
+  .xtraValidateObject(x)
+
+  ## Return
+  x
+}
+
+#' Resolve xtra table column display labels
+#'
+#' @param x A validated \code{xtra_table} object.
+#'
+#' @return A complete unnamed character vector in source-column order.
+#'
+#' @keywords internal
+.xtraResolveColumnLabels = function(x) {
+  labels = x$table$columnLabels
+  if (is.null(labels)) {
+    labels = names(x$data)
+  }
+
+  ## Return
+  unname(labels)
+}
 
 #' Expand a compact column-format specification
 #'
@@ -2082,12 +2193,28 @@ print.xtra_table_html = function(x, ...) {
 #'
 #' @keywords internal
 .xtraFormatLatexColumnNames = function(x, config) {
-  headings = config$sanitizeColumnNames(colnames(x$data))
+  labels = .xtraResolveColumnLabels(x)
+  headings = vapply(
+    labels,
+    function(label) {
+      if (.xtraIsCompleteInlineMath(label)) {
+        label
+      } else {
+        config$sanitizeColumnNames(label)
+      }
+    },
+    character(1),
+    USE.NAMES = FALSE
+  )
   mathematical = attr(x, "mathematicalColumnNames", exact = TRUE)
   if (is.null(mathematical)) {
     mathematical = integer()
   }
 
+  if (length(mathematical) > 0L) {
+    unchanged = labels[mathematical] == colnames(x$data)[mathematical]
+    mathematical = mathematical[unchanged]
+  }
   if (length(mathematical) > 0L) {
     semantic = colnames(x$data)[mathematical]
     expression = sub("^Pr\\((.*)\\)$", "\\1", semantic)
@@ -2712,7 +2839,7 @@ render_html = function(x) {
   if (x$table$includeColumnNames || length(x$table$headingRows) > 0L) {
     lines = c(lines, "  <thead>", .xtraHtmlHeadingRows(x, "before"))
     if (x$table$includeColumnNames) {
-      headings = colnames(x$data)
+      headings = .xtraResolveColumnLabels(x)
       if (x$table$includeRowNames) headings = c("", headings)
       lines = c(lines, "    <tr>")
       for (j in seq_along(headings)) {

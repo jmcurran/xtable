@@ -29,6 +29,7 @@ stopifnot(
       label = NULL,
       includeRowNames = TRUE,
       includeColumnNames = TRUE,
+      columnLabels = NULL,
       rules = list(positions = c(-1L, 0L, nrow(sourceData)), style = "standard"),
       rotateRowNames = FALSE,
       rotateColumnNames = FALSE,
