@@ -21,6 +21,103 @@
 ### License along with this program; if not, write to the Free
 ### Software Foundation, Inc., 59 Temple Place - Suite 330, Boston,
 ### MA 02111-1307, USA
+
+.xtable.caption <- function(x) {
+  caption <- attr(x, "caption", exact = TRUE)
+  short.caption <- NULL
+  if (!is.null(caption) && length(caption) > 1){
+    short.caption <- caption[2]
+    caption <- caption[1]
+  }
+  return(list(caption = caption, short.caption = short.caption))
+}
+
+.xtable.validate.add.to.row <- function(add.to.row, nrows) {
+  if (!is.null(add.to.row)) {
+    if (is.list(add.to.row) && length(add.to.row) == 2) {
+      if (is.null(names(add.to.row))) {
+        names(add.to.row) <- c('pos', 'command')
+      } else if (any(sort(names(add.to.row))!= c('command', 'pos'))) {
+        stop("the names of the elements of 'add.to.row' must be 'pos' and 'command'")
+      }
+      if (is.list(add.to.row$pos) && is.vector(add.to.row$command,
+                                               mode = 'character')) {
+        if ((npos <- length(add.to.row$pos)) !=
+            length(add.to.row$command)) {
+          stop("the length of 'add.to.row$pos' must be equal to the length of 'add.to.row$command'")
+        }
+        if (any(unlist(add.to.row$pos) < -1) |
+            any(unlist(add.to.row$pos) > nrows)) {
+          stop("the values in add.to.row$pos must be inside the interval [-1, ", nrows, "]")
+        }
+      } else {
+        stop("the first argument ('pos') of 'add.to.row' must be a list, the second argument ('command') must be a vector of mode character")
+      }
+    } else {
+      stop("'add.to.row' argument must be a list of length 2")
+    }
+  } else {
+    add.to.row <- list(pos = list(),
+                       command = vector(length = 0, mode = "character"))
+    npos <- 0
+  }
+  return(list(add.to.row = add.to.row, npos = npos))
+}
+
+.xtable.prepare.row.commands <- function(add.to.row, npos, hline.after,
+                                          nrows, type, booktabs) {
+  if (type == "latex") {
+    if(!booktabs){
+      PHEADER <- "\\hline\n"
+    } else {
+      if (is.null(hline.after)){
+        PHEADER <- ""
+      } else {
+        hline.after <- sort(hline.after)
+        PHEADER <- rep("\\midrule\n", length(hline.after))
+        if (hline.after[1] == -1) {
+          PHEADER[1] <- "\\toprule\n"
+        }
+        if (hline.after[length(hline.after)] == nrows) {
+          PHEADER[length(hline.after)] <- "\\bottomrule\n"
+        }
+      }
+    }
+  } else {
+    PHEADER <- ""
+  }
+
+  lastcol <- rep(" ", nrows+2)
+  if (!is.null(hline.after)) {
+    if (!booktabs){
+      add.to.row$pos[[npos+1]] <- hline.after
+    } else {
+      for(i in 1:length(hline.after)) {
+        add.to.row$pos[[npos+i]] <- hline.after[i]
+      }
+    }
+    add.to.row$command <- c(add.to.row$command, PHEADER)
+  }
+
+  if ( length(add.to.row$command) > 0 ) {
+    for (i in 1:length(add.to.row$command)) {
+      addpos <- add.to.row$pos[[i]]
+      freq <- table(addpos)
+      addpos <- unique(addpos)
+      for (j in 1:length(addpos)) {
+        lastcol[addpos[j]+2] <- paste(lastcol[addpos[j]+2],
+                                      paste(rep(add.to.row$command[i],
+                                                freq[j]),
+                                            sep = "", collapse = ""),
+                                      sep = " ")
+      }
+    }
+  }
+
+  return(list(PHEADER = PHEADER, lastcol = lastcol,
+              hline.after = hline.after))
+}
+
 print.xtable <- function(x,
   type = getOption("xtable.type", "latex"),
   file = getOption("xtable.file", ""),
@@ -59,12 +156,9 @@ print.xtable <- function(x,
   ...)
 {
   ## If caption is length 2, treat the second value as the "short caption"
-  caption <- attr(x,"caption",exact = TRUE)
-  short.caption <- NULL
-  if (!is.null(caption) && length(caption) > 1){
-    short.caption <- caption[2]
-    caption <- caption[1]
-  }
+  caption.parts <- .xtable.caption(x)
+  caption <- caption.parts$caption
+  short.caption <- caption.parts$short.caption
 
   ## Claudio Agostinelli <claudio@unive.it> dated 2006-07-28 hline.after
   ## By default it print an \hline before and after the columns names
@@ -89,103 +183,17 @@ print.xtable <- function(x,
 
   ## Claudio Agostinelli <claudio@unive.it> dated 2006-07-28
   ## add.to.row checks
-  if (!is.null(add.to.row)) {
-    if (is.list(add.to.row) && length(add.to.row) == 2) {
-      if (is.null(names(add.to.row))) {
-        names(add.to.row) <- c('pos', 'command')
-      } else if (any(sort(names(add.to.row))!= c('command', 'pos'))) {
-        stop("the names of the elements of 'add.to.row' must be 'pos' and 'command'")
-      }
-      if (is.list(add.to.row$pos) && is.vector(add.to.row$command,
-                                               mode = 'character')) {
-        if ((npos <- length(add.to.row$pos)) !=
-            length(add.to.row$command)) {
-          stop("the length of 'add.to.row$pos' must be equal to the length of 'add.to.row$command'")
-        }
-        if (any(unlist(add.to.row$pos) < -1) |
-            any(unlist(add.to.row$pos) > nrow(x))) {
-          stop("the values in add.to.row$pos must be inside the interval [-1, ", nrow(x), "]")
-        }
-      } else {
-        stop("the first argument ('pos') of 'add.to.row' must be a list, the second argument ('command') must be a vector of mode character")
-      }
-    } else {
-      stop("'add.to.row' argument must be a list of length 2")
-    }
-  } else {
-    add.to.row <- list(pos = list(),
-                       command = vector(length = 0, mode = "character"))
-    npos <- 0
-  }
+  add.to.row.parts <- .xtable.validate.add.to.row(add.to.row, nrow(x))
+  add.to.row <- add.to.row.parts$add.to.row
+  npos <- add.to.row.parts$npos
 
   ## Claudio Agostinelli <claudio@unive.it> dated 2006-07-28 add.to.row
   ## Add further commands at the end of rows
-  if (type == "latex") {
-    ## Original code before changes in version 1.6-1
-    ## PHEADER <- "\\hline\n"
-
-    ## booktabs code from Matthieu Stigler <matthieu.stigler@gmail.com>,
-    ## 1 Feb 2012
-    if(!booktabs){
-      PHEADER <- "\\hline\n"
-    } else {
-      ## This code replaced to fix bug #2309, David Scott, 8 Jan 2014
-      ## PHEADER <- ifelse(-1%in%hline.after, "\\toprule\n", "")
-      ## if(0%in%hline.after) {
-      ##     PHEADER <- c(PHEADER, "\\midrule\n")
-      ## }
-      ## if(nrow(x)%in%hline.after) {
-      ##     PHEADER <- c(PHEADER, "\\bottomrule\n")
-      ## }
-      if (is.null(hline.after)){
-        PHEADER <- ""
-      } else {
-        hline.after <- sort(hline.after)
-        PHEADER <- rep("\\midrule\n", length(hline.after))
-        if (hline.after[1] == -1) {
-          PHEADER[1] <- "\\toprule\n"
-        }
-        if (hline.after[length(hline.after)] == nrow(x)) {
-          PHEADER[length(hline.after)] <- "\\bottomrule\n"
-        }
-      }
-    }
-  } else {
-    PHEADER <- ""
-  }
-
-  lastcol <- rep(" ", nrow(x)+2)
-  if (!is.null(hline.after)) {
-    ## booktabs change - Matthieu Stigler: fill the hline arguments
-    ## separately, 1 Feb 2012
-    ##
-    ## Code before booktabs change was:
-    ##    add.to.row$pos[[npos+1]] <- hline.after
-
-    if (!booktabs){
-      add.to.row$pos[[npos+1]] <- hline.after
-    } else {
-      for(i in 1:length(hline.after)) {
-        add.to.row$pos[[npos+i]] <- hline.after[i]
-      }
-    }
-    add.to.row$command <- c(add.to.row$command, PHEADER)
-  }
-
-  if ( length(add.to.row$command) > 0 ) {
-    for (i in 1:length(add.to.row$command)) {
-      addpos <- add.to.row$pos[[i]]
-      freq <- table(addpos)
-      addpos <- unique(addpos)
-      for (j in 1:length(addpos)) {
-        lastcol[addpos[j]+2] <- paste(lastcol[addpos[j]+2],
-                                      paste(rep(add.to.row$command[i],
-                                                freq[j]),
-                                            sep = "", collapse = ""),
-                                      sep = " ")
-      }
-    }
-  }
+  row.commands <- .xtable.prepare.row.commands(
+    add.to.row, npos, hline.after, nrow(x), type, booktabs)
+  PHEADER <- row.commands$PHEADER
+  lastcol <- row.commands$lastcol
+  hline.after <- row.commands$hline.after
 
   if (length(type)>1) stop("\"type\" must have length 1")
   type <- tolower(type)
