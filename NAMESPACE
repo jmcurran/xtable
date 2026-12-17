@@ -19,7 +19,7 @@ export("caption<-", "caption", "label", "label<-",
        "set_latex_floating_environment", "set_latex_placement",
        "set_latex_environments", "set_latex_alignment",
        "set_latex_table_commands", "set_latex_caption_position",
-       "render_latex", "render_html",
+       "render_latex", "render_html", "render_docx",
        "sanitize", "sanitize.numbers", "sanitize.final", "as.is", "as.math")
 
 S3method("print", "xtable")

@@ -1,0 +1,76 @@
+---
+title: "xtra_table Word Gallery"
+output: word_document
+---
+
+Use `render_docx()` to put editable `xtra_table` output in a Word document.
+The examples below use the same table objects as the LaTeX and HTML renderers.
+
+```{r setup, include=FALSE}
+library(xtable)
+knitr::opts_chunk$set(message = FALSE, warning = FALSE)
+```
+
+# Data frames and model output
+
+Column labels and numeric formatting are set before rendering. This table
+shows the first six cars in `mtcars`.
+
+```{r cars}
+cars = xtra_table(head(mtcars[c("mpg", "cyl", "hp")])) |>
+  set_row_name_label("Model") |>
+  set_column_labels(c("Miles per gallon", "Cylinders", "Horsepower")) |>
+  format_digits(c(1, 0, 0)) |>
+  set_caption("Fuel economy and engine specifications")
+
+render_docx(cars)
+```
+
+A linear model uses the existing statistical adapter to produce its
+coefficient table.
+
+```{r linear-model}
+model = xtra_table(lm(mpg ~ wt + hp, data = mtcars)) |>
+  set_row_name_label("Term") |>
+  set_caption("Linear model for fuel economy")
+
+flextable::paginate(render_docx(model), init = TRUE)
+```
+
+# Grouped headings, rules and table notes
+
+The cohort table uses the same grade data as the classic xtable gallery.
+The Word renderer merges four cells for the Grade 6 heading and preserves
+the two table notes.
+
+```{r cohort}
+grade3 = c("A", "B", "B", "A", "B", "C", "C", "D", "A", "B",
+           "C", "C", "C", "D", "B", "B", "D", "C", "C", "D")
+grade6 = c("A", "A", "A", "B", "B", "B", "B", "B", "C", "C",
+           "A", "C", "C", "C", "D", "D", "D", "D", "D", "D")
+
+cohort = xtra_table(unclass(table(grade3, grade6))) |>
+  set_row_name_label("Grade 3") |>
+  add_heading_row(c("", "Grade 6"), c(1, 4)) |>
+  set_horizontal_rules(c(-1, 0, 4), style = "booktabs") |>
+  set_caption("Grades in years 3 and 6") |>
+  add_table_note("Read across a row to follow a Grade 3 group.", position = "above") |>
+  add_table_note("The cells contain student counts.", marker = "*")
+
+render_docx(cohort)
+```
+
+# Tables across pages
+
+The heading row is configured to repeat as Word paginates the table.
+
+```{r multipage}
+rows = data.frame(ID = seq_len(72),
+  mtcars[rep(seq_len(nrow(mtcars)), length.out = 72), c("mpg", "cyl")])
+long = xtra_table(rows) |>
+  omit_row_names() |>
+  set_column_labels(c("Row", "Miles per gallon", "Cylinders")) |>
+  format_digits(c(0, 1, 0))
+
+render_docx(long)
+```
