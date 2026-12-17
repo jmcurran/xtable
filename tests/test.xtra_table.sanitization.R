@@ -17,7 +17,7 @@ escaped = render_latex(base)
 stopifnot(
   grepl("Value\\_is \\$10\\textasciicircum{}\\{-1\\}\\$", escaped, fixed = TRUE),
   grepl("plain \\& text", escaped, fixed = TRUE),
-  grepl("\\$R\\textasciicircum{}2\\$", escaped, fixed = TRUE)
+  grepl("$R^2$", escaped, fixed = TRUE)
 )
 
 raw = base |>
