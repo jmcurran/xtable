@@ -1,82 +1,173 @@
 ---
 title: "xtra_table DOCX Gallery"
-output: word_document
+output:
+  word_document:
+    toc: true
 ---
 
-This is the Word companion to `xtraTableGallery.Rnw`. The LaTeX, HTML, and
-DOCX galleries share the same intended examples, data, and formatting;
-`xtraTableGallery.Rnw` is the reference for their coverage.
+# Introduction
 
-An `xtra_table` object automatically selects the current document format:
-editable Word tables for Word, HTML for HTML, and LaTeX for PDF. Use
-`render(table, format = "docx")` to select Word explicitly, or
-`render_docx(table)` when you need the underlying `flextable` for further styling.
+This is the Word companion to `xtraTableGallery.Rnw`, the common reference
+for the LaTeX, HTML, and DOCX galleries. The examples use the reference data,
+models, and formatting. Tables are native Word tables that remain editable.
+
+This edition covers the opening Gallery section through Time series
+(reference examples E01-E14). The later sections remain to be reproduced.
 
 ```{r setup, include=FALSE}
-library(xtable)
 knitr::opts_chunk$set(message = FALSE, warning = FALSE)
+set.seed(1234)
+oldFloating = getOption("xtra_table.floating")
+oldWidth = getOption("width")
+options(width = 70)
 ```
 
-# Data frames and model output
+The document target selects the renderer automatically. Unlike the LaTeX
+reference, this document does not set `xtra_table.output` to a fixed format.
+The floating-table option is retained for matching LaTeX behaviour if the
+same examples are rendered to PDF.
 
-Column labels and numeric formatting are set before rendering. This table
-shows the first six cars in `mtcars`.
-
-```{r cars}
-cars = xtra_table(head(mtcars[c("mpg", "cyl", "hp")])) |>
-  set_row_name_label("Model") |>
-  set_column_labels(c("Miles per gallon", "Cylinders", "Horsepower")) |>
-  format_digits(c(1, 0, 0)) |>
-  set_caption("Fuel economy and engine specifications")
-
-cars
+<!-- REFERENCE: E01 -->
+<!-- REFERENCE-ADAPTATION: e01; detect the document target instead of forcing LaTeX. -->
+```{r e01}
+library(xtable)
+options(xtra_table.floating = FALSE)
 ```
 
-A linear model uses the existing statistical adapter to produce its
-coefficient table.
+# Gallery
 
-```{r linear-model}
-model = xtra_table(lm(mpg ~ wt + hp, data = mtcars)) |>
-  set_row_name_label("Term") |>
-  set_caption("Linear model for fuel economy")
+## Data frame
 
-render(model)
+The first ten observations of `tli` retain their original column names,
+row names, and default numeric formatting.
+
+<!-- REFERENCE: E02 -->
+```{r e02}
+data(tli)
+xtra_table(tli[1:10, ])
 ```
 
-# Grouped headings, rules and table notes
+## Matrix
 
-The cohort table uses the same grade data as the classic xtable gallery.
-The Word renderer merges four cells for the Grade 6 heading and preserves
-the two table notes.
+The design matrix uses the same sex-by-grade interaction and zero decimal
+places as the reference.
 
-```{r cohort}
-grade3 = c("A", "B", "B", "A", "B", "C", "C", "D", "A", "B",
-           "C", "C", "C", "D", "B", "B", "D", "C", "C", "D")
-grade6 = c("A", "A", "A", "B", "B", "B", "B", "B", "C", "C",
-           "A", "C", "C", "C", "D", "D", "D", "D", "D", "D")
-
-cohort = xtra_table(unclass(table(grade3, grade6))) |>
-  set_row_name_label("Grade 3") |>
-  add_heading_row(c("", "Grade 6"), c(1, 4)) |>
-  set_horizontal_rules(c(-1, 0, 4), style = "booktabs") |>
-  set_caption("Grades in years 3 and 6") |>
-  add_table_note("Read across a row to follow a Grade 3 group.", position = "above") |>
-  add_table_note("The cells contain student counts.", marker = "*")
-
-print(cohort)
+<!-- REFERENCE: E03 -->
+```{r e03}
+designMatrix = model.matrix(~ sex * grade, data = tli[1:10, ])
+designTable = xtra_table(designMatrix) |>
+  format_digits(0)
+designTable
 ```
 
-# Tables across pages
+## aov
 
-The heading row is configured to repeat as Word paginates the table.
+<!-- REFERENCE: E04 -->
+```{r e04}
+fm1 = aov(tlimth ~ sex + ethnicty + grade + disadvg, data = tli)
+xtra_table(fm1)
+```
 
-```{r multipage}
-rows = data.frame(ID = seq_len(72),
-  mtcars[rep(seq_len(nrow(mtcars)), length.out = 72), c("mpg", "cyl")])
-long = xtra_table(rows) |>
-  omit_row_names() |>
-  set_column_labels(c("Row", "Miles per gallon", "Cylinders")) |>
-  format_digits(c(0, 1, 0))
+## lm
 
-long
+<!-- REFERENCE: E05 -->
+```{r e05}
+fm2 = lm(tlimth ~ sex * ethnicty, data = tli)
+xtra_table(fm2)
+```
+
+### Anova table (one model)
+
+<!-- REFERENCE: E06 -->
+```{r e06}
+xtra_table(anova(fm2))
+```
+
+### Anova table (two models)
+
+<!-- REFERENCE: E07 -->
+```{r e07}
+fm2b = lm(tlimth ~ ethnicty, data = tli)
+xtra_table(anova(fm2b, fm2))
+```
+
+### Anova list
+
+The block experiment, contrasts, fitted model, and diagnostic output are
+the same as in the reference. The original contrast options are restored
+before displaying the combined analysis-of-variance table. Console summaries
+use a narrower line width so their columns remain readable on a Word page.
+
+<!-- REFERENCE: E08 -->
+```{r e08}
+Block = gl(8, 4)
+A = factor(rep(c(0, 1), 16))
+B = factor(c(0,0,1,1,0,0,1,1,0,1,0,1,1,0,1,0,
+             0,0,1,1,0,0,1,1,0,0,1,1,0,0,1,1))
+C = factor(c(0,1,1,0,1,0,0,1,0,0,1,1,0,0,1,1,
+             0,1,0,1,1,0,1,0,0,0,1,1,1,1,0,0))
+Yield = c(101,373,398,291,312,106,265,450,106,306,324,449,272,89,407,338,
+          87,324,279,471,323,128,423,334,131,103,445,437,324,361,302,272)
+aovData = data.frame(Block, A, B, C, Yield)
+oldContrasts = getOption("contrasts")
+options(contrasts = c("contr.helmert", "contr.poly"))
+fit = aov(Yield ~ A * B * C + Error(Block), data = aovData)
+fit
+class(fit)
+summary(fit)
+options(contrasts = oldContrasts)
+```
+
+<!-- REFERENCE: E09 -->
+```{r e09}
+xtra_table(fit)
+```
+
+## glm
+
+<!-- REFERENCE: E10 -->
+```{r e10}
+fm3 = glm(disadvg ~ ethnicty * grade, data = tli, family = binomial)
+xtra_table(fm3)
+```
+
+### Analysis of deviance
+
+<!-- REFERENCE: E11 -->
+```{r e11}
+xtra_table(anova(fm3))
+```
+
+## prcomp
+
+The first table contains the principal-component loadings; the second
+contains the importance summary.
+
+<!-- REFERENCE: E12 -->
+```{r e12}
+pr1 = prcomp(USArrests)
+xtra_table(pr1)
+```
+
+<!-- REFERENCE: E13 -->
+```{r e13}
+xtra_table(summary(pr1))
+```
+
+## Time series
+
+The random seed and monthly series match the reference. Blank cells
+preserve the incomplete first and last years; values use zero decimal places.
+
+<!-- REFERENCE: E14 -->
+```{r e14}
+tempTs = ts(cumsum(1 + round(rnorm(100), 0)),
+            start = c(1954, 7), frequency = 12)
+tempTable = xtra_table(tempTs) |>
+  format_digits(0)
+tempTable
+```
+
+```{r restore-options, include=FALSE}
+options(xtra_table.floating = oldFloating, width = oldWidth)
 ```

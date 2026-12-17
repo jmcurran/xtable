@@ -21,6 +21,9 @@ buildWordGalleries = function(outputDirectory = file.path("build", "word")) {
   if ("xtable" %in% loadedNamespaces()) {
     stop("Run in a fresh R session so the checkout can be installed and loaded.", call. = FALSE)
   }
+  referenceCheck = new.env(parent = globalenv())
+  sys.source(file.path(packageRoot, "tools", "check-docx-gallery-reference.R"), referenceCheck)
+  referenceCheck$checkDocxGalleryReference(packageRoot)
   dir.create(outputDirectory, recursive = TRUE, showWarnings = FALSE)
   outputDirectory = normalizePath(outputDirectory, winslash = "/", mustWork = TRUE)
   libraryDirectory = tempfile("xtable-word-library-")

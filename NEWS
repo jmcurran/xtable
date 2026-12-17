@@ -1,3 +1,11 @@
+1.9.1.004 (2026-12-17)
+
+  * Replaced the DOCX starter examples with canonical gallery examples
+    E01-E14, covering rectangular data, analysis of variance, linear and
+    generalized linear models, principal components, and time series.
+  * Added a reference coverage report and a build check that compares parsed
+    R expressions, with explicit declarations for native Word adaptations.
+
 1.9.1.003 (2026-12-17)
 
   * Renamed the Word starter to xtraTableDocxGallery and established
