@@ -61,7 +61,7 @@ R_LIBS="$work_lib" Rscript --vanilla -e 'rmarkdown::render("tools/xtraTableDocxG
 ```
 
 Open the resulting `xtraTableDocxGallery.docx` in Word. It currently follows
-reference examples E01-E14 through Time series and contains twelve native
+reference examples E01-E20 through Flat tables and contains seventeen native
 tables. The original four bespoke starter examples have been replaced by
 the canonical data and models. The Word output is generated from source
 and can be rebuilt on demand.
@@ -158,6 +158,21 @@ and exactly the five original dates in the irregular zoo example.
 
 ## Implementation and remaining work
 
+The `1.9.1.005` checkpoint ports Flat tables, E15-E20. E15, E17, and E18
+match the reference R expressions. E16 displays a native Word object instead
+of LaTeX source, E19 uses a plain heading separator, and E20 applies native
+italics, bold labels, larger text, and rotation to the formatted label cells.
+Rotated cells require both a height and an exact row-height rule; the Word
+example and its XML check enforce an exact 0.8-inch height.
+`tools/check-docx-flat-tables.R` compares all displayed labels and counts,
+layouts, formatting, and rules with the reference after normalizing the two
+documented LaTeX-text substitutions. It also verifies native styling and
+rejects a deliberately altered contingency count. The builder runs it after
+installing the checkout. Coverage is now 16 matched, 4 adapted, and 44 pending
+R chunks. The package check passed all 52 scripts with zero errors, warnings,
+or notes. Visual review additionally exposed insufficient spacing between
+some narrow count columns; that renderer-wide issue is the next checkpoint.
+
 The `1.9.1.004` checkpoint ports reference chunks E01-E14 in order, including
 the original tli data, model matrices, aov/lm/glm models, block experiment,
 principal components, and seeded time series. Thirteen chunks have identical
@@ -167,7 +182,7 @@ The DOCX builder now runs `tools/check-docx-gallery-reference.R` first, failing
 if a copied example changes without a declared adaptation. Its negative check
 confirmed that changing the data selection is rejected. Regenerate the tracked
 `review/xtra-table-docx-coverage.md` with the checker's `--report` option.
-The report currently lists 13 matched, 1 adapted, and 50 pending R chunks;
+At that checkpoint, the report listed 13 matched, 1 adapted, and 50 pending R chunks;
 these are code-coverage counts, not visual-parity or completion percentages.
 The checkpoint passed the isolated package compile-and-test check with all
 52 scripts and zero errors, warnings, or notes. The gallery builds twelve
@@ -178,7 +193,7 @@ numbers inside printed model summaries; the previous width is restored.
 The review copy in `build/word/reference-opening-final/xtraTableDocxGallery.docx`
 has its native table-of-contents field refreshed and saved in Word. Rebuilt
 documents may need that field refreshed in Word (select all, then F9).
-The next reference section is Flat tables, beginning at E15.
+After E01-E20, the next reference section is Automatic formatting, beginning at E21.
 
 The `1.9.1.003` checkpoint names the shared-reference Word companion
 `xtraTableDocxGallery`, updates the builder, and consolidates the HTML and
@@ -218,7 +233,7 @@ and a width below two inches.
 - `R/xtra-table-coercion.R` implements `as.xtra_table()` plus the zoo and
   Cox model source adapters.
 - `tools/xtraTableDocxGallery.Rmd` is the DOCX gallery. It currently covers
-  E01-E14, not full parity with the reference. Extend it by
+  E01-E20, not full parity with the reference. Extend it by
   following `vignettes/xtraTableGallery.Rnw` section by section. Differences
   in the HTML gallery should be tracked as cross-format parity issues rather
   than used to create a second Word gallery.

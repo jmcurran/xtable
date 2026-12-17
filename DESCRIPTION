@@ -1,6 +1,6 @@
 Package: xtable
-Version: 1.9.1.004
-Date: 2026-12-17
+Version: 1.9.1.005
+Date: 2026-12-18
 Title: Export Tables to LaTeX, HTML, or Word
 Authors@R: c(person("David B.", "Dahl", role="aut"),
              person("David", "Scott", role=c("aut","cre"),

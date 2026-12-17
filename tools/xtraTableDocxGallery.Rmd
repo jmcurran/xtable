@@ -11,8 +11,8 @@ This is the Word companion to `xtraTableGallery.Rnw`, the common reference
 for the LaTeX, HTML, and DOCX galleries. The examples use the reference data,
 models, and formatting. Tables are native Word tables that remain editable.
 
-This edition covers the opening Gallery section through Time series
-(reference examples E01-E14). The later sections remain to be reproduced.
+This edition covers the opening Gallery section through Flat tables
+(reference examples E01-E20). The later sections remain to be reproduced.
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(message = FALSE, warning = FALSE)
@@ -166,6 +166,129 @@ tempTs = ts(cumsum(1 + round(rnorm(100), 0)),
 tempTable = xtra_table(tempTs) |>
   format_digits(0)
 tempTable
+```
+
+```{=openxml}
+<w:p><w:r><w:br w:type="page"/></w:r></w:p>
+```
+
+## Flat tables
+
+Flat tables display multi-dimensional contingency tables as a rectangular
+layout. `xtra_table()` accepts them directly; `ftableMethod` selects the same
+compactness choices as the reference. The data count cars by cylinder group,
+V/S, transmission, and number of gears.
+
+<!-- REFERENCE: E15 -->
+```{r e15}
+data(mtcars)
+mtcars$cyl = factor(mtcars$cyl, levels = c(4, 6, 8),
+                    labels = c("four", "six", "eight"))
+
+tbl = ftable(mtcars$cyl, mtcars$vs, mtcars$am, mtcars$gear,
+             row.vars = c(2, 4),
+             dnn = c("Cylinders", "V/S", "Transmission", "Gears"))
+
+tbl
+```
+
+### An editable Word table
+
+Where E16 prints the generated LaTeX source, this example constructs and
+displays the editable Word table. A literal vertical separator replaces
+the LaTeX mathematical separator in the combined heading. The table keeps
+the reference's compact layout and rule positions.
+
+<!-- REFERENCE: E16 -->
+<!-- REFERENCE-ADAPTATION: e16; display the native Word object instead of LaTeX source and use a plain heading separator. -->
+```{r e16}
+flatCompactSource = xtra_table(tbl, ftableMethod = "compact",
+  ftableSeparator = " | ") |>
+  set_horizontal_rules(c(-1, 0, nrow(tbl)), style = "booktabs")
+editableFlat = render_docx(flatCompactSource)
+editableFlat
+```
+
+```{=openxml}
+<w:p><w:r><w:br w:type="page"/></w:r></w:p>
+```
+
+### A basic flat table
+
+The non-compact layout preserves the separate row and column variable labels.
+
+<!-- REFERENCE: E17 -->
+```{r e17}
+xtra_table(tbl, ftableMethod = "non.compact")
+```
+
+### Column-compact layout
+
+This is the reference's column-compact construction, including its name-rotation
+setting. Flat-table labels occupy formatted body cells rather than the ordinary
+row-name region; the styled example below shows how to rotate those cells in Word.
+
+<!-- REFERENCE: E18 -->
+```{r e18}
+flatColumnCompact = xtra_table(tbl, ftableMethod = "col.compact") |>
+  set_name_rotation(rowNames = TRUE)
+flatColumnCompact
+```
+
+```{=openxml}
+<w:p><w:r><w:br w:type="page"/></w:r></w:p>
+```
+
+### Compact layout and rules
+
+The compact layout combines the Gears and Transmission variable labels.
+The plain separator is text within a heading, rather than a vertical cell border.
+Rule positions and the booktabs style match the reference.
+
+<!-- REFERENCE: E19 -->
+<!-- REFERENCE-ADAPTATION: e19; replace the LaTeX mathematical heading separator with a literal vertical separator. -->
+```{r e19}
+flatCompact = xtra_table(tbl, ftableMethod = "compact",
+  ftableSeparator = " | ") |>
+  set_horizontal_rules(c(-1, 0, nrow(tbl)),
+                       style = "booktabs")
+flatCompact
+```
+
+```{=openxml}
+<w:p><w:r><w:br w:type="page"/></w:r></w:p>
+```
+
+### Styling flat-table labels
+
+The reference uses LaTeX label markup and sanitizers to request special
+formatting. Here, labels remain ordinary text and Word properties provide
+the styling: italic `six`, bold column-variable labels, and larger, rotated
+row-variable labels. The rotation targets the formatted body cells directly.
+An exact row height keeps the rotated labels readable. The contingency counts
+and the row-compact layout are unchanged.
+
+<!-- REFERENCE: E20 -->
+<!-- REFERENCE-ADAPTATION: e20; replace LaTeX label markup and sanitizers with native Word italics, emphasis, and rotation of formatted label cells. -->
+```{r e20}
+tbl = ftable(mtcars$cyl, mtcars$vs, mtcars$am, mtcars$gear,
+             row.vars = c(2, 4),
+             dnn = c("Cylinders", "V/S", "Transmission", "Gears"))
+flatStyled = xtra_table(tbl, ftableMethod = "row.compact")
+wordFlat = render_docx(flatStyled)
+sixColumn = which(
+  trimws(as.matrix(flatStyled$data)[1, ]) == "six")
+wordFlat = flextable::italic(wordFlat, i = 1, j = sixColumn)
+wordFlat = flextable::bold(wordFlat, i = 1:2, j = 3)
+wordFlat = flextable::fontsize(wordFlat, i = 2, j = 1:2,
+  size = 14, part = "body")
+wordFlat = flextable::rotate(wordFlat, i = 2, j = 1:2,
+  rotation = "btlr", part = "body")
+wordFlat = flextable::height(wordFlat, i = 2,
+  height = 0.8, part = "body")
+wordFlat = flextable::hrule(wordFlat, i = 2,
+  rule = "exact", part = "body")
+wordFlat
 ```
 
 ```{r restore-options, include=FALSE}

@@ -2,7 +2,7 @@
 
 Reference: `vignettes/xtraTableGallery.Rnw`. Word source: `tools/xtraTableDocxGallery.Rmd`.
 
-R example chunks: **13 matched, 1 adapted, 50 pending**. Setup chunks are excluded.
+R example chunks: **16 matched, 4 adapted, 44 pending**. Setup chunks are excluded.
 
 Matched means the parsed R expressions are identical to the reference.
 The setup random seed is checked separately. Word console summaries use a narrower line width.
@@ -26,12 +26,12 @@ Regenerate with `Rscript --vanilla tools/check-docx-gallery-reference.R --report
 | `e12` | Gallery / prcomp | Matched |  |
 | `e13` | Gallery / prcomp | Matched |  |
 | `e14` | Gallery / Time series | Matched |  |
-| `e15` | Gallery / Flat tables | Pending |  |
-| `e16` | Gallery / Flat tables | Pending |  |
-| `e17` | Gallery / Flat tables | Pending |  |
-| `e18` | Gallery / Flat tables | Pending |  |
-| `e19` | Gallery / Flat tables | Pending |  |
-| `e20` | Gallery / Flat tables | Pending |  |
+| `e15` | Gallery / Flat tables | Matched |  |
+| `e16` | Gallery / Flat tables | Adapted | display the native Word object instead of LaTeX source and use a plain heading separator. |
+| `e17` | Gallery / Flat tables | Matched |  |
+| `e18` | Gallery / Flat tables | Matched |  |
+| `e19` | Gallery / Flat tables | Adapted | replace the LaTeX mathematical heading separator with a literal vertical separator. |
+| `e20` | Gallery / Flat tables | Adapted | replace LaTeX label markup and sanitizers with native Word italics, emphasis, and rotation of formatted label cells. |
 | `e21` | Automatic formatting / Suggest alignment, digits, and display | Pending |  |
 | `e22` | Automatic formatting / Suggest alignment, digits, and display | Pending |  |
 | `e23` | Automatic formatting / Shorthand notation | Pending |  |

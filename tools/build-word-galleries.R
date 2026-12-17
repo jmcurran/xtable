@@ -38,6 +38,9 @@ buildWordGalleries = function(outputDirectory = file.path("build", "word")) {
   .libPaths(c(libraryDirectory, oldLibraries))
   sys.source(file.path(packageRoot, "tests", "test.xtra_table.docx-renderer.R"),
     envir = new.env(parent = globalenv()))
+  flatCheck = new.env(parent = globalenv())
+  sys.source(file.path(packageRoot, "tools", "check-docx-flat-tables.R"), flatCheck)
+  flatCheck$checkDocxFlatTables(packageRoot)
   galleries = c("xtraTableDocxGallery.Rmd", "OtherPackagesWordGallery.Rmd",
     "margintableWordGallery.Rmd")
   outputs = vapply(galleries, function(gallery) {
