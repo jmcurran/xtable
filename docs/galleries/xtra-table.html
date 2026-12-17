@@ -1,0 +1,2870 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<meta name="author" content="xtable maintainers" />
+
+<meta name="date" content="2026-12-17" />
+
+<title>The xtra_table HTML Gallery</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; }
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; }
+code span.at { color: #7d9029; }
+code span.bn { color: #40a070; }
+code span.bu { color: #008000; }
+code span.cf { color: #007020; font-weight: bold; }
+code span.ch { color: #4070a0; }
+code span.cn { color: #880000; }
+code span.co { color: #60a0b0; font-style: italic; }
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; }
+code span.do { color: #ba2121; font-style: italic; }
+code span.dt { color: #902000; }
+code span.dv { color: #40a070; }
+code span.er { color: #ff0000; font-weight: bold; }
+code span.ex { }
+code span.fl { color: #40a070; }
+code span.fu { color: #06287e; }
+code span.im { color: #008000; font-weight: bold; }
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; }
+code span.kw { color: #007020; font-weight: bold; }
+code span.op { color: #666666; }
+code span.ot { color: #007020; }
+code span.pp { color: #bc7a00; }
+code span.sc { color: #4070a0; }
+code span.ss { color: #bb6688; }
+code span.st { color: #4070a0; }
+code span.va { color: #19177c; }
+code span.vs { color: #4070a0; }
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; }
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap;
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; }
+code > span.dt { color: #902000; }
+code > span.dv { color: #40a070; }
+code > span.bn { color: #d14; }
+code > span.fl { color: #d14; }
+code > span.ch { color: #d14; }
+code > span.st { color: #d14; }
+code > span.co { color: #888888; font-style: italic; }
+code > span.ot { color: #007020; }
+code > span.al { color: #ff0000; font-weight: bold; }
+code > span.fu { color: #900; font-weight: bold; }
+code > span.er { color: #a61717; background-color: #e3d2d2; }
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">The xtra_table HTML Gallery</h1>
+<h4 class="author">xtable maintainers</h4>
+<h4 class="date">2026-12-17</h4>
+
+
+
+<style>
+table.xtra-vertical-rules th,
+table.xtra-vertical-rules td {
+border-left: 1px solid #888;
+border-right: 1px solid #888;
+}
+table.xtra-custom-rules.xtra-rule-top {
+border-top: 4px solid #222;
+}
+table.xtra-custom-rules.xtra-rule-heading-bottom thead {
+border-bottom: 2px solid #555;
+}
+table.xtra-custom-rules tr.xtra-rule-after > * {
+border-bottom: 3px double #555;
+}
+table.xtra-compact {
+width: 80%;
+font-size: 90%;
+}
+table.xtra-compact th,
+table.xtra-compact td {
+padding: 0.25em 0.5em;
+}
+</style>
+<div id="purpose" class="section level1">
+<h1>Purpose</h1>
+<p>This HTML companion gallery demonstrates the current
+<code>xtra_table</code> HTML renderer and records where HTML-specific
+treatment is required. It is not a complete translation of the LaTeX
+gallery.</p>
+</div>
+<div id="basic-tables" class="section level1">
+<h1>Basic tables</h1>
+<div id="data-frame" class="section level2">
+<h2>Data frame</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">data</span>(tli)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">xtra_table</span>(tli[<span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>, ])</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">
+</th>
+<th scope="col" style="text-align: right;">
+grade
+</th>
+<th scope="col" style="text-align: left;">
+sex
+</th>
+<th scope="col" style="text-align: left;">
+disadvg
+</th>
+<th scope="col" style="text-align: left;">
+ethnicty
+</th>
+<th scope="col" style="text-align: right;">
+tlimth
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" style="text-align: left;">
+1
+</th>
+<td style="text-align: right;">
+6
+</td>
+<td style="text-align: left;">
+M
+</td>
+<td style="text-align: left;">
+YES
+</td>
+<td style="text-align: left;">
+HISPANIC
+</td>
+<td style="text-align: right;">
+43
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+2
+</th>
+<td style="text-align: right;">
+7
+</td>
+<td style="text-align: left;">
+M
+</td>
+<td style="text-align: left;">
+NO
+</td>
+<td style="text-align: left;">
+BLACK
+</td>
+<td style="text-align: right;">
+88
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+3
+</th>
+<td style="text-align: right;">
+5
+</td>
+<td style="text-align: left;">
+F
+</td>
+<td style="text-align: left;">
+YES
+</td>
+<td style="text-align: left;">
+HISPANIC
+</td>
+<td style="text-align: right;">
+34
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+4
+</th>
+<td style="text-align: right;">
+3
+</td>
+<td style="text-align: left;">
+M
+</td>
+<td style="text-align: left;">
+YES
+</td>
+<td style="text-align: left;">
+HISPANIC
+</td>
+<td style="text-align: right;">
+65
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+5
+</th>
+<td style="text-align: right;">
+8
+</td>
+<td style="text-align: left;">
+M
+</td>
+<td style="text-align: left;">
+YES
+</td>
+<td style="text-align: left;">
+WHITE
+</td>
+<td style="text-align: right;">
+75
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+6
+</th>
+<td style="text-align: right;">
+5
+</td>
+<td style="text-align: left;">
+M
+</td>
+<td style="text-align: left;">
+NO
+</td>
+<td style="text-align: left;">
+BLACK
+</td>
+<td style="text-align: right;">
+74
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="matrix" class="section level2">
+<h2>Matrix</h2>
+<p>A matrix remains a matrix source rather than being replaced by a
+data-frame example.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>sourceMatrix <span class="ot">=</span> <span class="fu">matrix</span>(</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>  <span class="fu">c</span>(<span class="fl">1.254</span>, <span class="fl">0.748</span>, <span class="fl">2.106</span>, <span class="fl">0.315</span>, <span class="fl">1.912</span>, <span class="fl">0.441</span>),</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>  <span class="at">nrow =</span> <span class="dv">3</span>,</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>  <span class="at">byrow =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>  <span class="at">dimnames =</span> <span class="fu">list</span>(</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>    <span class="fu">c</span>(<span class="st">&quot;Intercept&quot;</span>, <span class="st">&quot;Slope&quot;</span>, <span class="st">&quot;Residual&quot;</span>),</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>    <span class="fu">c</span>(<span class="st">&quot;Estimate&quot;</span>, <span class="st">&quot;Standard error&quot;</span>)</span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>  )</span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>)</span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="fu">xtra_table</span>(sourceMatrix) <span class="sc">|&gt;</span></span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a>  <span class="fu">format_digits</span>(<span class="dv">3</span>)</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">
+</th>
+<th scope="col" style="text-align: right;">
+Estimate
+</th>
+<th scope="col" style="text-align: right;">
+Standard error
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" style="text-align: left;">
+Intercept
+</th>
+<td style="text-align: right;">
+1.254
+</td>
+<td style="text-align: right;">
+0.748
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+Slope
+</th>
+<td style="text-align: right;">
+2.106
+</td>
+<td style="text-align: right;">
+0.315
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+Residual
+</th>
+<td style="text-align: right;">
+1.912
+</td>
+<td style="text-align: right;">
+0.441
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div id="statistical-model-examples" class="section level1">
+<h1>Statistical model examples</h1>
+<p>The HTML gallery retains the principal statistical-source examples
+from the original <code>xtable</code> gallery.</p>
+<div id="analysis-of-variance" class="section level2">
+<h2>Analysis of variance</h2>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>fm1 <span class="ot">=</span> <span class="fu">aov</span>(tlimth <span class="sc">~</span> sex <span class="sc">+</span> ethnicty <span class="sc">+</span> grade <span class="sc">+</span> disadvg, <span class="at">data =</span> tli)</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">xtra_table</span>(fm1)</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">
+</th>
+<th scope="col" style="text-align: right;">
+Df
+</th>
+<th scope="col" style="text-align: right;">
+Sum Sq
+</th>
+<th scope="col" style="text-align: right;">
+Mean Sq
+</th>
+<th scope="col" style="text-align: right;">
+F value
+</th>
+<th scope="col" style="text-align: right;">
+Pr(&gt;F)
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" style="text-align: left;">
+sex
+</th>
+<td style="text-align: right;">
+1
+</td>
+<td style="text-align: right;">
+75.37
+</td>
+<td style="text-align: right;">
+75.37
+</td>
+<td style="text-align: right;">
+0.38
+</td>
+<td style="text-align: right;">
+0.5417
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+ethnicty
+</th>
+<td style="text-align: right;">
+3
+</td>
+<td style="text-align: right;">
+2572.15
+</td>
+<td style="text-align: right;">
+857.38
+</td>
+<td style="text-align: right;">
+4.27
+</td>
+<td style="text-align: right;">
+0.0072
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+grade
+</th>
+<td style="text-align: right;">
+1
+</td>
+<td style="text-align: right;">
+36.31
+</td>
+<td style="text-align: right;">
+36.31
+</td>
+<td style="text-align: right;">
+0.18
+</td>
+<td style="text-align: right;">
+0.6717
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+disadvg
+</th>
+<td style="text-align: right;">
+1
+</td>
+<td style="text-align: right;">
+59.30
+</td>
+<td style="text-align: right;">
+59.30
+</td>
+<td style="text-align: right;">
+0.30
+</td>
+<td style="text-align: right;">
+0.5882
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+Residuals
+</th>
+<td style="text-align: right;">
+93
+</td>
+<td style="text-align: right;">
+18682.87
+</td>
+<td style="text-align: right;">
+200.89
+</td>
+<td style="text-align: right;">
+</td>
+<td style="text-align: right;">
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="linear-model" class="section level2">
+<h2>Linear model</h2>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>fm2 <span class="ot">=</span> <span class="fu">lm</span>(tlimth <span class="sc">~</span> sex <span class="sc">*</span> ethnicty, <span class="at">data =</span> tli)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">xtra_table</span>(fm2)</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">
+</th>
+<th scope="col" style="text-align: right;">
+Estimate
+</th>
+<th scope="col" style="text-align: right;">
+Std. Error
+</th>
+<th scope="col" style="text-align: right;">
+t value
+</th>
+<th scope="col" style="text-align: right;">
+Pr(&gt;|t|)
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" style="text-align: left;">
+(Intercept)
+</th>
+<td style="text-align: right;">
+73.6364
+</td>
+<td style="text-align: right;">
+4.2502
+</td>
+<td style="text-align: right;">
+17.33
+</td>
+<td style="text-align: right;">
+0.0000
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+sexM
+</th>
+<td style="text-align: right;">
+-1.6364
+</td>
+<td style="text-align: right;">
+5.8842
+</td>
+<td style="text-align: right;">
+-0.28
+</td>
+<td style="text-align: right;">
+0.7816
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+ethnictyHISPANIC
+</th>
+<td style="text-align: right;">
+-9.7614
+</td>
+<td style="text-align: right;">
+6.5501
+</td>
+<td style="text-align: right;">
+-1.49
+</td>
+<td style="text-align: right;">
+0.1395
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+ethnictyOTHER
+</th>
+<td style="text-align: right;">
+15.8636
+</td>
+<td style="text-align: right;">
+10.8360
+</td>
+<td style="text-align: right;">
+1.46
+</td>
+<td style="text-align: right;">
+0.1466
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+ethnictyWHITE
+</th>
+<td style="text-align: right;">
+4.7970
+</td>
+<td style="text-align: right;">
+4.9687
+</td>
+<td style="text-align: right;">
+0.97
+</td>
+<td style="text-align: right;">
+0.3368
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+sexM:ethnictyHISPANIC
+</th>
+<td style="text-align: right;">
+10.6780
+</td>
+<td style="text-align: right;">
+8.7190
+</td>
+<td style="text-align: right;">
+1.22
+</td>
+<td style="text-align: right;">
+0.2238
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+sexM:ethnictyWHITE
+</th>
+<td style="text-align: right;">
+5.1230
+</td>
+<td style="text-align: right;">
+7.0140
+</td>
+<td style="text-align: right;">
+0.73
+</td>
+<td style="text-align: right;">
+0.4670
+</td>
+</tr>
+</tbody>
+</table>
+<div id="analysis-of-variance-tables" class="section level3">
+<h3>Analysis-of-variance tables</h3>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">xtra_table</span>(<span class="fu">anova</span>(fm2))</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">
+</th>
+<th scope="col" style="text-align: right;">
+Df
+</th>
+<th scope="col" style="text-align: right;">
+Sum Sq
+</th>
+<th scope="col" style="text-align: right;">
+Mean Sq
+</th>
+<th scope="col" style="text-align: right;">
+F value
+</th>
+<th scope="col" style="text-align: right;">
+Pr(&gt;F)
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" style="text-align: left;">
+sex
+</th>
+<td style="text-align: right;">
+1
+</td>
+<td style="text-align: right;">
+75.37
+</td>
+<td style="text-align: right;">
+75.37
+</td>
+<td style="text-align: right;">
+0.38
+</td>
+<td style="text-align: right;">
+0.5395
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+ethnicty
+</th>
+<td style="text-align: right;">
+3
+</td>
+<td style="text-align: right;">
+2572.15
+</td>
+<td style="text-align: right;">
+857.38
+</td>
+<td style="text-align: right;">
+4.31
+</td>
+<td style="text-align: right;">
+0.0068
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+sex:ethnicty
+</th>
+<td style="text-align: right;">
+2
+</td>
+<td style="text-align: right;">
+298.43
+</td>
+<td style="text-align: right;">
+149.22
+</td>
+<td style="text-align: right;">
+0.75
+</td>
+<td style="text-align: right;">
+0.4748
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+Residuals
+</th>
+<td style="text-align: right;">
+93
+</td>
+<td style="text-align: right;">
+18480.04
+</td>
+<td style="text-align: right;">
+198.71
+</td>
+<td style="text-align: right;">
+</td>
+<td style="text-align: right;">
+</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>fm2b <span class="ot">=</span> <span class="fu">lm</span>(tlimth <span class="sc">~</span> ethnicty, <span class="at">data =</span> tli)</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="fu">xtra_table</span>(<span class="fu">anova</span>(fm2b, fm2))</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">
+</th>
+<th scope="col" style="text-align: right;">
+Res.Df
+</th>
+<th scope="col" style="text-align: right;">
+RSS
+</th>
+<th scope="col" style="text-align: right;">
+Df
+</th>
+<th scope="col" style="text-align: right;">
+Sum of Sq
+</th>
+<th scope="col" style="text-align: right;">
+F
+</th>
+<th scope="col" style="text-align: right;">
+Pr(&gt;F)
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" style="text-align: left;">
+1
+</th>
+<td style="text-align: right;">
+96
+</td>
+<td style="text-align: right;">
+19053.59
+</td>
+<td style="text-align: right;">
+</td>
+<td style="text-align: right;">
+</td>
+<td style="text-align: right;">
+</td>
+<td style="text-align: right;">
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+2
+</th>
+<td style="text-align: right;">
+93
+</td>
+<td style="text-align: right;">
+18480.04
+</td>
+<td style="text-align: right;">
+3
+</td>
+<td style="text-align: right;">
+573.55
+</td>
+<td style="text-align: right;">
+0.96
+</td>
+<td style="text-align: right;">
+0.4141
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="analysis-of-variance-list" class="section level3">
+<h3>Analysis-of-variance list</h3>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>Block <span class="ot">=</span> <span class="fu">gl</span>(<span class="dv">8</span>, <span class="dv">4</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>A <span class="ot">=</span> <span class="fu">factor</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>), <span class="dv">16</span>))</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>B <span class="ot">=</span> <span class="fu">factor</span>(<span class="fu">c</span>(</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>  <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>,</span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>  <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span></span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>))</span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>C <span class="ot">=</span> <span class="fu">factor</span>(<span class="fu">c</span>(</span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a>  <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>,</span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a>  <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span></span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a>))</span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a>Yield <span class="ot">=</span> <span class="fu">c</span>(</span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a>  <span class="dv">101</span>, <span class="dv">373</span>, <span class="dv">398</span>, <span class="dv">291</span>, <span class="dv">312</span>, <span class="dv">106</span>, <span class="dv">265</span>, <span class="dv">450</span>,</span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a>  <span class="dv">106</span>, <span class="dv">306</span>, <span class="dv">324</span>, <span class="dv">449</span>, <span class="dv">272</span>, <span class="dv">89</span>, <span class="dv">407</span>, <span class="dv">338</span>,</span>
+<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a>  <span class="dv">87</span>, <span class="dv">324</span>, <span class="dv">279</span>, <span class="dv">471</span>, <span class="dv">323</span>, <span class="dv">128</span>, <span class="dv">423</span>, <span class="dv">334</span>,</span>
+<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a>  <span class="dv">131</span>, <span class="dv">103</span>, <span class="dv">445</span>, <span class="dv">437</span>, <span class="dv">324</span>, <span class="dv">361</span>, <span class="dv">302</span>, <span class="dv">272</span></span>
+<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a>)</span>
+<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a>aovData <span class="ot">=</span> <span class="fu">data.frame</span>(Block, A, B, C, Yield)</span>
+<span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a>oldContrasts <span class="ot">=</span> <span class="fu">getOption</span>(<span class="st">&quot;contrasts&quot;</span>)</span>
+<span id="cb7-19"><a href="#cb7-19" tabindex="-1"></a><span class="fu">options</span>(<span class="at">contrasts =</span> <span class="fu">c</span>(<span class="st">&quot;contr.helmert&quot;</span>, <span class="st">&quot;contr.poly&quot;</span>))</span>
+<span id="cb7-20"><a href="#cb7-20" tabindex="-1"></a>fit <span class="ot">=</span> <span class="fu">aov</span>(Yield <span class="sc">~</span> A <span class="sc">*</span> B <span class="sc">*</span> C <span class="sc">+</span> <span class="fu">Error</span>(Block), <span class="at">data =</span> aovData)</span>
+<span id="cb7-21"><a href="#cb7-21" tabindex="-1"></a><span class="fu">xtra_table</span>(fit)</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">
+</th>
+<th scope="col" style="text-align: right;">
+Df
+</th>
+<th scope="col" style="text-align: right;">
+Sum Sq
+</th>
+<th scope="col" style="text-align: right;">
+Mean Sq
+</th>
+<th scope="col" style="text-align: right;">
+F value
+</th>
+<th scope="col" style="text-align: right;">
+Pr(&gt;F)
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" style="text-align: left;">
+A:B
+</th>
+<td style="text-align: right;">
+1
+</td>
+<td style="text-align: right;">
+780.12
+</td>
+<td style="text-align: right;">
+780.12
+</td>
+<td style="text-align: right;">
+3.02
+</td>
+<td style="text-align: right;">
+0.1805
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+A:C
+</th>
+<td style="text-align: right;">
+1
+</td>
+<td style="text-align: right;">
+276.12
+</td>
+<td style="text-align: right;">
+276.12
+</td>
+<td style="text-align: right;">
+1.07
+</td>
+<td style="text-align: right;">
+0.3770
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+B:C
+</th>
+<td style="text-align: right;">
+1
+</td>
+<td style="text-align: right;">
+2556.12
+</td>
+<td style="text-align: right;">
+2556.12
+</td>
+<td style="text-align: right;">
+9.91
+</td>
+<td style="text-align: right;">
+0.0514
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+A:B:C
+</th>
+<td style="text-align: right;">
+1
+</td>
+<td style="text-align: right;">
+112.50
+</td>
+<td style="text-align: right;">
+112.50
+</td>
+<td style="text-align: right;">
+0.44
+</td>
+<td style="text-align: right;">
+0.5562
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+Residuals
+</th>
+<td style="text-align: right;">
+3
+</td>
+<td style="text-align: right;">
+774.09
+</td>
+<td style="text-align: right;">
+258.03
+</td>
+<td style="text-align: right;">
+</td>
+<td style="text-align: right;">
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+A
+</th>
+<td style="text-align: right;">
+1
+</td>
+<td style="text-align: right;">
+3465.28
+</td>
+<td style="text-align: right;">
+3465.28
+</td>
+<td style="text-align: right;">
+10.86
+</td>
+<td style="text-align: right;">
+0.0043
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+B
+</th>
+<td style="text-align: right;">
+1
+</td>
+<td style="text-align: right;">
+161170.03
+</td>
+<td style="text-align: right;">
+161170.03
+</td>
+<td style="text-align: right;">
+505.21
+</td>
+<td style="text-align: right;">
+0.0000
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+C
+</th>
+<td style="text-align: right;">
+1
+</td>
+<td style="text-align: right;">
+278817.78
+</td>
+<td style="text-align: right;">
+278817.78
+</td>
+<td style="text-align: right;">
+873.99
+</td>
+<td style="text-align: right;">
+0.0000
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+A:B 1
+</th>
+<td style="text-align: right;">
+1
+</td>
+<td style="text-align: right;">
+28.17
+</td>
+<td style="text-align: right;">
+28.17
+</td>
+<td style="text-align: right;">
+0.09
+</td>
+<td style="text-align: right;">
+0.7700
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+A:C 1
+</th>
+<td style="text-align: right;">
+1
+</td>
+<td style="text-align: right;">
+1802.67
+</td>
+<td style="text-align: right;">
+1802.67
+</td>
+<td style="text-align: right;">
+5.65
+</td>
+<td style="text-align: right;">
+0.0295
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+B:C 1
+</th>
+<td style="text-align: right;">
+1
+</td>
+<td style="text-align: right;">
+11528.17
+</td>
+<td style="text-align: right;">
+11528.17
+</td>
+<td style="text-align: right;">
+36.14
+</td>
+<td style="text-align: right;">
+0.0000
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+A:B:C 1
+</th>
+<td style="text-align: right;">
+1
+</td>
+<td style="text-align: right;">
+45.37
+</td>
+<td style="text-align: right;">
+45.37
+</td>
+<td style="text-align: right;">
+0.14
+</td>
+<td style="text-align: right;">
+0.7107
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+Residuals1
+</th>
+<td style="text-align: right;">
+17
+</td>
+<td style="text-align: right;">
+5423.28
+</td>
+<td style="text-align: right;">
+319.02
+</td>
+<td style="text-align: right;">
+</td>
+<td style="text-align: right;">
+</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="fu">options</span>(<span class="at">contrasts =</span> oldContrasts)</span></code></pre></div>
+</div>
+</div>
+<div id="generalised-linear-model" class="section level2">
+<h2>Generalised linear model</h2>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>fm3 <span class="ot">=</span> <span class="fu">glm</span>(disadvg <span class="sc">~</span> ethnicty <span class="sc">*</span> grade, <span class="at">data =</span> tli, <span class="at">family =</span> binomial)</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="fu">xtra_table</span>(fm3)</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">
+</th>
+<th scope="col" style="text-align: right;">
+Estimate
+</th>
+<th scope="col" style="text-align: right;">
+Std. Error
+</th>
+<th scope="col" style="text-align: right;">
+z value
+</th>
+<th scope="col" style="text-align: right;">
+Pr(&gt;|z|)
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" style="text-align: left;">
+(Intercept)
+</th>
+<td style="text-align: right;">
+3.1888
+</td>
+<td style="text-align: right;">
+1.5966
+</td>
+<td style="text-align: right;">
+2.00
+</td>
+<td style="text-align: right;">
+0.0458
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+ethnictyHISPANIC
+</th>
+<td style="text-align: right;">
+-0.2848
+</td>
+<td style="text-align: right;">
+2.4808
+</td>
+<td style="text-align: right;">
+-0.11
+</td>
+<td style="text-align: right;">
+0.9086
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+ethnictyOTHER
+</th>
+<td style="text-align: right;">
+212.1701
+</td>
+<td style="text-align: right;">
+22122.7093
+</td>
+<td style="text-align: right;">
+0.01
+</td>
+<td style="text-align: right;">
+0.9923
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+ethnictyWHITE
+</th>
+<td style="text-align: right;">
+-8.8150
+</td>
+<td style="text-align: right;">
+3.3355
+</td>
+<td style="text-align: right;">
+-2.64
+</td>
+<td style="text-align: right;">
+0.0082
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+grade
+</th>
+<td style="text-align: right;">
+-0.5308
+</td>
+<td style="text-align: right;">
+0.2892
+</td>
+<td style="text-align: right;">
+-1.84
+</td>
+<td style="text-align: right;">
+0.0665
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+ethnictyHISPANIC:grade
+</th>
+<td style="text-align: right;">
+0.2448
+</td>
+<td style="text-align: right;">
+0.4357
+</td>
+<td style="text-align: right;">
+0.56
+</td>
+<td style="text-align: right;">
+0.5742
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+ethnictyOTHER:grade
+</th>
+<td style="text-align: right;">
+-32.6014
+</td>
+<td style="text-align: right;">
+3393.4687
+</td>
+<td style="text-align: right;">
+-0.01
+</td>
+<td style="text-align: right;">
+0.9923
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+ethnictyWHITE:grade
+</th>
+<td style="text-align: right;">
+1.0171
+</td>
+<td style="text-align: right;">
+0.5185
+</td>
+<td style="text-align: right;">
+1.96
+</td>
+<td style="text-align: right;">
+0.0498
+</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="fu">xtra_table</span>(<span class="fu">anova</span>(fm3))</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">
+</th>
+<th scope="col" style="text-align: right;">
+Df
+</th>
+<th scope="col" style="text-align: right;">
+Deviance
+</th>
+<th scope="col" style="text-align: right;">
+Resid. Df
+</th>
+<th scope="col" style="text-align: right;">
+Resid. Dev
+</th>
+<th scope="col" style="text-align: right;">
+Pr(&gt;Chi)
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" style="text-align: left;">
+NULL
+</th>
+<td style="text-align: right;">
+</td>
+<td style="text-align: right;">
+</td>
+<td style="text-align: right;">
+99
+</td>
+<td style="text-align: right;">
+129.49
+</td>
+<td style="text-align: right;">
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+ethnicty
+</th>
+<td style="text-align: right;">
+3
+</td>
+<td style="text-align: right;">
+47.24
+</td>
+<td style="text-align: right;">
+96
+</td>
+<td style="text-align: right;">
+82.25
+</td>
+<td style="text-align: right;">
+0.0000
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+grade
+</th>
+<td style="text-align: right;">
+1
+</td>
+<td style="text-align: right;">
+1.73
+</td>
+<td style="text-align: right;">
+95
+</td>
+<td style="text-align: right;">
+80.52
+</td>
+<td style="text-align: right;">
+0.1884
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+ethnicty:grade
+</th>
+<td style="text-align: right;">
+3
+</td>
+<td style="text-align: right;">
+7.20
+</td>
+<td style="text-align: right;">
+92
+</td>
+<td style="text-align: right;">
+73.32
+</td>
+<td style="text-align: right;">
+0.0657
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="principal-components" class="section level2">
+<h2>Principal components</h2>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>pr1 <span class="ot">=</span> <span class="fu">prcomp</span>(USArrests)</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="fu">xtra_table</span>(pr1)</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">
+</th>
+<th scope="col" style="text-align: right;">
+PC1
+</th>
+<th scope="col" style="text-align: right;">
+PC2
+</th>
+<th scope="col" style="text-align: right;">
+PC3
+</th>
+<th scope="col" style="text-align: right;">
+PC4
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" style="text-align: left;">
+Murder
+</th>
+<td style="text-align: right;">
+0.0417
+</td>
+<td style="text-align: right;">
+-0.0448
+</td>
+<td style="text-align: right;">
+0.0799
+</td>
+<td style="text-align: right;">
+-0.9949
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+Assault
+</th>
+<td style="text-align: right;">
+0.9952
+</td>
+<td style="text-align: right;">
+-0.0588
+</td>
+<td style="text-align: right;">
+-0.0676
+</td>
+<td style="text-align: right;">
+0.0389
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+UrbanPop
+</th>
+<td style="text-align: right;">
+0.0463
+</td>
+<td style="text-align: right;">
+0.9769
+</td>
+<td style="text-align: right;">
+-0.2005
+</td>
+<td style="text-align: right;">
+-0.0582
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+Rape
+</th>
+<td style="text-align: right;">
+0.0752
+</td>
+<td style="text-align: right;">
+0.2007
+</td>
+<td style="text-align: right;">
+0.9741
+</td>
+<td style="text-align: right;">
+0.0723
+</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">xtra_table</span>(<span class="fu">summary</span>(pr1))</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">
+</th>
+<th scope="col" style="text-align: right;">
+PC1
+</th>
+<th scope="col" style="text-align: right;">
+PC2
+</th>
+<th scope="col" style="text-align: right;">
+PC3
+</th>
+<th scope="col" style="text-align: right;">
+PC4
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" style="text-align: left;">
+Standard deviation
+</th>
+<td style="text-align: right;">
+83.7324
+</td>
+<td style="text-align: right;">
+14.2124
+</td>
+<td style="text-align: right;">
+6.4894
+</td>
+<td style="text-align: right;">
+2.4828
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+Proportion of Variance
+</th>
+<td style="text-align: right;">
+0.9655
+</td>
+<td style="text-align: right;">
+0.0278
+</td>
+<td style="text-align: right;">
+0.0058
+</td>
+<td style="text-align: right;">
+0.0008
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+Cumulative Proportion
+</th>
+<td style="text-align: right;">
+0.9655
+</td>
+<td style="text-align: right;">
+0.9933
+</td>
+<td style="text-align: right;">
+0.9991
+</td>
+<td style="text-align: right;">
+1.0000
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="time-series" class="section level2">
+<h2>Time series</h2>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a>tempTs <span class="ot">=</span> <span class="fu">ts</span>(</span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a>  <span class="fu">cumsum</span>(<span class="dv">1</span> <span class="sc">+</span> <span class="fu">round</span>(<span class="fu">rnorm</span>(<span class="dv">100</span>), <span class="dv">0</span>)),</span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a>  <span class="at">start =</span> <span class="fu">c</span>(<span class="dv">1954</span>, <span class="dv">7</span>),</span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a>  <span class="at">frequency =</span> <span class="dv">12</span></span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a>)</span>
+<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a><span class="fu">xtra_table</span>(tempTs) <span class="sc">|&gt;</span></span>
+<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a>  <span class="fu">format_digits</span>(<span class="dv">0</span>)</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">
+</th>
+<th scope="col" style="text-align: right;">
+Jan
+</th>
+<th scope="col" style="text-align: right;">
+Feb
+</th>
+<th scope="col" style="text-align: right;">
+Mar
+</th>
+<th scope="col" style="text-align: right;">
+Apr
+</th>
+<th scope="col" style="text-align: right;">
+May
+</th>
+<th scope="col" style="text-align: right;">
+Jun
+</th>
+<th scope="col" style="text-align: right;">
+Jul
+</th>
+<th scope="col" style="text-align: right;">
+Aug
+</th>
+<th scope="col" style="text-align: right;">
+Sep
+</th>
+<th scope="col" style="text-align: right;">
+Oct
+</th>
+<th scope="col" style="text-align: right;">
+Nov
+</th>
+<th scope="col" style="text-align: right;">
+Dec
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" style="text-align: left;">
+1954
+</th>
+<td style="text-align: right;">
+</td>
+<td style="text-align: right;">
+</td>
+<td style="text-align: right;">
+</td>
+<td style="text-align: right;">
+</td>
+<td style="text-align: right;">
+</td>
+<td style="text-align: right;">
+</td>
+<td style="text-align: right;">
+0
+</td>
+<td style="text-align: right;">
+1
+</td>
+<td style="text-align: right;">
+1
+</td>
+<td style="text-align: right;">
+4
+</td>
+<td style="text-align: right;">
+5
+</td>
+<td style="text-align: right;">
+5
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+1955
+</th>
+<td style="text-align: right;">
+6
+</td>
+<td style="text-align: right;">
+8
+</td>
+<td style="text-align: right;">
+10
+</td>
+<td style="text-align: right;">
+11
+</td>
+<td style="text-align: right;">
+14
+</td>
+<td style="text-align: right;">
+15
+</td>
+<td style="text-align: right;">
+15
+</td>
+<td style="text-align: right;">
+14
+</td>
+<td style="text-align: right;">
+16
+</td>
+<td style="text-align: right;">
+17
+</td>
+<td style="text-align: right;">
+18
+</td>
+<td style="text-align: right;">
+20
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+1956
+</th>
+<td style="text-align: right;">
+22
+</td>
+<td style="text-align: right;">
+24
+</td>
+<td style="text-align: right;">
+26
+</td>
+<td style="text-align: right;">
+28
+</td>
+<td style="text-align: right;">
+29
+</td>
+<td style="text-align: right;">
+28
+</td>
+<td style="text-align: right;">
+30
+</td>
+<td style="text-align: right;">
+31
+</td>
+<td style="text-align: right;">
+32
+</td>
+<td style="text-align: right;">
+32
+</td>
+<td style="text-align: right;">
+33
+</td>
+<td style="text-align: right;">
+34
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+1957
+</th>
+<td style="text-align: right;">
+36
+</td>
+<td style="text-align: right;">
+37
+</td>
+<td style="text-align: right;">
+38
+</td>
+<td style="text-align: right;">
+39
+</td>
+<td style="text-align: right;">
+39
+</td>
+<td style="text-align: right;">
+40
+</td>
+<td style="text-align: right;">
+41
+</td>
+<td style="text-align: right;">
+42
+</td>
+<td style="text-align: right;">
+44
+</td>
+<td style="text-align: right;">
+46
+</td>
+<td style="text-align: right;">
+47
+</td>
+<td style="text-align: right;">
+48
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+1958
+</th>
+<td style="text-align: right;">
+50
+</td>
+<td style="text-align: right;">
+52
+</td>
+<td style="text-align: right;">
+52
+</td>
+<td style="text-align: right;">
+52
+</td>
+<td style="text-align: right;">
+53
+</td>
+<td style="text-align: right;">
+55
+</td>
+<td style="text-align: right;">
+56
+</td>
+<td style="text-align: right;">
+58
+</td>
+<td style="text-align: right;">
+59
+</td>
+<td style="text-align: right;">
+59
+</td>
+<td style="text-align: right;">
+60
+</td>
+<td style="text-align: right;">
+60
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+1959
+</th>
+<td style="text-align: right;">
+62
+</td>
+<td style="text-align: right;">
+65
+</td>
+<td style="text-align: right;">
+66
+</td>
+<td style="text-align: right;">
+66
+</td>
+<td style="text-align: right;">
+68
+</td>
+<td style="text-align: right;">
+69
+</td>
+<td style="text-align: right;">
+72
+</td>
+<td style="text-align: right;">
+73
+</td>
+<td style="text-align: right;">
+75
+</td>
+<td style="text-align: right;">
+76
+</td>
+<td style="text-align: right;">
+76
+</td>
+<td style="text-align: right;">
+77
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+1960
+</th>
+<td style="text-align: right;">
+76
+</td>
+<td style="text-align: right;">
+78
+</td>
+<td style="text-align: right;">
+79
+</td>
+<td style="text-align: right;">
+82
+</td>
+<td style="text-align: right;">
+83
+</td>
+<td style="text-align: right;">
+83
+</td>
+<td style="text-align: right;">
+85
+</td>
+<td style="text-align: right;">
+85
+</td>
+<td style="text-align: right;">
+85
+</td>
+<td style="text-align: right;">
+86
+</td>
+<td style="text-align: right;">
+87
+</td>
+<td style="text-align: right;">
+88
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+1961
+</th>
+<td style="text-align: right;">
+89
+</td>
+<td style="text-align: right;">
+89
+</td>
+<td style="text-align: right;">
+89
+</td>
+<td style="text-align: right;">
+90
+</td>
+<td style="text-align: right;">
+92
+</td>
+<td style="text-align: right;">
+91
+</td>
+<td style="text-align: right;">
+93
+</td>
+<td style="text-align: right;">
+94
+</td>
+<td style="text-align: right;">
+96
+</td>
+<td style="text-align: right;">
+97
+</td>
+<td style="text-align: right;">
+98
+</td>
+<td style="text-align: right;">
+99
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+1962
+</th>
+<td style="text-align: right;">
+99
+</td>
+<td style="text-align: right;">
+101
+</td>
+<td style="text-align: right;">
+103
+</td>
+<td style="text-align: right;">
+105
+</td>
+<td style="text-align: right;">
+108
+</td>
+<td style="text-align: right;">
+110
+</td>
+<td style="text-align: right;">
+110
+</td>
+<td style="text-align: right;">
+110
+</td>
+<td style="text-align: right;">
+110
+</td>
+<td style="text-align: right;">
+111
+</td>
+<td style="text-align: right;">
+</td>
+<td style="text-align: right;">
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div id="formatting" class="section level1">
+<h1>Formatting</h1>
+<div id="column-alignment" class="section level2">
+<h2>Column alignment</h2>
+<p>Ordinary column headings use the same resolved alignment as their
+data columns. This follows the effective <code>xtable</code> alignment:
+character columns are left aligned and numeric columns are right aligned
+unless <code>set_alignment()</code> or an HTML column specification
+overrides that default. Structured spanning headings remain centred.</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>alignmentData <span class="ot">=</span> <span class="fu">data.frame</span>(</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>  <span class="at">term =</span> <span class="fu">c</span>(<span class="st">&quot;Intercept&quot;</span>, <span class="st">&quot;Slope&quot;</span>),</span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a>  <span class="at">estimate =</span> <span class="fu">c</span>(<span class="fl">1.254</span>, <span class="fl">0.748</span>),</span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a>  <span class="at">note =</span> <span class="fu">c</span>(<span class="st">&quot;baseline&quot;</span>, <span class="st">&quot;change&quot;</span>)</span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a>)</span>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a></span>
+<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a><span class="fu">xtra_table</span>(alignmentData) <span class="sc">|&gt;</span></span>
+<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a>  <span class="fu">set_alignment</span>(<span class="fu">c</span>(<span class="st">&quot;right&quot;</span>, <span class="st">&quot;left&quot;</span>, <span class="st">&quot;center&quot;</span>, <span class="st">&quot;right&quot;</span>))</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th scope="col" style="text-align: right;">
+</th>
+<th scope="col" style="text-align: left;">
+term
+</th>
+<th scope="col" style="text-align: center;">
+estimate
+</th>
+<th scope="col" style="text-align: right;">
+note
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" style="text-align: right;">
+1
+</th>
+<td style="text-align: left;">
+Intercept
+</td>
+<td style="text-align: center;">
+1.25
+</td>
+<td style="text-align: right;">
+baseline
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: right;">
+2
+</th>
+<td style="text-align: left;">
+Slope
+</td>
+<td style="text-align: center;">
+0.75
+</td>
+<td style="text-align: right;">
+change
+</td>
+</tr>
+</tbody>
+</table>
+<p>Compact specifications are also accepted, so the same alignment,
+including the leading row-name-column code, can be written as
+<code>set_alignment(&quot;rlcr&quot;)</code>.</p>
+</div>
+<div id="number-of-digits-and-display-format" class="section level2">
+<h2>Number of digits and display format</h2>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="fu">xtra_table</span>(alignmentData) <span class="sc">|&gt;</span></span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>  <span class="fu">set_display</span>(<span class="fu">c</span>(<span class="st">&quot;string&quot;</span>, <span class="st">&quot;string&quot;</span>, <span class="st">&quot;fixed&quot;</span>, <span class="st">&quot;string&quot;</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a>  <span class="fu">format_digits</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>))</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">
+</th>
+<th scope="col" style="text-align: left;">
+term
+</th>
+<th scope="col" style="text-align: right;">
+estimate
+</th>
+<th scope="col" style="text-align: left;">
+note
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" style="text-align: left;">
+1
+</th>
+<td style="text-align: left;">
+Intercept
+</td>
+<td style="text-align: right;">
+1.3
+</td>
+<td style="text-align: left;">
+baseline
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+2
+</th>
+<td style="text-align: left;">
+Slope
+</td>
+<td style="text-align: right;">
+0.7
+</td>
+<td style="text-align: left;">
+change
+</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a></span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a><span class="fu">xtra_table</span>(alignmentData) <span class="sc">|&gt;</span></span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a>  <span class="fu">set_display</span>(<span class="fu">c</span>(<span class="st">&quot;string&quot;</span>, <span class="st">&quot;string&quot;</span>, <span class="st">&quot;fixed&quot;</span>, <span class="st">&quot;string&quot;</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a>  <span class="fu">format_digits</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">4</span>, <span class="dv">0</span>))</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">
+</th>
+<th scope="col" style="text-align: left;">
+term
+</th>
+<th scope="col" style="text-align: right;">
+estimate
+</th>
+<th scope="col" style="text-align: left;">
+note
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" style="text-align: left;">
+1
+</th>
+<td style="text-align: left;">
+Intercept
+</td>
+<td style="text-align: right;">
+1.2540
+</td>
+<td style="text-align: left;">
+baseline
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+2
+</th>
+<td style="text-align: left;">
+Slope
+</td>
+<td style="text-align: right;">
+0.7480
+</td>
+<td style="text-align: left;">
+change
+</td>
+</tr>
+</tbody>
+</table>
+<p>Display formats have the same compact form. For example,
+<code>set_display(&quot;ssfs&quot;)</code> is equivalent to
+<code>set_display(c(&quot;string&quot;, &quot;string&quot;, &quot;fixed&quot;, &quot;string&quot;))</code>. The
+first entry is the row-name-column placeholder. Likewise, explicit digit
+vectors may begin with the conventional zero for that column.</p>
+</div>
+<div id="automatic-exponent-formatting" class="section level2">
+<h2>Automatic exponent formatting</h2>
+<p>HTML can convert exponential notation to a multiplication sign and
+Unicode superscripts without relying on MathJax inside table cells.</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a>exponentData <span class="ot">=</span> <span class="fu">data.frame</span>(</span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a>  <span class="at">quantity =</span> <span class="fu">c</span>(<span class="st">&quot;Small&quot;</span>, <span class="st">&quot;Large&quot;</span>),</span>
+<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a>  <span class="at">value =</span> <span class="fu">c</span>(<span class="fl">1.234e-7</span>, <span class="fl">5.678e8</span>)</span>
+<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a>)</span>
+<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a></span>
+<span id="cb17-6"><a href="#cb17-6" tabindex="-1"></a><span class="fu">xtra_table</span>(exponentData) <span class="sc">|&gt;</span></span>
+<span id="cb17-7"><a href="#cb17-7" tabindex="-1"></a>  <span class="fu">set_display</span>(<span class="fu">c</span>(<span class="st">&quot;string&quot;</span>, <span class="st">&quot;string&quot;</span>, <span class="st">&quot;exponential&quot;</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb17-8"><a href="#cb17-8" tabindex="-1"></a>  <span class="fu">format_digits</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">2</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb17-9"><a href="#cb17-9" tabindex="-1"></a>  <span class="fu">set_html_math_style_exponents</span>(<span class="st">&quot;UTF-8&quot;</span>)</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">
+</th>
+<th scope="col" style="text-align: left;">
+quantity
+</th>
+<th scope="col" style="text-align: right;">
+value
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" style="text-align: left;">
+1
+</th>
+<td style="text-align: left;">
+Small
+</td>
+<td style="text-align: right;">
+1.23 × 10⁻⁷
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+2
+</th>
+<td style="text-align: left;">
+Large
+</td>
+<td style="text-align: right;">
+5.68 × 10⁸
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div id="rules-and-css" class="section level1">
+<h1>Rules and CSS</h1>
+<div id="vertical-rules" class="section level2">
+<h2>Vertical rules</h2>
+<p>The portable <code>l</code>, <code>c</code>, <code>r</code>, and
+<code>|</code> subset of a LaTeX tabular specification can be
+interpreted directly for HTML. Alignment becomes CSS
+<code>text-align</code>, and vertical bars become stable border classes
+whose appearance remains controlled by CSS. As in an <code>xtable</code>
+LaTeX specification, the row-name column is a displayed column: when row
+names are included, the specification must therefore contain one extra
+alignment code for that column.</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a><span class="fu">xtra_table</span>(sourceMatrix) <span class="sc">|&gt;</span></span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a>  <span class="fu">format_digits</span>(<span class="dv">2</span>) <span class="sc">|&gt;</span></span>
+<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a>  <span class="fu">set_html_column_specification</span>(<span class="st">&quot;|l|c|r|&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a>  <span class="fu">set_html_css</span>(<span class="st">&quot;</span></span>
+<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a><span class="st">    .xtra-rule-left { border-left: 2px solid #555; }</span></span>
+<span id="cb18-6"><a href="#cb18-6" tabindex="-1"></a><span class="st">    .xtra-rule-right { border-right: 2px solid #555; }</span></span>
+<span id="cb18-7"><a href="#cb18-7" tabindex="-1"></a><span class="st">  &quot;</span>)</span></code></pre></div>
+<style>
+.xtra-rule-left { border-left: 2px solid #555; }
+.xtra-rule-right { border-right: 2px solid #555; }
+</style>
+<table>
+<thead>
+<tr>
+<th scope="col" class="xtra-rule-left" style="text-align: left;">
+</th>
+<th scope="col" class="xtra-rule-left" style="text-align: center;">
+Estimate
+</th>
+<th scope="col" class="xtra-rule-left xtra-rule-right" style="text-align: right;">
+Standard error
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" class="xtra-rule-left" style="text-align: left;">
+Intercept
+</th>
+<td class="xtra-rule-left" style="text-align: center;">
+1.25
+</td>
+<td class="xtra-rule-left xtra-rule-right" style="text-align: right;">
+0.75
+</td>
+</tr>
+<tr>
+<th scope="row" class="xtra-rule-left" style="text-align: left;">
+Slope
+</th>
+<td class="xtra-rule-left" style="text-align: center;">
+2.11
+</td>
+<td class="xtra-rule-left xtra-rule-right" style="text-align: right;">
+0.32
+</td>
+</tr>
+<tr>
+<th scope="row" class="xtra-rule-left" style="text-align: left;">
+Residual
+</th>
+<td class="xtra-rule-left" style="text-align: center;">
+1.91
+</td>
+<td class="xtra-rule-left xtra-rule-right" style="text-align: right;">
+0.44
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="horizontal-rule-positions-and-thickness" class="section level2">
+<h2>Horizontal rule positions and thickness</h2>
+<p><code>set_horizontal_rules()</code> supplies stable classes for
+non-default rule positions. CSS determines colour, thickness, and line
+style.</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a><span class="fu">xtra_table</span>(sourceMatrix) <span class="sc">|&gt;</span></span>
+<span id="cb19-2"><a href="#cb19-2" tabindex="-1"></a>  <span class="fu">format_digits</span>(<span class="dv">2</span>) <span class="sc">|&gt;</span></span>
+<span id="cb19-3"><a href="#cb19-3" tabindex="-1"></a>  <span class="fu">set_horizontal_rules</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">3</span>), <span class="at">style =</span> <span class="st">&quot;booktabs&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb19-4"><a href="#cb19-4" tabindex="-1"></a>  <span class="fu">set_html_table_attributes</span>(<span class="fu">c</span>(<span class="at">class =</span> <span class="st">&quot;xtra-custom-rules&quot;</span>))</span></code></pre></div>
+<table class="xtra-rule-top xtra-rule-heading-bottom xtra-rules-booktabs xtra-custom-rules">
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">
+</th>
+<th scope="col" style="text-align: right;">
+Estimate
+</th>
+<th scope="col" style="text-align: right;">
+Standard error
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="xtra-rule-after">
+<th scope="row" style="text-align: left;">
+Intercept
+</th>
+<td style="text-align: right;">
+1.25
+</td>
+<td style="text-align: right;">
+0.75
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+Slope
+</th>
+<td style="text-align: right;">
+2.11
+</td>
+<td style="text-align: right;">
+0.32
+</td>
+</tr>
+<tr class="xtra-rule-after">
+<th scope="row" style="text-align: left;">
+Residual
+</th>
+<td style="text-align: right;">
+1.91
+</td>
+<td style="text-align: right;">
+0.44
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="overriding-style-defaults-with-custom-css" class="section level2">
+<h2>Overriding style defaults with custom CSS</h2>
+<p><code>set_html_css()</code> accepts arbitrary CSS rather than
+attempting to provide one R function for every visual choice. A label or
+custom class can scope selectors to a single table. This example removes
+header shading and bold headings, adds alternating row shading, and
+highlights one cell.</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a><span class="fu">xtra_table</span>(alignmentData) <span class="sc">|&gt;</span></span>
+<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a>  <span class="fu">format_digits</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">0</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb20-3"><a href="#cb20-3" tabindex="-1"></a>  <span class="fu">set_label</span>(<span class="st">&quot;custom-presentation&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb20-4"><a href="#cb20-4" tabindex="-1"></a>  <span class="fu">set_html_css</span>(<span class="st">&quot;</span></span>
+<span id="cb20-5"><a href="#cb20-5" tabindex="-1"></a><span class="st">    #custom-presentation thead { background: transparent; }</span></span>
+<span id="cb20-6"><a href="#cb20-6" tabindex="-1"></a><span class="st">    #custom-presentation th { font-weight: normal; }</span></span>
+<span id="cb20-7"><a href="#cb20-7" tabindex="-1"></a><span class="st">    #custom-presentation tbody tr:nth-child(even) { background: #f3f3f3; }</span></span>
+<span id="cb20-8"><a href="#cb20-8" tabindex="-1"></a><span class="st">    #custom-presentation tbody tr:nth-child(2) td:nth-child(3) {</span></span>
+<span id="cb20-9"><a href="#cb20-9" tabindex="-1"></a><span class="st">      background: #fff1a8;</span></span>
+<span id="cb20-10"><a href="#cb20-10" tabindex="-1"></a><span class="st">    }</span></span>
+<span id="cb20-11"><a href="#cb20-11" tabindex="-1"></a><span class="st">  &quot;</span>)</span></code></pre></div>
+<style>
+#custom-presentation thead { background: transparent; }
+#custom-presentation th { font-weight: normal; }
+#custom-presentation tbody tr:nth-child(even) { background: #f3f3f3; }
+#custom-presentation tbody tr:nth-child(2) td:nth-child(3) {
+background: #fff1a8;
+}
+</style>
+<table id="custom-presentation">
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">
+</th>
+<th scope="col" style="text-align: left;">
+term
+</th>
+<th scope="col" style="text-align: right;">
+estimate
+</th>
+<th scope="col" style="text-align: left;">
+note
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" style="text-align: left;">
+1
+</th>
+<td style="text-align: left;">
+Intercept
+</td>
+<td style="text-align: right;">
+1.25
+</td>
+<td style="text-align: left;">
+baseline
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+2
+</th>
+<td style="text-align: left;">
+Slope
+</td>
+<td style="text-align: right;">
+0.75
+</td>
+<td style="text-align: left;">
+change
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div id="headings-captions-and-labels" class="section level1">
+<h1>Headings, captions, and labels</h1>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" tabindex="-1"></a><span class="fu">xtra_table</span>(sourceMatrix) <span class="sc">|&gt;</span></span>
+<span id="cb21-2"><a href="#cb21-2" tabindex="-1"></a>  <span class="fu">format_digits</span>(<span class="dv">2</span>) <span class="sc">|&gt;</span></span>
+<span id="cb21-3"><a href="#cb21-3" tabindex="-1"></a>  <span class="fu">add_heading_row</span>(</span>
+<span id="cb21-4"><a href="#cb21-4" tabindex="-1"></a>    <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">&quot;&quot;</span>, <span class="st">&quot;Model summary&quot;</span>),</span>
+<span id="cb21-5"><a href="#cb21-5" tabindex="-1"></a>    <span class="at">spans =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>),</span>
+<span id="cb21-6"><a href="#cb21-6" tabindex="-1"></a>    <span class="at">position =</span> <span class="st">&quot;before&quot;</span></span>
+<span id="cb21-7"><a href="#cb21-7" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb21-8"><a href="#cb21-8" tabindex="-1"></a>  <span class="fu">set_caption</span>(<span class="st">&quot;Illustrative model summary&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb21-9"><a href="#cb21-9" tabindex="-1"></a>  <span class="fu">set_label</span>(<span class="st">&quot;model-summary&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb21-10"><a href="#cb21-10" tabindex="-1"></a>  <span class="fu">set_html_table_attributes</span>(<span class="fu">c</span>(</span>
+<span id="cb21-11"><a href="#cb21-11" tabindex="-1"></a>    <span class="at">class =</span> <span class="st">&quot;xtra-compact&quot;</span>,</span>
+<span id="cb21-12"><a href="#cb21-12" tabindex="-1"></a>    <span class="st">`</span><span class="at">aria-label</span><span class="st">`</span> <span class="ot">=</span> <span class="st">&quot;Illustrative model summary&quot;</span></span>
+<span id="cb21-13"><a href="#cb21-13" tabindex="-1"></a>  ))</span></code></pre></div>
+<table id="model-summary" class="xtra-compact" aria-label="Illustrative model summary">
+<caption>
+Illustrative model summary
+</caption>
+<thead>
+<tr class="xtra-heading-row">
+<th scope="colgroup" colspan="1" style="text-align: center;">
+</th>
+<th scope="colgroup" colspan="2" style="text-align: center;">
+Model summary
+</th>
+</tr>
+<tr>
+<th scope="col" style="text-align: left;">
+</th>
+<th scope="col" style="text-align: right;">
+Estimate
+</th>
+<th scope="col" style="text-align: right;">
+Standard error
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" style="text-align: left;">
+Intercept
+</th>
+<td style="text-align: right;">
+1.25
+</td>
+<td style="text-align: right;">
+0.75
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+Slope
+</th>
+<td style="text-align: right;">
+2.11
+</td>
+<td style="text-align: right;">
+0.32
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+Residual
+</th>
+<td style="text-align: right;">
+1.91
+</td>
+<td style="text-align: right;">
+0.44
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="mathematical-content" class="section level1">
+<h1>Mathematical content</h1>
+<p>Ordinary document mathematics works with MathJax: <span class="math inline">\(E(Y \mid X=x)=\beta_0+\beta_1x\)</span>.</p>
+<p>Mathematical headings and cells that contain no HTML-sensitive
+characters also work:</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a>mathData <span class="ot">=</span> <span class="fu">data.frame</span>(</span>
+<span id="cb22-2"><a href="#cb22-2" tabindex="-1"></a>  <span class="at">term =</span> <span class="fu">c</span>(<span class="st">&quot;Intercept&quot;</span>, <span class="st">&quot;Slope&quot;</span>),</span>
+<span id="cb22-3"><a href="#cb22-3" tabindex="-1"></a>  <span class="st">`</span><span class="at">$</span><span class="sc">\\</span><span class="at">hat{</span><span class="sc">\\</span><span class="at">beta}$</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="st">&quot;$</span><span class="sc">\\</span><span class="st">alpha$&quot;</span>, <span class="st">&quot;$x^2$&quot;</span>),</span>
+<span id="cb22-4"><a href="#cb22-4" tabindex="-1"></a>  <span class="at">check.names =</span> <span class="cn">FALSE</span></span>
+<span id="cb22-5"><a href="#cb22-5" tabindex="-1"></a>)</span>
+<span id="cb22-6"><a href="#cb22-6" tabindex="-1"></a></span>
+<span id="cb22-7"><a href="#cb22-7" tabindex="-1"></a><span class="fu">xtra_table</span>(mathData)</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">
+</th>
+<th scope="col" style="text-align: left;">
+term
+</th>
+<th scope="col" style="text-align: left;">
+<span class="math inline">\(\hat{\beta}\)</span>
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" style="text-align: left;">
+1
+</th>
+<td style="text-align: left;">
+Intercept
+</td>
+<td style="text-align: left;">
+<span class="math inline">\(\alpha\)</span>
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+2
+</th>
+<td style="text-align: left;">
+Slope
+</td>
+<td style="text-align: left;">
+<span class="math inline">\(x^2\)</span>
+</td>
+</tr>
+</tbody>
+</table>
+<div id="html-sensitive-mathematical-operators" class="section level2">
+<h2>HTML-sensitive mathematical operators</h2>
+<p>Complete dollar-delimited mathematical cells receive narrow
+MathJax-aware handling. Literal <code>&lt;</code> and <code>&gt;</code>
+are converted to TeX operators, while an escaped ampersand is preserved.
+Ordinary non-mathematical text continues to be safely HTML-escaped.</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" tabindex="-1"></a>problemData <span class="ot">=</span> <span class="fu">data.frame</span>(</span>
+<span id="cb23-2"><a href="#cb23-2" tabindex="-1"></a>  <span class="at">description =</span> <span class="fu">c</span>(<span class="st">&quot;Less than&quot;</span>, <span class="st">&quot;Greater than&quot;</span>, <span class="st">&quot;Ampersand&quot;</span>),</span>
+<span id="cb23-3"><a href="#cb23-3" tabindex="-1"></a>  <span class="at">expression =</span> <span class="fu">c</span>(<span class="st">&quot;$x &lt; y$&quot;</span>, <span class="st">&quot;$a &gt; b$&quot;</span>, <span class="st">&quot;$A </span><span class="sc">\\</span><span class="st">&amp; B$&quot;</span>),</span>
+<span id="cb23-4"><a href="#cb23-4" tabindex="-1"></a>  <span class="at">check.names =</span> <span class="cn">FALSE</span></span>
+<span id="cb23-5"><a href="#cb23-5" tabindex="-1"></a>)</span>
+<span id="cb23-6"><a href="#cb23-6" tabindex="-1"></a></span>
+<span id="cb23-7"><a href="#cb23-7" tabindex="-1"></a><span class="fu">xtra_table</span>(problemData)</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">
+</th>
+<th scope="col" style="text-align: left;">
+description
+</th>
+<th scope="col" style="text-align: left;">
+expression
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" style="text-align: left;">
+1
+</th>
+<td style="text-align: left;">
+Less than
+</td>
+<td style="text-align: left;">
+<span class="math inline">\(x \lt{} y\)</span>
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+2
+</th>
+<td style="text-align: left;">
+Greater than
+</td>
+<td style="text-align: left;">
+<span class="math inline">\(a \gt{} b\)</span>
+</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left;">
+3
+</th>
+<td style="text-align: left;">
+Ampersand
+</td>
+<td style="text-align: left;">
+<span class="math inline">\(A \&amp; B\)</span>
+</td>
+</tr>
+</tbody>
+</table>
+<p>The implementation deliberately does not provide a general raw-HTML
+bypass. Only complete inline mathematical fragments receive this special
+treatment.</p>
+</div>
+</div>
+<div id="current-html-specific-limitations" class="section level1">
+<h1>Current HTML-specific limitations</h1>
+<p>The HTML renderer still does not attempt to reproduce floating
+placement, longtable pagination, sideways tables, LaTeX environments,
+fixed-width LaTeX column specifications, or raw LaTeX commands. CSS can
+provide width, responsive layout, vertical rules, and alternative rule
+presentation.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

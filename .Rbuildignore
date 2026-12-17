@@ -5,3 +5,4 @@
 ^review$
 ^tools$
 ^.*\.(zip|tar\.gz)$
+^docs$
