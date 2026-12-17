@@ -35,7 +35,7 @@ buildWordGalleries = function(outputDirectory = file.path("build", "word")) {
   .libPaths(c(libraryDirectory, oldLibraries))
   sys.source(file.path(packageRoot, "tests", "test.xtra_table.docx-renderer.R"),
     envir = new.env(parent = globalenv()))
-  galleries = c("xtraTableWordGallery.Rmd", "OtherPackagesWordGallery.Rmd",
+  galleries = c("xtraTableDocxGallery.Rmd", "OtherPackagesWordGallery.Rmd",
     "margintableWordGallery.Rmd")
   outputs = vapply(galleries, function(gallery) {
     intermediates = tempfile("xtable-word-intermediates-")

@@ -1,7 +1,11 @@
 ---
-title: "xtra_table Word Gallery"
+title: "xtra_table DOCX Gallery"
 output: word_document
 ---
+
+This is the Word companion to `xtraTableGallery.Rnw`. The LaTeX, HTML, and
+DOCX galleries share the same intended examples, data, and formatting;
+`xtraTableGallery.Rnw` is the reference for their coverage.
 
 An `xtra_table` object automatically selects the current document format:
 editable Word tables for Word, HTML for HTML, and LaTeX for PDF. Use

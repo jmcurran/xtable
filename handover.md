@@ -2,8 +2,13 @@
 
 ## Restore the branch
 
-The goal is to produce an editable, reproducible Word companion for each of
-xtable's six existing vignettes. The first milestone is on the GitHub
+The goal is to reproduce xtable's vignette examples as editable, reproducible
+Word companions. `xtraTableGallery.Rnw` is the reference for the parallel
+LaTeX, HTML, and DOCX galleries: they should cover the same examples and
+formatting intent, with native equivalents for output-specific features.
+`xtraTableHtmlGallery.Rmd` is a parallel renderer view, not a separate Word
+deliverable. The Word companion is `tools/xtraTableDocxGallery.Rmd`.
+The first milestone is on the GitHub
 [`docx-renderer` branch](https://github.com/jmcurran/xtable/tree/docx-renderer)
 at commit `349ee2c524544a49837724fe898072888237ba23`. Its base is
 `6e4d67707065c556004626a84435bac36e81ef2d` on `master`.
@@ -52,10 +57,10 @@ Rscript --vanilla -e 'install.packages(c("flextable", "officer", "knitr", "rmark
 work_lib=$(mktemp -d)
 R CMD INSTALL -l "$work_lib" .
 R_LIBS="$work_lib" Rscript --vanilla tests/test.xtra_table.docx-renderer.R
-R_LIBS="$work_lib" Rscript --vanilla -e 'rmarkdown::render("tools/xtraTableWordGallery.Rmd", output_dir = getwd())'
+R_LIBS="$work_lib" Rscript --vanilla -e 'rmarkdown::render("tools/xtraTableDocxGallery.Rmd", output_dir = getwd())'
 ```
 
-Open the resulting `xtraTableWordGallery.docx` in Word. It contains four
+Open the resulting `xtraTableDocxGallery.docx` in Word. It currently contains four
 examples covering car data, a linear model, a cohort table with merged headings
 and notes, and a long table with repeating headings. The Word output is
 generated from source and can be rebuilt on demand.
@@ -152,6 +157,13 @@ and exactly the five original dates in the irregular zoo example.
 
 ## Implementation and remaining work
 
+The `1.9.1.003` checkpoint names the shared-reference Word companion
+`xtraTableDocxGallery`, updates the builder, and consolidates the HTML and
+LaTeX galleries into one Word coverage target. The renamed source renders
+successfully with its existing four native tables. The isolated package
+compile-and-test check passed all 52 scripts with zero errors, warnings,
+or notes. Full source-example parity remains outstanding.
+
 Development checkpoints use `1.9.1.00x`, starting at `1.9.1.001` for the
 unified rendering API. Increment the build number after every successful
 package compile-and-test cycle, update NEWS, then commit and push to
@@ -182,22 +194,24 @@ and a width below two inches.
   rendered-result methods, and knitr integration.
 - `R/xtra-table-coercion.R` implements `as.xtra_table()` plus the zoo and
   Cox model source adapters.
-- `tools/xtraTableWordGallery.Rmd` is the starter gallery. Use it as the first
-  Word document to run when extending the backend.
+- `tools/xtraTableDocxGallery.Rmd` is the DOCX gallery. Its current four
+  examples are a starter, not full parity with the reference. Extend it by
+  following `vignettes/xtraTableGallery.Rnw` section by section. Differences
+  in the HTML gallery should be tracked as cross-format parity issues rather
+  than used to create a second Word gallery.
 - `tests/test.xtra_table.docx-renderer.R` checks the generated DOCX structure.
   `man/render_docx.Rd` documents the public entry point.
 
-Use these six source vignettes as a coverage checklist.
+Use these five distinct vignette families as a coverage checklist.
 
 | Source | Remaining Word work |
 | --- | --- |
-| `vignettes/xtraTableGallery.Rnw` | Port the rest of the examples, including portable column rules, math formatting, and wide layouts. |
-| `vignettes/xtraTableHtmlGallery.Rmd` | Reproduce the remaining examples and express the CSS demonstrations as Word styling. |
+| `vignettes/xtraTableGallery.Rnw` | Canonical reference for `xtraTableDocxGallery`; port all remaining examples, including portable column rules, math formatting, and wide layouts. `xtraTableHtmlGallery.Rmd` is the parallel HTML view of this same gallery. |
 | `vignettes/xtableGallery.Rnw` | Adapt the classic interfaces and recreate their structured layout examples with native Word tables. |
 | `vignettes/listOfTablesGallery.Rnw` | Preserve list subheadings, messages, and the examples with single or multiple column-name sets. |
 | `vignettes/OtherPackagesGallery.Rnw` | All active examples ported to `tools/OtherPackagesWordGallery.Rmd`; desktop Word layout review remains. |
 | `vignettes/margintable.Rnw` | Native narrow-table companion added in `tools/margintableWordGallery.Rmd` and inspected in desktop Word. |
 
-The acceptance target is six Word companions that retain the examples, data,
+The acceptance target is five Word companions that retain the examples, data,
 labels, and formatting intent. Use native Word equivalents for format-specific
 features and check pagination and placement in desktop Word.

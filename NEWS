@@ -1,3 +1,9 @@
+1.9.1.003 (2026-12-17)
+
+  * Renamed the Word starter to xtraTableDocxGallery and established
+    xtraTableGallery.Rnw as the common reference for the LaTeX, HTML, and
+    DOCX galleries. The HTML gallery is no longer a separate Word target.
+
 1.9.1.002 (2026-12-17)
 
   * Added a reproducible narrow-table Word companion to margintable.Rnw,
