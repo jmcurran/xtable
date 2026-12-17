@@ -1,24 +1,24 @@
 ### Function to create lists of tables
 xtableList <- function(x, caption = NULL, label = NULL, align = NULL,
                        digits = NULL, display = NULL, ...) {
-  if (is.null(digits)){
+  if (is.null(digits)) {
     digitsList <- vector("list", length(x))
   } else {
-    if (!is.list(digits)){
+    if (!is.list(digits)) {
       digitsList <- vector("list", length(x))
       for (i in 1:length(x)) digitsList[[i]] <- digits
     }
   }
-  if (is.null(display)){
+  if (is.null(display)) {
     displayList <- vector("list", length(x))
   } else {
-    if (!is.list(display)){
+    if (!is.list(display)) {
       displayList <- vector("list", length(x))
       for (i in 1:length(x)) displayList[[i]] <- display
     }
   }
   xList <- vector("list", length(x))
-  for (i in 1:length(x)){
+  for (i in 1:length(x)) {
     xList[[i]] <- xtable(x[[i]], caption = caption, label = label,
                          align = align, digits = digitsList[[i]],
                          display = displayList[[i]], ...)
@@ -77,12 +77,12 @@ print.xtableList <- function(x,
 {
   ## Get number of rows for each table in list of tables
   nCols <- dim(x[[1]])[2]
-  rowNums <- sapply(x, dim)[1,]
+  rowNums <- sapply(x, dim)[1, ]
   combinedRowNums <- cumsum(rowNums)
   combined <- do.call(rbind, x)
-  if (type == "latex"){
+  if (type == "latex") {
     ## Special treatment if using booktabs
-    if (booktabs){
+    if (booktabs) {
       tRule <- "\\toprule"
       mRule <- "\\midrule"
       bRule <- "\\bottomrule"
@@ -93,7 +93,7 @@ print.xtableList <- function(x,
     }
     ## Sanitize subheadings if required
     if (!is.null(sanitize.subheadings.function)) {
-      for (i in 1:length(x)){
+      for (i in 1:length(x)) {
         attr(x[[i]], 'subheading') <-
           sanitize.subheadings.function(attr(x[[i]], 'subheading'))
       }
@@ -104,7 +104,7 @@ print.xtableList <- function(x,
       xMessage <- sapply(xMessage, sanitize.message.function)
       attr(x, 'message') <- xMessage
     }
-    if (colnames.format == "single"){
+    if (colnames.format == "single") {
 
       ##add.to.row <- list(pos = NULL, command = NULL)
       pos <- as.list(c(0, combinedRowNums[-length(x)],
@@ -112,10 +112,10 @@ print.xtableList <- function(x,
         comm <- unlist(sapply(x, attr, "subheading"))
         command <- vector("character", length(x))
 
-      for (i in 1:length(x)){
-        if( !is.null(comm[i]) ){
+      for (i in 1:length(x)) {
+        if ( !is.null(comm[i]) ) {
           command[i] <-
-            paste0(mRule,"\n\\multicolumn{",
+            paste0(mRule, "\n\\multicolumn{",
                    nCols + include.rownames,
                    "}{l}{",
                    comm[i],
@@ -128,7 +128,7 @@ print.xtableList <- function(x,
       ## add.to.row$command[1:length(x)] <-
       ##   paste0(mRule,"\n\\multicolumn{", nCols, "}{l}{", command, "}\\\\\n")
 
-      if ( (booktabs) & length(attr(x, "message") > 0) ){
+      if ( (booktabs) & length(attr(x, "message") > 0) ) {
         attr(x, "message")[1] <-
           paste0("\\rule{0em}{2.5ex}", attr(x, "message")[1])
       }
@@ -149,7 +149,7 @@ print.xtableList <- function(x,
     }
 
     ## Create headings for columns if multiple headings are needed
-    if (colnames.format == "multiple"){
+    if (colnames.format == "multiple") {
       if (is.null(sanitize.colnames.function)) {
         colHead <- names(x[[1]])
       } else {
@@ -169,7 +169,7 @@ print.xtableList <- function(x,
 
 
       add.to.row$command[1] <-
-        if( !is.null(command[1]) ){
+        if ( !is.null(command[1]) ) {
           add.to.row$command[1] <-
             paste0("\n\\multicolumn{", nCols + include.rownames, "}{l}{",
                    command[1],
@@ -180,7 +180,7 @@ print.xtableList <- function(x,
 
       for (i in 2:length(x)) {
         add.to.row$command[i] <-
-          if( !is.null(command[i]) ) {
+          if ( !is.null(command[i]) ) {
             paste0(bRule,
                    "\\\\ \n\\multicolumn{",
                    nCols + include.rownames, "}{l}{",
@@ -203,7 +203,7 @@ print.xtableList <- function(x,
       ##          command[2:length(x)], "}",
       ##          "\\\\ \n",
       ##          colHead)
-      if ( (booktabs) & length(attr(x, "message") > 0) ){
+      if ( (booktabs) & length(attr(x, "message") > 0) ) {
         attr(x, "message")[1] <-
           paste0("\\rule{0em}{2.5ex}", attr(x, "message")[1])
       }
@@ -262,10 +262,10 @@ print.xtableList <- function(x,
 xtableLSMeans <- function(x, caption = NULL, label = NULL,
                           align = NULL, digits = NULL,
                           display = NULL, auto = FALSE,
-                          ...){
-  if (attr(x, "estName") == "lsmean"){
+                          ...) {
+  if (attr(x, "estName") == "lsmean") {
     xList <- split(x, f = x[, 2])
-    for (i in 1:length(xList)){
+    for (i in 1:length(xList)) {
       xList[[i]] <- as.data.frame(xList[[i]][, -2])
     }
     attr(xList, "subheadings") <-
