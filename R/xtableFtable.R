@@ -11,41 +11,41 @@ xtableFtable <- function(x, caption = NULL, label = NULL, align = NULL,
   xDim <- dim(x)
   nRowVars <- length(attr(x, "row.vars"))
   nColVars <- length(attr(x, "col.vars"))
-  if (nRowVars == 0){
-    if (method =="col.compact"){
+  if (nRowVars == 0) {
+    if (method == "col.compact") {
       method <- "non.compact"
-    } else if (method == "compact"){
+    } else if (method == "compact") {
       method <- "row.compact"
     }
   }
-  if (nColVars == 0){
-    if (method =="row.compact"){
+  if (nColVars == 0) {
+    if (method == "row.compact") {
       method <- "non.compact"
-    } else if (method == "compact"){
+    } else if (method == "compact") {
       method <- "col.compact"
     }
   }
-  if (method == "non.compact"){
+  if (method == "non.compact") {
     nCharCols <- nRowVars + 2
     nCharRows <- nColVars + 1
   }
-  if (method == "row.compact"){
+  if (method == "row.compact") {
     nCharCols <- nRowVars + 2
     nCharRows <- nColVars
   }
-  if (method == "col.compact"){
+  if (method == "col.compact") {
     nCharCols <- nRowVars + 1
     nCharRows <- nColVars + 1
   }
-  if (method == "compact"){
+  if (method == "compact") {
     nCharCols <- nRowVars + 1
     nCharRows <- nColVars
   }
 
-  if(is.null(align)) {
+  if (is.null(align)) {
     align <- c(rep("l", nCharCols - 1), "l |", rep("r", xDim[2]))
   }
-  if(is.null(display)) {
+  if (is.null(display)) {
     display <- c(rep("s", nCharCols), rep("d", xDim[2]))
   }
 
@@ -96,7 +96,7 @@ print.xtableFtable <- function(x,
   comment = getOption("xtable.comment", TRUE),
   timestamp = getOption("xtable.timestamp", date()),
   ...) {
-  if (type == "latex"){
+  if (type == "latex") {
     ## extract the information in the attributes
     caption <- attr(x, "ftableCaption")
     label <- attr(x, "ftableLabel")
@@ -138,14 +138,14 @@ print.xtableFtable <- function(x,
         sanitize.colnames.function(fmtFtbl[1:nColVars, nCharCols - 1])
     }
     ## rotations are possible
-    if (rotate.rownames){
+    if (rotate.rownames) {
       fmtFtbl[1:dim(fmtFtbl)[1], 1:(nCharCols - 1)] <-
         paste0("\\begin{sideways} ",
                fmtFtbl[1:dim(fmtFtbl)[1], 1:(nCharCols - 1)],
                "\\end{sideways}")
     }
-    if (rotate.colnames){
-      if (rotate.rownames){
+    if (rotate.colnames) {
+      if (rotate.rownames) {
         fmtFtbl[1:(nCharRows), (nCharCols):dim(fmtFtbl)[2]] <-
           paste0("\\begin{sideways} ",
                  fmtFtbl[1:(nCharRows), (nCharCols):dim(fmtFtbl)[2]],
@@ -160,21 +160,21 @@ print.xtableFtable <- function(x,
 
 
     ## booktabs is incompatible with vertical lines in tables
-    if (booktabs) align <- gsub("|","", align, fixed = TRUE)
+    if (booktabs) align <- gsub("|", "", align, fixed = TRUE)
     attr(fmtFtbl, "align") <- align
     attr(fmtFtbl, "digits") <- digits
     attr(fmtFtbl, "quote") <- quote
     attr(fmtFtbl, "display") <- display
 
     ## labels should be left aligned
-    for (i in 1:nCharRows){
+    for (i in 1:nCharRows) {
       fmtFtbl[i, nCharCols:dim(fmtFtbl)[2]] <-
         paste0("\\multicolumn{1}{l}{ ",
                fmtFtbl[i, nCharCols:dim(fmtFtbl)[2]], "}")
     }
 
 
-    if(is.null(hline.after)) {
+    if (is.null(hline.after)) {
       hline.after <- c(-1, nCharRows, dim(fmtFtbl)[1])
     }
     print.xtable(fmtFtbl, hline.after = hline.after,
@@ -193,7 +193,7 @@ print.xtableFtable <- function(x,
                  size = size,
                  NA.string = NA.string,
                  only.contents = only.contents,
-                 add.to.row = add.to.row,,
+                 add.to.row = add.to.row, ,
                  math.style.negative = math.style.negative,
                  math.style.exponents = math.style.exponents,
                  print.results = print.results,
