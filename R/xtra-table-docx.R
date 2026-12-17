@@ -30,6 +30,9 @@ render_docx = function(x, max_width = 6.5) {
   if (!requireNamespace("flextable", quietly = TRUE)) {
     stop("Install the flextable package to render tables for Word.", call. = FALSE)
   }
+  if (utils::packageVersion("flextable") < "0.10.1") {
+    stop("flextable 0.10.1 or newer is required to render tables for Word.", call. = FALSE)
+  }
 
   cells = .xtraFormatCells(x)
   labels = .xtraResolveColumnLabels(x)

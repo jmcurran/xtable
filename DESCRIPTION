@@ -1,7 +1,7 @@
 Package: xtable
-Version: 1.9.0
+Version: 1.9.1.001
 Date: 2026-12-17
-Title: Export Tables to LaTeX or HTML
+Title: Export Tables to LaTeX, HTML, or Word
 Authors@R: c(person("David B.", "Dahl", role="aut"),
              person("David", "Scott", role=c("aut","cre"),
                email="d.scott@auckland.ac.nz"),
@@ -37,7 +37,8 @@ Imports: stats, utils, methods
 Suggests: knitr, rmarkdown, zoo, survival, glue, tinytex,
     flextable (>= 0.10.1), officer, xml2
 VignetteBuilder: knitr
-Description: Coerce data to LaTeX and HTML tables.
+Description: Coerce data to LaTeX and HTML tables, and construct tables with
+    shared formatting for LaTeX, HTML, and editable Word output.
 URL: http://xtable.r-forge.r-project.org/
 Depends: R (>= 4.1.0)
 License: GPL (>= 2)

@@ -1,0 +1,78 @@
+---
+title: "The Other Packages Gallery for Word"
+output: word_document
+---
+
+This companion to `OtherPackagesGallery.Rnw` reproduces its active `zoo`
+and `survival` examples as editable Word tables. It retains the source data
+and random seed and uses the new `xtra_table()` interface throughout. The original dates are
+preserved for irregular series instead of padding them through `as.ts()`.
+
+```{r setup, include=FALSE}
+library(xtable)
+knitr::opts_chunk$set(message = FALSE, warning = FALSE)
+set.seed(1234)
+```
+
+# The zoo package
+
+## Irregular dates
+
+Construct a table directly from the series. Its five observations retain
+their dates, with no rows inserted for dates absent from the series.
+
+```{r zoo}
+library(zoo)
+xDate = as.Date("2003-02-01") + c(1, 3, 7, 9, 14) - 1
+x = zoo(rnorm(5), xDate)
+tbl = xtra_table(x)
+tbl |> render_docx()
+```
+
+## Monthly time series
+
+The series begins in July 1954. The `ts` adapter uses a year-by-month
+layout, including blank cells in the incomplete first and last years.
+The `zoo` adapter preserves one row per indexed observation. Both tables
+use zero decimal places. A bare table object automatically selects Word
+when this document is rendered to Word, HTML for HTML, and LaTeX for PDF.
+
+```{r zoots}
+tempTs = ts(cumsum(1 + round(rnorm(100), 0)),
+  start = c(1954, 7), frequency = 12)
+tempTable = xtra_table(tempTs) |> format_digits(0)
+tempTable
+```
+
+```{r monthly-zoo}
+tempZoo = as.zoo(tempTs)
+xtra_table(tempZoo) |> format_digits(0) |> render()
+```
+
+# The survival package
+
+The Cox model uses the seven observations and sex strata from the source
+gallery. Its direct adapter supplies the coefficient, hazard ratio,
+standard error, z statistic, and p value.
+
+```{r survival}
+library(survival)
+test1 = list(time = c(4, 3, 1, 1, 2, 2, 3),
+  status = c(1, 1, 1, 0, 1, 1, 0),
+  x = c(0, 2, 1, 1, 1, 0, 0),
+  sex = c(0, 0, 0, 0, 1, 1, 1))
+coxFit = coxph(Surv(time, status) ~ x + strata(sex), test1)
+xtra_table(coxFit)
+```
+
+# Converting an existing xtable
+
+Use `as.xtra_table()` when an existing `xtable` already has formatting to
+retain. Construction from the model directly does not require this step.
+
+```{r legacy-conversion}
+oldTable = xtable(coxFit, digits = c(0, 3, 3, 3, 2, 4),
+  caption = "Cox model converted from an xtable")
+tbl = as.xtra_table(oldTable)
+render(tbl)
+```

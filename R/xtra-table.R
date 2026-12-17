@@ -12,7 +12,9 @@
 #'   Supported statistical classes are \code{anova}, \code{aov}, \code{summary.aov},
 #'   \code{aovlist}, \code{summary.aovlist}, \code{lm}, \code{summary.lm},
 #'   \code{glm}, \code{summary.glm}, \code{prcomp}, and
-#'   \code{summary.prcomp}.
+#'   \code{summary.prcomp}, plus \code{coxph}. \code{zoo} series preserve
+#'   their original index. Existing \code{xtable} objects are converted with
+#'   \code{as.xtra_table()}.
 #' @param ftableMethod Layout method used when \code{x} is an \code{ftable}.
 #' @param ftableSeparator Separator used by compact flat-table layouts.
 #'
@@ -28,6 +30,9 @@
 #' Time-series objects use the same rectangular layout rules as the established
 #' \code{xtable.ts()} method, including period labels and padding incomplete
 #' univariate periods with missing values.
+#' Zoo series instead keep one row per observation, with the original index
+#' as row names and no inserted periods. Cox models provide coefficient,
+#' hazard-ratio, standard-error, z-statistic, and p-value columns.
 #'
 #' The initial object has the following defaults:
 #'
@@ -61,6 +66,7 @@ xtra_table = function(
     x,
     ftableMethod = c("non.compact", "row.compact", "col.compact", "compact"),
     ftableSeparator = " $\\vert$ ") {
+  if (inherits(x, "xtable")) return(as.xtra_table(x))
   ftableMethod = match.arg(ftableMethod)
   specification = .xtraSourceSpecification(x, ftableMethod, ftableSeparator)
 
@@ -116,7 +122,11 @@ xtra_table = function(
 #' @keywords internal
 .xtraSourceSpecification = function(
     x, ftableMethod = "non.compact", ftableSeparator = " $\\vert$ ") {
-  if (inherits(x, "ftable")) {
+  if (inherits(x, "zoo")) {
+    specification = .xtraZooSpecification(x)
+  } else if (inherits(x, "coxph")) {
+    specification = .xtraCoxphSpecification(x)
+  } else if (inherits(x, "ftable")) {
     specification = .xtraFtableSpecification(x, ftableMethod, ftableSeparator)
   } else if (inherits(x, "summary.aovlist")) {
     specification = .xtraAovListSpecification(x)
@@ -2206,13 +2216,14 @@ render_latex = function(x) {
 #' Print an xtra table
 #'
 #' Selects the configured output renderer and prints its classed rendered
-#' result. This method is a display facade; \code{render_latex()} and
-#' \code{render_html()} remain side-effect free.
+#' result through \code{render()}. In knitr documents it emits the native
+#' table. The individual renderers remain side-effect free.
 #'
 #' @param x An \code{xtra_table} object.
-#' @param ... Additional arguments, currently unused.
-#' @param format Output format. When \code{NULL}, the value of
-#'   \code{getOption("xtra_table.output", "latex")} is used.
+#' @param ... Arguments passed to the selected backend.
+#' @param format Output format: \code{NULL} for document detection, or
+#'   \code{"latex"}, \code{"html"}, or \code{"docx"}. Outside knitting,
+#'   \code{getOption("xtra_table.output", "latex")} selects the default.
 #'
 #' @return The original \code{xtra_table} object, invisibly.
 #'
@@ -2224,17 +2235,7 @@ render_latex = function(x) {
 #'
 #' @export
 print.xtra_table = function(x, ..., format = NULL) {
-  .xtraValidateObject(x)
-  if (is.null(format)) {
-    format = getOption("xtra_table.output", "latex")
-  }
-  if (!is.character(format) || length(format) != 1L || is.na(format)) {
-    stop("format must be NULL or a single non-missing character value.", call. = FALSE)
-  }
-  format = match.arg(format, c("latex", "html"))
-
-  ## Delegate output emission to the classed rendered-result print method.
-  print(render_table(x, format))
+  print(render(x, format = format, ...))
 
   ## Return
   invisible(x)
@@ -2508,19 +2509,23 @@ print.xtra_table_html = function(x, ...) {
 #' Render, print, or write an xtra table
 #'
 #' These convenience operations keep side effects separate from the pure
-#' renderers. \code{render_table()} returns text, \code{print_xtra_table()}
-#' optionally writes it to standard output, and \code{write_xtra_table()}
-#' writes it to a file.
+#' renderers. \code{render_table()} returns the backend value directly for
+#' compatibility, \code{print_xtra_table()} optionally prints it, and
+#' \code{write_xtra_table()} writes text or an editable Word document.
 #'
 #' @param x An \code{xtra_table} object.
-#' @param format Either \code{"latex"} or \code{"html"}.
+#' @param format \code{"latex"}, \code{"html"}, or \code{"docx"}.
+#'   For printing and writing, \code{NULL} selects automatically as in \code{render()}.
+#' @param ... Arguments passed to the selected backend.
 #' @param printResults Whether \code{print_xtra_table()} writes to standard
 #'   output.
 #' @param file A file path.
-#' @param append Whether to append to an existing file.
+#' @param append Whether to append to an existing text file. Word output
+#'   cannot be appended.
 #'
 #' @return \code{render_table()} and \code{print_xtra_table()} return the
-#'   rendered character value, invisibly for \code{print_xtra_table()}.
+#'   backend value (classed text or a \code{flextable}), invisibly for
+#'   \code{print_xtra_table()}.
 #'   \code{write_xtra_table()} returns the normalised file path invisibly.
 #'
 #' @examples
@@ -2530,13 +2535,8 @@ print.xtra_table_html = function(x, ...) {
 #' write_xtra_table(table, tempfile)
 #'
 #' @export
-render_table = function(x, format = c("latex", "html")) {
-  format = match.arg(format)
-  if (format == "latex") {
-    rendered = render_latex(x)
-  } else {
-    rendered = render_html(x)
-  }
+render_table = function(x, format = c("latex", "html", "docx"), ...) {
+  rendered = render(x, format = match.arg(format), ...)$value
   ## Return
   rendered
 }
@@ -2544,31 +2544,36 @@ render_table = function(x, format = c("latex", "html")) {
 #' @rdname render_table
 #' @export
 print_xtra_table = function(
-    x, format = c("latex", "html"), printResults = TRUE) {
+    x, format = NULL, printResults = TRUE, ...) {
   if (!is.logical(printResults) || length(printResults) != 1L ||
       is.na(printResults)) {
     stop("printResults must be a single non-missing logical value.", call. = FALSE)
   }
-  rendered = render_table(x, match.arg(format))
+  rendered = render(x, format = format, ...)
   if (printResults) {
-    cat(rendered, "\n", sep = "")
+    print(rendered)
   }
   ## Return
-  invisible(rendered)
+  invisible(rendered$value)
 }
 
 #' @rdname render_table
 #' @export
 write_xtra_table = function(
-    x, file, format = c("latex", "html"), append = FALSE) {
+    x, file, format = NULL, append = FALSE, ...) {
   if (!is.character(file) || length(file) != 1L || is.na(file) || !nzchar(file)) {
     stop("file must be a single non-empty character path.", call. = FALSE)
   }
   if (!is.logical(append) || length(append) != 1L || is.na(append)) {
     stop("append must be a single non-missing logical value.", call. = FALSE)
   }
-  rendered = render_table(x, match.arg(format))
-  cat(rendered, "\n", file = file, append = append, sep = "")
+  rendered = render(x, format = format, ...)
+  if (rendered$format == "docx") {
+    if (append) stop("Appending to a Word document is not supported.", call. = FALSE)
+    flextable::save_as_docx(rendered$value, path = file)
+  } else {
+    cat(rendered$value, "\n", file = file, append = append, sep = "")
+  }
   ## Return
   invisible(normalizePath(file, mustWork = TRUE))
 }

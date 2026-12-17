@@ -6,3 +6,5 @@
 ^tools$
 ^.*\.(zip|tar\.gz)$
 ^docs$
+^build/word$
+^handover\.md$

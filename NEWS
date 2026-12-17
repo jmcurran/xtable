@@ -1,3 +1,12 @@
+1.9.1.001 (2026-12-17)
+
+  * Added unified render() and print() support for LaTeX, HTML, and Word,
+    including automatic output selection in knitr and Quarto's knitr engine.
+  * Added as.xtra_table() conversion of classic xtable objects, direct zoo
+    construction preserving the original index, and Cox model construction.
+  * Added editable Word rendering and galleries, native DOCX export, and
+    regression coverage for document output through knitr and Quarto.
+
 1.9.0 (2026-12-17)
 
   * Introduced xtra_table() with renderer-independent formatting and

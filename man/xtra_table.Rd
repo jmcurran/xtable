@@ -36,6 +36,13 @@ Time-series objects use the same rectangular layout rules as the established
 \code{xtable.ts()} method, including period labels and padding incomplete
 univariate periods with missing values.
 
+\code{zoo} series preserve one row per observation and use the original index
+as row names, without inserting missing periods. Univariate series have one
+\code{Value} column; multivariate series retain their column names.
+\code{coxph} objects provide coefficients, hazard ratios, standard errors,
+z statistics, and p values. An existing \code{xtable} is converted using
+\code{as.xtra_table()} to retain its supported formatting.
+
 The initial object has the following defaults:
 \itemize{
   \item no caption, label, or table notes;

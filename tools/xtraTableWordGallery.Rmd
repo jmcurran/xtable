@@ -3,8 +3,10 @@ title: "xtra_table Word Gallery"
 output: word_document
 ---
 
-Use `render_docx()` to put editable `xtra_table` output in a Word document.
-The examples below use the same table objects as the LaTeX and HTML renderers.
+An `xtra_table` object automatically selects the current document format:
+editable Word tables for Word, HTML for HTML, and LaTeX for PDF. Use
+`render(table, format = "docx")` to select Word explicitly, or
+`render_docx(table)` when you need the underlying `flextable` for further styling.
 
 ```{r setup, include=FALSE}
 library(xtable)
@@ -23,7 +25,7 @@ cars = xtra_table(head(mtcars[c("mpg", "cyl", "hp")])) |>
   format_digits(c(1, 0, 0)) |>
   set_caption("Fuel economy and engine specifications")
 
-render_docx(cars)
+cars
 ```
 
 A linear model uses the existing statistical adapter to produce its
@@ -34,7 +36,7 @@ model = xtra_table(lm(mpg ~ wt + hp, data = mtcars)) |>
   set_row_name_label("Term") |>
   set_caption("Linear model for fuel economy")
 
-flextable::paginate(render_docx(model), init = TRUE)
+render(model)
 ```
 
 # Grouped headings, rules and table notes
@@ -57,7 +59,7 @@ cohort = xtra_table(unclass(table(grade3, grade6))) |>
   add_table_note("Read across a row to follow a Grade 3 group.", position = "above") |>
   add_table_note("The cells contain student counts.", marker = "*")
 
-render_docx(cohort)
+print(cohort)
 ```
 
 # Tables across pages
@@ -72,5 +74,5 @@ long = xtra_table(rows) |>
   set_column_labels(c("Row", "Miles per gallon", "Cylinders")) |>
   format_digits(c(0, 1, 0))
 
-render_docx(long)
+long
 ```

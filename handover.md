@@ -68,12 +68,105 @@ The regression test verifies that the tables are native and editable and checks
 heading order, repeated headers, spans, rotation, text, notes, and table width.
 Desktop Microsoft Word layout review is still pending.
 
+### Windows continuation
+
+From the repository root, the portable builder now installs the checkout into
+a temporary library, runs the DOCX regression test, and renders both available
+Word galleries:
+
+```sh
+Rscript --vanilla tools/build-word-galleries.R
+```
+
+An optional argument selects the output directory. The default is `build/word`,
+which is excluded from Git and package builds. Dependencies must already be
+installed in an R library visible to the build process; the builder reports
+missing packages and checks the flextable version and Pandoc availability.
+
+`tools/OtherPackagesWordGallery.Rmd` reproduces all active examples from
+`OtherPackagesGallery.Rnw`: the irregular-date zoo series, the monthly ts and
+zoo series, and the stratified Cox model. It uses the original data and random
+seed. Construction now uses `xtra_table()` directly, with a separate example
+showing `as.xtra_table()` conversion of an existing formatted classic table.
+The zoo adapter preserves the actual index, so an irregular series has only
+its observed rows; the monthly zoo example has one row per observation rather
+than the classic adapter's year-by-month layout.
+
+On Windows with R 4.6.1 and flextable 0.10.5, both galleries built and the
+existing DOCX regression test passed. The starter has four tables and the
+other-packages companion now has five, including legacy conversion.
+Microsoft Word could not expose a usable window through the desktop automation
+tool, so desktop layout review of both documents remains pending.
+
+### Unified table API
+
+```r
+tbl = xtra_table(x)                 # direct supported-source construction
+tbl = as.xtra_table(xtable(x))      # preserve an existing table's formatting
+result = xtable::render(tbl)        # detect the document target
+result = xtable::render(tbl, format = "docx", max_width = 6)
+print(tbl, format = "html")
+write_xtra_table(tbl, "table.docx", format = "docx")
+```
+
+The class name remains `xtra_table`. `render()` is an S3 generic whose table
+method returns `xtra_table_rendered` with `format` and `value` components.
+The value is classed text for HTML/LaTeX and a flextable for Word. The existing
+`render_latex()`, `render_html()`, and `render_docx()` keep their return types;
+`render_table()` remains the compatibility facade returning a backend value.
+Base `cat()` is unchanged. Word results reject character conversion with
+guidance, and console printing explains how to save or obtain a flextable.
+
+Explicit format selection takes precedence. In a knitr document, the active
+target is detected before considering the `xtra_table.output` option. Unknown
+document targets fail clearly. Outside knitting, the existing option and
+LaTeX default remain. The same support applies to Quarto's knitr engine.
+Bare tables and rendered results have delayed-registered `knit_print` methods;
+Word output delegates to flextable's method. Explicit print calls use a
+temporary knitr output hook that preserves ordinary console output and restores
+the previous hook after emitting tables. No chunk options are modified.
+
+The integration test renders the same chunks (bare table, render, print, and
+printing in a loop) to HTML, LaTeX, and Word, and compiles PDF when TeX is
+available. Actual Quarto HTML, Word, and PDF builds were also verified locally.
+Cached Word chunks were checked with a second render. The ordinary package
+build currently encounters stale `build/vignette.rds` entries for missing
+prebuilt PDFs; use the existing isolated `tools/check-no-vignettes.R` workflow
+for code and regression checks without changing vignette metadata.
+On Windows, use a valid UTF-8 locale for the check process. The inherited
+`C.UTF-8` locale was invalid on this machine, while plain `C` caused existing
+Unicode-source tests to fail. The verified PowerShell invocation is:
+
+```powershell
+$env:LC_ALL = 'English_United States.utf8'
+Rscript --vanilla tools/check-no-vignettes.R
+```
+
+The revised gallery outputs are in `build/word/api-review`; the original
+other-packages document was locked, so it was not overwritten.
+The isolated package check passed with all 52 test scripts and zero errors,
+warnings, or notes under the verified UTF-8 locale. Vignettes and the manual
+were excluded by the existing check workflow. Structural inspection of the
+rebuilt galleries confirmed four and five native Word tables respectively,
+and exactly the five original dates in the irregular zoo example.
+
 ## Implementation and remaining work
+
+Development checkpoints use `1.9.1.00x`, starting at `1.9.1.001` for the
+unified rendering API. Increment the build number after every successful
+package compile-and-test cycle, update NEWS, then commit and push to
+`docx-renderer`. The released `1.9.0` version remains unchanged.
+The pre-existing local mode changes in `tools/check-no-vignettes.R` and
+`tools/xtable_finish_stacked_branch.sh` are excluded from these commits.
 
 - `R/xtra-table-docx.R` exports `render_docx(x, max_width = 6.5)` and returns a
   `flextable` object. It reuses the existing cell formatting, alignment, and
   label resolution in `R/xtra-table.R`. The gallery knits those objects directly
-  into Word. For standalone exports use `flextable::save_as_docx()`.
+  into Word. For standalone exports use `write_xtra_table()` with `format = "docx"`.
+- `R/xtra-table-render.R` implements unified rendering, format detection,
+  rendered-result methods, and knitr integration.
+- `R/xtra-table-coercion.R` implements `as.xtra_table()` plus the zoo and
+  Cox model source adapters.
 - `tools/xtraTableWordGallery.Rmd` is the starter gallery. Use it as the first
   Word document to run when extending the backend.
 - `tests/test.xtra_table.docx-renderer.R` checks the generated DOCX structure.
@@ -87,7 +180,7 @@ Use these six source vignettes as a coverage checklist.
 | `vignettes/xtraTableHtmlGallery.Rmd` | Reproduce the remaining examples and express the CSS demonstrations as Word styling. |
 | `vignettes/xtableGallery.Rnw` | Adapt the classic interfaces and recreate their structured layout examples with native Word tables. |
 | `vignettes/listOfTablesGallery.Rnw` | Preserve list subheadings, messages, and the examples with single or multiple column-name sets. |
-| `vignettes/OtherPackagesGallery.Rnw` | Reproduce the `zoo` and `survival` examples. |
+| `vignettes/OtherPackagesGallery.Rnw` | All active examples ported to `tools/OtherPackagesWordGallery.Rmd`; desktop Word layout review remains. |
 | `vignettes/margintable.Rnw` | Choose and verify a Word layout for a narrow margin table. |
 
 The acceptance target is six Word companions that retain the examples, data,
