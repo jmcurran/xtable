@@ -46,4 +46,4 @@ expectedLatex = paste(
   sep = "\n"
 )
 stopifnot(startsWith(render_latex(lmTable), expectedLatex))
-stopifnot(grepl("<th>Estimate</th>", render_html(lmTable), fixed = TRUE))
+stopifnot(grepl('<th scope="col" style="text-align: right;">Estimate</th>', render_html(lmTable), fixed = TRUE))

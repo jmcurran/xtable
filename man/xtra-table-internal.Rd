@@ -5,13 +5,14 @@
 \alias{.xtraValidateObject}
 \alias{.xtraApplyMathStyleExponents}
 \alias{.xtraResolveLatexConfiguration}
+\alias{.xtraResolveAlignment}
 \alias{.xtraResolveLatexAlignment}
+\alias{.xtraFormatCells}
+\alias{.xtraFormatValue}
 \alias{.xtraFormatLatexCells}
-\alias{.xtraFormatLatexValue}
 \alias{.xtraEscapeLatex}
 \alias{.xtraResolveHtmlAlignment}
 \alias{.xtraFormatHtmlCells}
-\alias{.xtraFormatHtmlValue}
 \alias{.xtraEscapeHtml}
 \alias{.xtraSourceSpecification}
 \alias{.xtraAnovaSpecification}
@@ -32,11 +33,15 @@
 
 .xtraResolveLatexConfiguration(x)
 
+.xtraResolveAlignment(x)
+
 .xtraResolveLatexAlignment(x)
 
 .xtraFormatLatexCells(x, config = .xtraResolveLatexConfiguration(x))
 
-.xtraFormatLatexValue(value, display, digits)
+.xtraFormatCells(x)
+
+.xtraFormatValue(value, display, digits)
 
 .xtraEscapeLatex(x)
 
@@ -44,7 +49,6 @@
 
 .xtraFormatHtmlCells(x)
 
-.xtraFormatHtmlValue(value, display, digits)
 
 .xtraEscapeHtml(x)
 }
@@ -59,7 +63,7 @@
   \item{digits}{A validated non-negative integer.}
 }
 \value{
-A canonical data frame, the validated object, resolved alignment codes,
+A canonical data frame, the validated object, resolved semantic alignment or renderer codes,
 formatted cell values, or escaped character values, depending on the helper.
 }
 \description{

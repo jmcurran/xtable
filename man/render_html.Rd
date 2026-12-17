@@ -20,11 +20,17 @@ printed nor written to a file.
 The renderer supports the current renderer-independent table and formatting
 state. It includes row and column names according to the logical table state,
 applies alignment, digits, display, and missing-value settings, and emits
-caption and label metadata when present.
+caption and label metadata when present. Column headings are emitted as scoped
+column headers, structured spanning headings as column groups, and included row
+names as scoped row headers. Ordinary column headings and body cells share the
+resolved column alignment, emitted with CSS \code{text-align} declarations
+rather than obsolete HTML \code{align} attributes. Structured spanning headings
+remain centred by default.
 
-Renderer-specific HTML settings are not yet supported. A non-empty
-\code{x$renderers$html} component causes an error rather than being silently
-ignored. Text and attribute values are escaped for ordinary HTML table use.
+Structured attributes for the opening table element may be configured with
+\code{set_html_table_attributes()}. Attribute names are validated and values
+are escaped. The table \code{id} remains controlled by \code{set_label()}.
+Text and attribute values are escaped for ordinary HTML table use.
 }
 \examples{
 data = data.frame(

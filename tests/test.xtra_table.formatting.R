@@ -62,11 +62,17 @@ captureError = function(expr) {
 
 stopifnot(
   identical(
-    captureError(set_alignment(original, c("left", "right", "center"))),
-    paste0(
-      "alignment must be NULL or a character vector of length one or ",
-      "the number of data columns, containing only left, center, or right."
-    )
+    as.vector(
+      set_alignment(original, c("left", "right", "center"))$format$alignment
+    ),
+    c("right", "center")
+  ),
+  identical(
+    attr(
+      set_alignment(original, c("left", "right", "center"))$format$alignment,
+      "rowNameAlignment"
+    ),
+    "left"
   ),
   identical(
     captureError(format_digits(original, -1)),
