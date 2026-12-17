@@ -42,7 +42,7 @@ that is not obvious from syntax alone, including:
 
 ## Behaviour protection
 
-`tools/check-stage15-source-equivalence.R` compares every `R/*.R` file captured
+`tools/check-source-equivalence.R` compares every `R/*.R` file captured
 before change-set installation with the installed version using
 `parse(..., keep.source = FALSE)`. Any expression-level difference stops the
 runner before tests, archive creation, staging, or commit.
