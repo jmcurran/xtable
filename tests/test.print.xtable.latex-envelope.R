@@ -222,3 +222,53 @@ assertIdentical(
 
 assertSameOutput(ignoredWidth$value, expectedNonFloating,
                  "ignored tabular width output")
+
+sized <- print(
+  x,
+  type = "latex",
+  floating = FALSE,
+  size = "small",
+  comment = FALSE,
+  print.results = FALSE
+)
+
+expectedSized <- paste0(
+  "\\begingroup\\small\n",
+  "\\begin{tabular}{rr}\n",
+  "  \\hline\n",
+  " & A \\\\ \n",
+  "  \\hline\n",
+  "r1 & 1.20 \\\\ \n",
+  "   \\hline\n",
+  "\\end{tabular}\n",
+  "\\endgroup\n"
+)
+
+assertSameOutput(sized, expectedSized,
+                 "non-floating table with size wrapper")
+
+captionWidth <- print(
+  x,
+  type = "latex",
+  caption.width = "0.8\\textwidth",
+  comment = FALSE,
+  print.results = FALSE
+)
+
+expectedCaptionWidth <- paste0(
+  "\\begin{table}[ht]\n",
+  "\\centering\n",
+  "\\begin{tabular}{rr}\n",
+  "  \\hline\n",
+  " & A \\\\ \n",
+  "  \\hline\n",
+  "r1 & 1.20 \\\\ \n",
+  "   \\hline\n",
+  "\\end{tabular}\n",
+  "\\parbox{0.8\\textwidth}{\\caption{Envelope caption}} \n",
+  "\\label{tab:envelope}\n",
+  "\\end{table}\n"
+)
+
+assertSameOutput(captionWidth, expectedCaptionWidth,
+                 "caption width wrapper")

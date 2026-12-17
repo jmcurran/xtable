@@ -13,7 +13,7 @@ later refactoring of `R/print.xtable.R` or related internals.
 - Covered HTML output from `print.xtable()`.
 - Covered `include.rownames`, `include.colnames`, `booktabs`,
   `sanitize.*.function`, and `only.contents` behaviour.
-- Added `tools/xtable_finish_stage2.sh` as an optional branch finish/tag helper.
+- Added `tools/xtable_finish_stacked_branch.sh` as an optional branch finish/tag helper.
 
 ## Validation
 
