@@ -1,3 +1,9 @@
+1.9.1.006 (2026-12-18)
+
+  * Corrected flat-table count-column alignment across renderers. Native
+    Word counts now share right alignment, with regression checks for all four
+    layouts, preserved data, and maximum table-width constraints.
+
 1.9.1.005 (2026-12-18)
 
   * Ported DOCX gallery examples E15-E20, covering the four flat-table

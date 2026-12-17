@@ -158,6 +158,22 @@ and exactly the five original dates in the irregular zoo example.
 
 ## Implementation and remaining work
 
+The `1.9.1.006` checkpoint corrects the cause of the flat-table spacing issue:
+the constructor counted the first contingency column among the label columns.
+It now derives the label-column count from the formatted matrix and original
+contingency matrix, so all count columns align right across renderers. No
+minimum-width workaround was retained. The new native DOCX regression checks
+all four layouts, every label and count, count-column alignment, and the
+maximum-width constraint. It passes the corrected constructor and fails the
+previous installed renderer. The full package check passed all 53 scripts
+with zero errors, warnings, or notes (manual and vignette builds excluded).
+All three Word companions were rebuilt. The main gallery was inspected across
+all 13 pages at 100% in desktop Word, including the corrected count grid and
+rotated labels; its table of contents was refreshed and saved. The reviewed
+file is `build/word/flat-tables-1.9.1.006/xtraTableDocxGallery.docx`.
+Coverage remains 16 matched, 4 adapted, and 44 pending R chunks. Next: E21,
+Automatic formatting, following the canonical LaTeX gallery.
+
 The `1.9.1.005` checkpoint ports Flat tables, E15-E20. E15, E17, and E18
 match the reference R expressions. E16 displays a native Word object instead
 of LaTeX source, E19 uses a plain heading separator, and E20 applies native

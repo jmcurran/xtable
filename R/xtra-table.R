@@ -192,23 +192,22 @@ xtra_table = function(
   names(data) = rep("", ncol(data))
   rownames(data) = as.character(seq_len(nrow(data)))
 
-  rowVariableCount = length(attr(x, "row.vars"))
   columnVariableCount = length(attr(x, "col.vars"))
   if (method == "non.compact") {
     headingRows = columnVariableCount + 1L
-    characterColumns = rowVariableCount + 2L
   } else if (method == "row.compact") {
     headingRows = columnVariableCount
-    characterColumns = rowVariableCount + 2L
   } else if (method == "col.compact") {
     headingRows = columnVariableCount + 1L
-    characterColumns = rowVariableCount + 1L
   } else {
     headingRows = columnVariableCount
-    characterColumns = rowVariableCount + 1L
   }
 
-  alignment = c(rep("left", characterColumns), rep("right", ncol(data) - characterColumns))
+  # format.ftable adds label columns before the original contingency columns.
+  # Including the first count among labels gives adjacent counts different
+  # alignment in native Word tables.
+  characterColumns = ncol(data) - ncol(x)
+  alignment = c(rep("left", characterColumns), rep("right", ncol(x)))
 
   ## Return
   list(
