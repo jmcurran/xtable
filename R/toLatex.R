@@ -24,7 +24,7 @@
 
 ### The generic for toLatex() is declared in the base package "utils"
 
-toLatex.xtable <- function(object, ...){
+toLatex.xtable <- function(object, ...) {
   ## Initially just capturing the output of print.xtable().  At some
   ## point this could be refactored to have print.xtable() call
   ## toLatex() instead. - CR, 30/01/2012
@@ -34,7 +34,7 @@ toLatex.xtable <- function(object, ...){
   dotArgs$print.results <- FALSE
   z <- do.call("print.xtable", dotArgs)
 
-  z <- strsplit(z, split="\n")[[1]]
+  z <- strsplit(z, split = "\n")[[1]]
   class(z) <- "Latex"
   z
 }

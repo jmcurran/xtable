@@ -51,18 +51,18 @@ label.xtable <- function(x, ...) {
 ### Based on contribution from Jonathan Swinton <jonathan@swintons.net>
 ### in e-mail dated Wednesday, January 17, 2007
 .alignStringToVector <- function(aString) {
-  ## poor mans parsing - separating string of form "l{2in}llr|p{1in}c|{1in}"
-  ## into "l{2in}" "l"  "l"  "r" "|" "p{1in}" "c" "|{1in}"
+  ## Parse alignment strings one column specification at a time. Braced
+  ## widths must remain attached to the alignment character that precedes them.
   aString.Align <- character(0);
   aString.Width <- character(0);
   wString <- aString
-  while( nchar(wString) > 0) {
+  while ( nchar(wString) > 0) {
     aString.Align <- c(aString.Align, substr(wString, 1, 1))
     ## is it followed by a brace?
     thisWidth <- ""
     if ( nchar(wString) > 1 & substr(wString, 2, 2) == "{") {
       beforeNextBrace <- regexpr("[^\\]\\}", wString)
-      if (beforeNextBrace <0 ) {
+      if (beforeNextBrace < 0 ) {
         stop("No closing } in align string")
       }
       thisWidth <- substr(wString, 2, beforeNextBrace + 1)
@@ -73,7 +73,7 @@ label.xtable <- function(x, ...) {
     aString.Width <- c(aString.Width, thisWidth)
   }
 
-  alignAllowed <- c("l","r","p","c","|","X")
+  alignAllowed <- c("l", "r", "p", "c", "|", "X")
 
   if (any( !(aString.Align %in% alignAllowed))) {
     warning("Nonstandard alignments in align string")
@@ -99,7 +99,7 @@ label.xtable <- function(x, ...) {
   }
   ## That should have checked we had only lrcp|
   ## but what if the "if statement" is false?
-  ## For simplicity, deleting check present in version 1.4-2 and earlier.
+  ## Vertical-rule markers affect layout but do not represent data columns.
   c.value <- if (any(!is.na(match(value, "|")))) {
                value[-which(value == '|')]
              } else {
@@ -119,15 +119,15 @@ align.xtable <- function(x, ...) {
 
 "digits<-" <- function(x, value) UseMethod("digits<-")
 "digits<-.xtable" <- function(x, value) {
-  if( is.matrix( value ) ) {
-    if( ncol( value ) != ncol(x) + 1 || nrow( value ) != nrow(x) ) {
+  if ( is.matrix( value ) ) {
+    if ( ncol( value ) != ncol(x) + 1 || nrow( value ) != nrow(x) ) {
       stop( "if argument 'digits' is a matrix, it must have columns equal",
            " to ", ncol(x) + 1, " ( ncol(x) + 1 ) and rows equal to ", nrow(x),
            " ( nrow( x )" )
     }
   } else {
-    if( length(value) == 1 ) { value <- rep(value, ncol(x) + 1) }
-    if( length( value ) > 1 & length( value ) != ncol(x) + 1 ) {
+    if ( length(value) == 1 ) { value <- rep(value, ncol(x) + 1) }
+    if ( length( value ) > 1 & length( value ) != ncol(x) + 1 ) {
       stop( "if argument 'digits' is a vector of length more than one, it must have length equal",
            " to ", ncol(x) + 1, " ( ncol(x) + 1 )" )
     }
@@ -148,7 +148,7 @@ digits.xtable <- function(x, ...) {
   if (length(value) != ncol(x) + 1)
     stop(paste("\"display\" must have length equal to",
                ncol(x) + 1, "( ncol(x) + 1 )"))
-  if (!all(!is.na(match(value, c("d","f","e","E","g","G","fg","s")))))
+  if (!all(!is.na(match(value, c("d", "f", "e", "E", "g", "G", "fg", "s")))))
     stop("\"display\" must be in {\"d\",\"f\",\"e\",\"E\",\"g\",\"G\", \"fg\", \"s\"}")
   attr(x, "display") <- value
   return(x)
