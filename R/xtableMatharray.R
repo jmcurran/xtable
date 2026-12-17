@@ -5,12 +5,12 @@ xtableMatharray <- function(x, caption = NULL, label = NULL,
                             align = NULL, digits = NULL,
                             display = NULL, auto = FALSE,
                             ...) {
-  class(x) <- c("xtableMatharray","matrix")
+  class(x) <- c("xtableMatharray", "matrix")
   xtbl <- xtable.matrix(x,
                         caption = caption, label = label, align = align,
                         digits = digits, display = display, auto = auto,
                         ...)
-  class(xtbl) <- c("xtableMatharray","xtable","data.frame")
+  class(xtbl) <- c("xtableMatharray", "xtable", "data.frame")
   return(xtbl)
 }
 
@@ -22,7 +22,7 @@ print.xtableMatharray <- function(x,
            timestamp = NULL,
            ...)
 {
-  class(x) <- c("xtableMatharray","data.frame")
+  class(x) <- c("xtableMatharray", "data.frame")
   print.xtable(x, floating = FALSE,
                tabular.environment = 'array',
                include.rownames = FALSE, include.colnames = FALSE,
