@@ -1,0 +1,51 @@
+---
+title: "A Narrow Table Example for Word"
+output: word_document
+---
+
+# The example
+
+The source vignette, `margintable.Rnw`, places a small table in the wide
+margin of a Tufte handout. This Word companion uses a narrow table aligned
+to the right of the text area. It keeps the two-column, three-row data
+layout, caption, and table label from that example.
+
+This layout works with the standard Word page margins. The table remains
+in the document's reading order, and the following paragraph starts below
+it. It does not float beside the body text or require a Tufte document class.
+
+```{r setup, include=FALSE}
+library(xtable)
+knitr::opts_chunk$set(message = FALSE, warning = FALSE)
+set.seed(1234)
+```
+
+## Construct the table
+
+The source generates six normal random values and arranges them in two
+columns. A fixed seed makes this companion reproducible.
+
+```{r construct}
+x = matrix(rnorm(6), ncol = 2)
+tbl = xtra_table(x) |>
+  set_label("tabsmall") |>
+  set_caption("A margin table")
+```
+
+## Set the Word layout
+
+`render_docx()` returns a `flextable` when Word-specific layout adjustments
+are needed. Limit its width to two inches, then align the native table to
+the right. The values and numeric formatting still come from `tbl`.
+
+```{r narrow-table}
+tbl |>
+  render_docx(max_width = 2) |>
+  flextable::set_table_properties(align = "right")
+```
+
+The caption appears with the table. The label is retained in `tbl` for
+other renderers; this Word example does not create a cross-reference bookmark.
+LaTeX-only placement arguments such as `floating.environment`,
+`latex.environments`, and `table.placement` are replaced by the explicit
+Word width and alignment above.

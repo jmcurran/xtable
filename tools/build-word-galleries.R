@@ -35,10 +35,15 @@ buildWordGalleries = function(outputDirectory = file.path("build", "word")) {
   .libPaths(c(libraryDirectory, oldLibraries))
   sys.source(file.path(packageRoot, "tests", "test.xtra_table.docx-renderer.R"),
     envir = new.env(parent = globalenv()))
-  galleries = c("xtraTableWordGallery.Rmd", "OtherPackagesWordGallery.Rmd")
+  galleries = c("xtraTableWordGallery.Rmd", "OtherPackagesWordGallery.Rmd",
+    "margintableWordGallery.Rmd")
   outputs = vapply(galleries, function(gallery) {
+    intermediates = tempfile("xtable-word-intermediates-")
+    dir.create(intermediates)
+    on.exit(unlink(intermediates, recursive = TRUE), add = TRUE)
     rmarkdown::render(file.path(packageRoot, "tools", gallery),
-      output_dir = outputDirectory, envir = new.env(parent = globalenv()), quiet = TRUE)
+      output_dir = outputDirectory, intermediates_dir = intermediates,
+      envir = new.env(parent = globalenv()), quiet = TRUE)
   }, character(1))
   message("Built Word galleries:\n", paste(outputs, collapse = "\n"))
   invisible(outputs)

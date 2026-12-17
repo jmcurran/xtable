@@ -1,3 +1,10 @@
+1.9.1.002 (2026-12-17)
+
+  * Added a reproducible narrow-table Word companion to margintable.Rnw,
+    using a native right-aligned table with an explicit width limit.
+  * Extended the Word gallery builder to render all three available
+    companions and keep temporary knitting files outside the source tree.
+
 1.9.1.001 (2026-12-17)
 
   * Added unified render() and print() support for LaTeX, HTML, and Word,

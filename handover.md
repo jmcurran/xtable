@@ -71,7 +71,7 @@ Desktop Microsoft Word layout review is still pending.
 ### Windows continuation
 
 From the repository root, the portable builder now installs the checkout into
-a temporary library, runs the DOCX regression test, and renders both available
+a temporary library, runs the DOCX regression test, and renders all available
 Word galleries:
 
 ```sh
@@ -159,6 +159,21 @@ package compile-and-test cycle, update NEWS, then commit and push to
 The pre-existing local mode changes in `tools/check-no-vignettes.R` and
 `tools/xtable_finish_stacked_branch.sh` are excluded from these commits.
 
+The `1.9.1.002` checkpoint adds `tools/margintableWordGallery.Rmd`. It uses
+the source's six normally distributed values in a three-row, two-column
+matrix with a reproducible seed, caption, and label. The chosen native Word
+equivalent is a right-aligned table within the normal text area, limited to
+two inches; it is not a floating margin object. The source explains this
+layout and that the stored label does not create a Word bookmark.
+The rendered one-page document was inspected at 100% zoom in desktop Word:
+caption, all rows, and following text are visible without clipping or overlap.
+Outputs are in `build/word/narrow-table-review`. The builder now keeps knitting
+intermediates in temporary directories and builds three companions.
+The `1.9.1.002` isolated package compile-and-test check passed all 52 scripts
+with zero errors, warnings, or notes. The narrow companion also passed a DOCX
+structure check for one native table, three data rows, right/end alignment,
+and a width below two inches.
+
 - `R/xtra-table-docx.R` exports `render_docx(x, max_width = 6.5)` and returns a
   `flextable` object. It reuses the existing cell formatting, alignment, and
   label resolution in `R/xtra-table.R`. The gallery knits those objects directly
@@ -181,7 +196,7 @@ Use these six source vignettes as a coverage checklist.
 | `vignettes/xtableGallery.Rnw` | Adapt the classic interfaces and recreate their structured layout examples with native Word tables. |
 | `vignettes/listOfTablesGallery.Rnw` | Preserve list subheadings, messages, and the examples with single or multiple column-name sets. |
 | `vignettes/OtherPackagesGallery.Rnw` | All active examples ported to `tools/OtherPackagesWordGallery.Rmd`; desktop Word layout review remains. |
-| `vignettes/margintable.Rnw` | Choose and verify a Word layout for a narrow margin table. |
+| `vignettes/margintable.Rnw` | Native narrow-table companion added in `tools/margintableWordGallery.Rmd` and inspected in desktop Word. |
 
 The acceptance target is six Word companions that retain the examples, data,
 labels, and formatting intent. Use native Word equivalents for format-specific
