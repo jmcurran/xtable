@@ -1,6 +1,6 @@
 Package: xtable
-Version: 1.8.9.078
-Date: 2026-07-10
+Version: 1.9.0
+Date: 2026-12-17
 Title: Export Tables to LaTeX or HTML
 Authors@R: c(person("David B.", "Dahl", role="aut"),
              person("David", "Scott", role=c("aut","cre"),
@@ -40,9 +40,7 @@ Description: Coerce data to LaTeX and HTML tables.
 URL: http://xtable.r-forge.r-project.org/
 Depends: R (>= 4.1.0)
 License: GPL (>= 2)
-Repository: CRAN
 NeedsCompilation: no
-Packaged: 2026-02-20 02:51:53 UTC; dsco0
 Author: David B. Dahl [aut],
   David Scott [aut, cre],
   Charles Roosen [aut],
@@ -72,5 +70,4 @@ Author: David B. Dahl [aut],
   Stefan Edwards [ctb],
   Sven Garbade [ctb],
   Uwe Ligges [ctb]
-Date/Publication: 2026-02-22 11:20:02 UTC
 Config/roxygen2/version: 8.0.0

@@ -1,6 +1,7 @@
 ^.*\.Rproj$
 ^\.Rproj\.user$
-^.*\.(pdf|tex)$
+^(?!inst/doc/).*\.pdf$
+^.*\.tex$
 ^review$
 ^tools$
 ^.*\.(zip|tar\.gz)$

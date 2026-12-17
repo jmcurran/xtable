@@ -1,3 +1,12 @@
+1.9.0 (2026-12-17)
+
+  * Introduced xtra_table() with renderer-independent formatting and
+    LaTeX and HTML output, plus companion galleries for both renderers.
+  * Added table notes above and below tables, column display labels,
+    and a separate display label for the row-name column heading.
+  * Refactored print.xtable() and added regression coverage for its
+    LaTeX and HTML output.
+
 1.8-9.078 (2026-07-17)
 
   * Stage 23.1 added an optional renderer-independent display label for the

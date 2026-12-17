@@ -105,7 +105,7 @@ tbl
 ## ----e16----------------------------------------------------------------------
 flatCompactSource = xtra_table(tbl, ftableMethod = "compact") |>
   set_horizontal_rules(c(-1, 0, nrow(tbl)), style = "booktabs")
-flatCompactLatex = render_latex(flatCompactSource)
+flatCompactLatex = xtable::render_latex(flatCompactSource)
 flatCompactDisplay = gsub(
   " & ",
   " &\n  ",
