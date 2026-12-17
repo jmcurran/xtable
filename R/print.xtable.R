@@ -69,37 +69,29 @@ print.xtable <- function(
   caption <- caption.parts$caption
   short.caption <- caption.parts$short.caption
 
-  ## Claudio Agostinelli <claudio@unive.it> dated 2006-07-28 hline.after
-  ## By default it print an \hline before and after the columns names
-  ## independently they are printed or not and at the end of the table
-  ## Old code that set hline.after should include c(-1, 0, nrow(x)) in the
-  ## hline.after vector
-  ## If you do not want any \hline inside the data, set hline.after to NULL
-  ## PHEADER instead the string '\\hline\n' is used in the code
-  ## Now hline.after counts how many time a position appear
-  ## I left an automatic PHEADER in the longtable is this correct?
+  ## Repeated hline.after positions are intentional: each occurrence adds a
+  ## rule. Positions -1 and 0 surround the heading, while nrow(x) closes the
+  ## table. NULL suppresses rules within the data rows.
 
-  ## Claudio Agostinelli <claudio@unive.it> dated 2006-07-28 include.rownames,
-  ## include.colnames
+  ## Including row names reserves the first formatted output column.
   pos <- 0
   if (include.rownames) {
     pos <- 1
   }
 
-  ## Claudio Agostinelli <claudio@unive.it> dated 2006-07-28
-  ## hline.after checks
+  ## Rule positions refer to boundaries from before the heading through the
+  ## final data row.
   if (any(hline.after < -1) | any(hline.after > nrow(x))) {
     stop("'hline.after' must be inside [-1, ", nrow(x), "]")
   }
 
-  ## Claudio Agostinelli <claudio@unive.it> dated 2006-07-28
-  ## add.to.row checks
+  ## Validate additional row commands before their positions are combined with
+  ## the standard horizontal-rule positions.
   add.to.row.parts <- .xtableValidateAddToRow(add.to.row, nrow(x))
   add.to.row <- add.to.row.parts$add.to.row
   npos <- add.to.row.parts$npos
 
-  ## Claudio Agostinelli <claudio@unive.it> dated 2006-07-28 add.to.row
-  ## Add further commands at the end of rows
+  ## Additional commands are assembled by row boundary before output begins.
   row.commands <- .xtablePrepareRowCommands(
     add.to.row,
     npos,

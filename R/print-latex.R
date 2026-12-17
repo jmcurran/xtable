@@ -125,6 +125,8 @@
 
   tmp.index.start <- 1
   if (!include.rownames) {
+    ## Leading vertical-rule markers are part of the tabular specification,
+    ## not columns, so skip them before locating the first data alignment.
     while (attr(x, "align", exact = TRUE)[tmp.index.start] == "|") {
       tmp.index.start <- tmp.index.start + 1
     }

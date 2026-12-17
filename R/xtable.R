@@ -32,22 +32,21 @@ xtable.data.frame <- function(x, caption = NULL, label = NULL, align = NULL,
                               digits = NULL, display = NULL, auto = FALSE,
                               ...) {
   logicals <- unlist(lapply(x, is.logical))
-  ##x[, logicals] <- lapply(x[, logicals], as.character)
-  ## Patch for logicals bug, no 1911
-  ## David Scott, <d.scott@auckland.ac.nz>, 2012-08-10
+  ## Preserve the data-frame dimensions when all logical columns are selected.
+  ## This avoids the historical single-column dropping bug.
   x[, logicals] <- lapply(x[, logicals, drop = FALSE], as.character)
   characters <- unlist(lapply(x, is.character))
   factors <- unlist(lapply(x, is.factor))
   ints <- sapply(x, is.integer)
-  class(x) <- c("xtable","data.frame")
+  class(x) <- c("xtable", "data.frame")
   caption(x) <- caption
   label(x) <- label
-  if(auto && is.null(align))   align   <- xalign(x)
-  if(auto && is.null(digits))  digits  <- xdigits(x)
-  if(auto && is.null(display)) display <- xdisplay(x)
-  align(x) <- switch(1+is.null(align), align,
-                     c("r",c("r","l")[(characters|factors)+1]))
-  digits(x) <- switch(1+is.null(digits), digits, c(0,rep(2,ncol(x))))
+  if (auto && is.null(align))   align <- xalign(x)
+  if (auto && is.null(digits))  digits <- xdigits(x)
+  if (auto && is.null(display)) display <- xdisplay(x)
+  align(x) <- switch (1 + is.null(align), align,
+                     c("r", c("r", "l")[(characters | factors) + 1]))
+  digits(x) <- switch (1 + is.null(digits), digits, c(0, rep(2, ncol(x))))
   ## Patch from Seth Falcon <sfalcon@fhcrc.org>, 18-May-2007
   if (is.null(display)) {
       display <- rep("f", ncol(x))
@@ -68,7 +67,6 @@ xtable.matrix <- function(x, caption = NULL, label = NULL, align = NULL,
 }
 
 
-
 ### table objects (of 1 or 2 dimensions) by Guido Gay, 9 Feb 2007
 ### Fixed to pass R checks by DBD, 9 May 2007
 xtable.table <- function(x, caption = NULL, label = NULL, align = NULL,
@@ -79,7 +77,7 @@ xtable.table <- function(x, caption = NULL, label = NULL, align = NULL,
                                                 names(dimnames(x)))),
                          caption = caption, label = label, align = align,
                          digits = digits, display = display, auto = auto, ...))
-  } else if (length(dim(x))==2) {
+  } else if (length(dim(x)) == 2) {
     return(xtable.matrix(matrix(x, ncol = dim(x)[2], nrow = dim(x)[1],
                                 dimnames = list(rownames(x), colnames(x))),
                          caption = caption, label = label, align = align,
@@ -93,20 +91,21 @@ xtable.table <- function(x, caption = NULL, label = NULL, align = NULL,
 ### anova objects
 xtable.anova <- function(x, caption = NULL, label = NULL, align = NULL,
                          digits = NULL, display = NULL, auto = FALSE, ...) {
-  suggested.digits <- c(0,rep(2, ncol(x)))
-  suggested.digits[grep("Pr\\(>", names(x))+1] <- 4
-  suggested.digits[grep("P\\(>", names(x))+1] <- 4
-  suggested.digits[grep("Df", names(x))+1] <- 0
+  ## Probability and degrees-of-freedom columns use conventional precision.
+  suggested.digits <- c(0, rep(2, ncol(x)))
+  suggested.digits[grep("Pr\\(>", names(x)) + 1] <- 4
+  suggested.digits[grep("P\\(>", names(x)) + 1] <- 4
+  suggested.digits[grep("Df", names(x)) + 1] <- 0
 
-  class(x) <- c("xtable","data.frame")
+  class(x) <- c("xtable", "data.frame")
   caption(x) <- caption
   label(x) <- label
-  if(auto && is.null(align))   align   <- xalign(x)
-  if(auto && is.null(digits))  digits  <- xdigits(x)
-  if(auto && is.null(display)) display <- xdisplay(x)
-  align(x) <- switch(1+is.null(align), align, c("l",rep("r", ncol(x))))
-  digits(x) <- switch(1+is.null(digits), digits, suggested.digits)
-  display(x) <- switch(1+is.null(display), display, c("s",rep("f", ncol(x))))
+  if (auto && is.null(align))   align <- xalign(x)
+  if (auto && is.null(digits))  digits <- xdigits(x)
+  if (auto && is.null(display)) display <- xdisplay(x)
+  align(x) <- switch (1 + is.null(align), align, c("l", rep("r", ncol(x))))
+  digits(x) <- switch (1 + is.null(digits), digits, suggested.digits)
+  display(x) <- switch (1 + is.null(display), display, c("s", rep("f", ncol(x))))
   return(x)
 }
 
@@ -154,7 +153,6 @@ xtable.aovlist <- function(x, caption = NULL, label = NULL, align = NULL,
 }
 
 
-
 ### lm objects
 xtable.lm <- function(x, caption = NULL, label = NULL, align = NULL,
                       digits = NULL, display = NULL, auto = FALSE, ...) {
@@ -168,15 +166,15 @@ xtable.summary.lm <- function(x, caption = NULL, label = NULL, align = NULL,
                               ...) {
   x <- data.frame(x$coef, check.names = FALSE)
 
-  class(x) <- c("xtable","data.frame")
+  class(x) <- c("xtable", "data.frame")
   caption(x) <- caption
   label(x) <- label
-  if(auto && is.null(align))   align   <- xalign(x)
-  if(auto && is.null(digits))  digits  <- xdigits(x)
-  if(auto && is.null(display)) display <- xdisplay(x)
-  align(x) <- switch(1+is.null(align), align, c("r","r","r","r","r"))
-  digits(x) <- switch(1+is.null(digits), digits, c(0,4,4,2,4))
-  display(x) <- switch(1+is.null(display), display, c("s","f","f","f","f"))
+  if (auto && is.null(align))   align <- xalign(x)
+  if (auto && is.null(digits))  digits <- xdigits(x)
+  if (auto && is.null(display)) display <- xdisplay(x)
+  align(x) <- switch (1 + is.null(align), align, c("r", "r", "r", "r", "r"))
+  digits(x) <- switch (1 + is.null(digits), digits, c(0, 4, 4, 2, 4))
+  display(x) <- switch (1 + is.null(display), display, c("s", "f", "f", "f", "f"))
   return(x)
 }
 
@@ -204,15 +202,15 @@ xtable.prcomp <- function(x, caption = NULL, label = NULL, align = NULL,
                           digits = NULL, display = NULL, auto = FALSE, ...) {
   x <- data.frame(x$rotation, check.names = FALSE)
 
-  class(x) <- c("xtable","data.frame")
+  class(x) <- c("xtable", "data.frame")
   caption(x) <- caption
   label(x) <- label
-  if(auto && is.null(align))   align   <- xalign(x)
-  if(auto && is.null(digits))  digits  <- xdigits(x)
-  if(auto && is.null(display)) display <- xdisplay(x)
-  align(x) <- switch(1+is.null(align), align, c("r",rep("r", ncol(x))))
-  digits(x) <- switch(1+is.null(digits), digits, c(0,rep(4, ncol(x))))
-  display(x) <- switch(1+is.null(display), display, c("s",rep("f", ncol(x))))
+  if (auto && is.null(align))   align <- xalign(x)
+  if (auto && is.null(digits))  digits <- xdigits(x)
+  if (auto && is.null(display)) display <- xdisplay(x)
+  align(x) <- switch (1 + is.null(align), align, c("r", rep("r", ncol(x))))
+  digits(x) <- switch (1 + is.null(digits), digits, c(0, rep(4, ncol(x))))
+  display(x) <- switch (1 + is.null(display), display, c("s", rep("f", ncol(x))))
   return(x)
 }
 
@@ -221,15 +219,15 @@ xtable.summary.prcomp <- function(x, caption = NULL, label = NULL, align = NULL,
                                   ...) {
   x <- data.frame(x$importance, check.names = FALSE)
 
-  class(x) <- c("xtable","data.frame")
+  class(x) <- c("xtable", "data.frame")
   caption(x) <- caption
   label(x) <- label
-  if(auto && is.null(align))   align   <- xalign(x)
-  if(auto && is.null(digits))  digits  <- xdigits(x)
-  if(auto && is.null(display)) display <- xdisplay(x)
-  align(x) <- switch(1+is.null(align), align, c("r",rep("r", ncol(x))))
-  digits(x) <- switch(1+is.null(digits), digits, c(0,rep(4, ncol(x))))
-  display(x) <- switch(1+is.null(display), display, c("s",rep("f", ncol(x))))
+  if (auto && is.null(align))   align <- xalign(x)
+  if (auto && is.null(digits))  digits <- xdigits(x)
+  if (auto && is.null(display)) display <- xdisplay(x)
+  align(x) <- switch (1 + is.null(align), align, c("r", rep("r", ncol(x))))
+  digits(x) <- switch (1 + is.null(digits), digits, c(0, rep(4, ncol(x))))
+  display(x) <- switch (1 + is.null(display), display, c("s", rep("f", ncol(x))))
   return(x)
 }
 
@@ -245,12 +243,12 @@ xtable.coxph <- function (x, caption = NULL, label = NULL, align = NULL,
   beta <- cox$coef
   se <- sqrt(diag(cox$var))
   if (is.null(cox$naive.var)) {
-    tmp <- cbind(beta, exp(beta), se, beta/se, 1 - pchisq((beta/se)^2, 1))
+    tmp <- cbind(beta, exp(beta), se, beta / se, 1 - pchisq((beta / se)^2, 1))
     dimnames(tmp) <- list(names(beta),
       c("coef", "exp(coef)", "se(coef)", "z", "p"))
   } else {
-    tmp <- cbind( beta, exp(beta), se, beta/se,
-      signif(1 - pchisq((beta/se)^2, 1), digits - 1))
+    tmp <- cbind( beta, exp(beta), se, beta / se,
+      signif(1 - pchisq((beta / se)^2, 1), digits - 1))
     dimnames(tmp) <- list(names(beta),
       c("coef", "exp(coef)", "robust se", "z", "p"))
   }
@@ -268,9 +266,9 @@ xtable.ts <- function(x, caption = NULL, label = NULL, align = NULL,
     tp.1 <- trunc(time(x))
     tp.2 <- trunc(cycle(x))
     day.abb <- c("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")
-    ROWNAMES <- switch(frequency(x),
+    ROWNAMES <- switch (frequency(x),
                        tp.1,
-                       "Arg2", "Arg3",              # Dummy arguments
+                       "Arg2", "Arg3", # Dummy arguments
                        paste(tp.1, c("Q1", "Q2", "Q3", "Q4")[tp.2], sep = " "),
                        "Arg5", "Arg6",
                        paste("Wk.", tp.1, " ", day.abb[tp.2], sep = ""),
@@ -278,9 +276,9 @@ xtable.ts <- function(x, caption = NULL, label = NULL, align = NULL,
                        paste(tp.1, month.abb[tp.2], sep = " "))
     tmp <- data.frame(x, row.names = ROWNAMES);
   } else if (inherits(x, "ts") && is.null(ncol(x))) {
-    COLNAMES <- switch(frequency(x),
+    COLNAMES <- switch (frequency(x),
                        "Value",
-                       "Arg2", "Arg3",              # Dummy arguments
+                       "Arg2", "Arg3", # Dummy arguments
                        c("Q1", "Q2", "Q3", "Q4"),
                        "Arg5", "Arg6",
                        day.abb,
