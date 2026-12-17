@@ -2,6 +2,13 @@
 .Rhistory
 .RData
 .Ruserdata
+*.aux
+*.log
+*.out
+*.pdf
+*.tex
+*.toc
+vignettes/*.R
 *.zip
 build*.tar.gz
 *.Rcheck/
