@@ -1,3 +1,46 @@
+1.8-9.078 (2026-07-17)
+
+  * Stage 23.1 added an optional renderer-independent display label for the
+    row-name column heading while preserving row names and existing visibility,
+    sanitisation, rotation, grouped-heading, and renderer-order behaviour.
+
+  * Stage 22.1 added renderer-independent column display labels with complete
+    and exact-name partial replacement, preserved source names, safe LaTeX and
+    HTML rendering, and complete-fragment mathematical labels.
+
+1.8-9.069 (2026-07-17)
+
+  * Stage 21.2 added above-table notes to the renderer-independent note
+    interface while preserving ordered below-table notes and unchanged output
+    for tables without notes.
+
+
+  * Stage 21.1 added ordered renderer-independent table-level notes with
+    optional user-supplied markers, safe LaTeX and HTML rendering, and
+    defined one-time placement beneath longtable output.
+
+1.8-9.063 (2026-07-16)
+
+  * Stage 20.4 extracted renderer-independent semantic alignment resolution
+    while retaining LaTeX code mapping and HTML column-specification overrides.
+
+1.8-9.061 (2026-07-16)
+
+  * Stage 20.3 extracted renderer-independent cell and value formatting while
+    retaining renderer-specific LaTeX sanitisation and HTML escaping.
+
+1.8-9.059 (2026-07-16)
+
+  * Stage 20.2 added set_column_specification() as a renderer-independent
+    interface for the portable l, c, r, and vertical-rule column syntax while
+    retaining the existing backend-specific setters.
+
+1.8-9.056 (2026-07-16)
+
+  * Stage 20.1 added set_math_style_exponents() as a renderer-independent
+    interface for the portable off and UTF-8 exponent styles while retaining
+    the existing backend-specific setters.
+
 1.8-9.55 (2026-07-16)
 
   * Stage 19.9 added xtable-compatible displayed-column specifications, centred structured headings, and restored statistical-model examples in the HTML gallery.

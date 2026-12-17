@@ -13,7 +13,8 @@ export("caption<-", "caption", "label", "label<-",
        "autoformat", "xalign", "xdigits", "xdisplay", "xtra_table",
        "set_caption", "set_label", "include_row_names",
        "omit_row_names", "include_column_names", "include_col_names",
-       "omit_column_names", "omit_col_names", "set_alignment", "format_digits",
+       "omit_column_names", "omit_col_names", "set_alignment",
+       "set_column_specification", "format_digits",
        "set_display", "set_missing_value", "set_latex_floating",
        "set_latex_floating_environment", "set_latex_placement",
        "set_latex_environments", "set_latex_alignment",
@@ -71,7 +72,10 @@ S3method("xtable", "zoo")
 ## S3method("xtable", "summary.spautolm")
 export(set_latex_sanitizers)
 export(set_latex_math_style_exponents)
+export(set_math_style_exponents)
 export(set_horizontal_rules)
+export(set_column_labels)
+export(set_row_name_label)
 export(set_name_rotation)
 export(add_heading_row)
 export(set_latex_tabular_environment)
@@ -81,6 +85,7 @@ export(set_latex_longtable_continuation)
 export(render_table)
 export(print_xtra_table)
 export(write_xtra_table)
+export(add_table_note)
 export(as_latex)
 export(set_html_math_style_exponents)
 export(set_html_table_attributes)

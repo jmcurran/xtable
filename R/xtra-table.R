@@ -32,7 +32,7 @@
 #' The initial object has the following defaults:
 #'
 #' \itemize{
-#'   \item no caption or label;
+#'   \item no caption, label, or table notes;
 #'   \item row and column names included;
 #'   \item no explicit alignment, digits, or display formats;
 #'   \item an empty string for missing values; and
@@ -72,10 +72,13 @@ xtra_table = function(
         label = NULL,
         includeRowNames = specification$table$includeRowNames,
         includeColumnNames = specification$table$includeColumnNames,
+        columnLabels = NULL,
+        rowNameLabel = NULL,
         rules = specification$table$rules,
         rotateRowNames = FALSE,
         rotateColumnNames = FALSE,
-        headingRows = specification$table$headingRows
+        headingRows = specification$table$headingRows,
+        notes = list()
       ),
       format = list(
         alignment = specification$alignment,
@@ -489,8 +492,9 @@ xtra_table = function(
   validTable = is.list(x$table) &&
     identical(
       names(x$table),
-      c("caption", "label", "includeRowNames", "includeColumnNames", "rules",
-        "rotateRowNames", "rotateColumnNames", "headingRows")
+      c("caption", "label", "includeRowNames", "includeColumnNames",
+        "columnLabels", "rowNameLabel", "rules", "rotateRowNames", "rotateColumnNames",
+        "headingRows", "notes")
     ) &&
     (is.null(x$table$caption) ||
        (is.character(x$table$caption) &&
@@ -506,6 +510,15 @@ xtra_table = function(
     is.logical(x$table$includeColumnNames) &&
     length(x$table$includeColumnNames) == 1L &&
     !is.na(x$table$includeColumnNames) &&
+    (is.null(x$table$columnLabels) ||
+       (is.character(x$table$columnLabels) &&
+          length(x$table$columnLabels) == ncol(x$data) &&
+          !anyNA(x$table$columnLabels) &&
+          is.null(names(x$table$columnLabels)))) &&
+    (is.null(x$table$rowNameLabel) ||
+       (is.character(x$table$rowNameLabel) &&
+          length(x$table$rowNameLabel) == 1L &&
+          !is.na(x$table$rowNameLabel))) &&
     is.list(x$table$rules) &&
     identical(names(x$table$rules), c("positions", "style")) &&
     is.integer(x$table$rules$positions) &&
@@ -518,7 +531,9 @@ xtra_table = function(
     !is.na(x$table$rotateColumnNames) &&
     is.list(x$table$headingRows) &&
     all(vapply(x$table$headingRows, .xtraValidHeadingRow, logical(1),
-      columnCount = ncol(x$data) + as.integer(x$table$includeRowNames)))
+      columnCount = ncol(x$data) + as.integer(x$table$includeRowNames))) &&
+    is.list(x$table$notes) &&
+    all(vapply(x$table$notes, .xtraValidTableNote, logical(1)))
 
   mathematicalColumnNames = attr(x, "mathematicalColumnNames", exact = TRUE)
   validMathematicalColumnNames = is.null(mathematicalColumnNames) ||
@@ -618,6 +633,35 @@ xtra_table = function(
   invisible(x)
 }
 
+
+#' Validate one table-note record
+#'
+#' @param note A prospective table-note record.
+#'
+#' @return A single logical value.
+#'
+#' @keywords internal
+.xtraValidTableNote = function(note) {
+  valid = is.list(note) &&
+    identical(names(note), c("text", "marker", "position")) &&
+    is.character(note$text) &&
+    length(note$text) == 1L &&
+    !is.na(note$text) &&
+    nzchar(note$text) &&
+    (is.null(note$marker) ||
+       (is.character(note$marker) &&
+          length(note$marker) == 1L &&
+          !is.na(note$marker) &&
+          nzchar(note$marker))) &&
+    is.character(note$position) &&
+    length(note$position) == 1L &&
+    !is.na(note$position) &&
+    note$position %in% c("below", "above")
+
+  ## Return
+  valid
+}
+
 #' Set an xtra table caption
 #'
 #' Sets renderer-independent caption metadata on an \code{xtra_table} object.
@@ -651,6 +695,68 @@ set_caption = function(x, caption) {
   }
 
   x$table["caption"] = list(caption)
+
+  ## Return
+  x
+}
+
+
+#' Add a table-level note
+#'
+#' Appends a renderer-independent note above or below an \code{xtra_table}.
+#' Notes are stored semantically and are rendered safely by both the LaTeX and
+#' HTML renderers. Multiple notes at each position retain their insertion order.
+#'
+#' @param x An \code{xtra_table} object.
+#' @param text A single non-missing, non-empty character value.
+#' @param marker An optional single non-missing, non-empty character value
+#'   displayed before the note text.
+#' @param position Whether the note is rendered below or above the table.
+#'
+#' @return A modified \code{xtra_table} object. The input object is not modified
+#'   in place.
+#'
+#' @examples
+#' data = data.frame(term = c("Intercept", "Slope"))
+#'
+#' table = xtra_table(data) |>
+#'   add_table_note("Regression estimates", position = "above") |>
+#'   add_table_note("Standard errors are shown in parentheses.") |>
+#'   add_table_note("Results are preliminary.", marker = "*")
+#'
+#' table$table$notes
+#'
+#' @export
+add_table_note = function(
+    x,
+    text,
+    marker = NULL,
+    position = c("below", "above")) {
+  .xtraValidateObject(x)
+
+  if (!is.character(text) || length(text) != 1L || is.na(text) ||
+      !nzchar(text)) {
+    stop(
+      "text must be a non-missing, non-empty character value.",
+      call. = FALSE
+    )
+  }
+  if (!is.null(marker) &&
+      (!is.character(marker) || length(marker) != 1L || is.na(marker) ||
+         !nzchar(marker))) {
+    stop(
+      "marker must be NULL or a non-missing, non-empty character value.",
+      call. = FALSE
+    )
+  }
+
+  position = match.arg(position)
+
+  x$table$notes[[length(x$table$notes) + 1L]] = list(
+    text = text,
+    marker = marker,
+    position = position
+  )
 
   ## Return
   x
@@ -806,6 +912,182 @@ omit_column_names = function(x) {
 #' @rdname include_column_names
 #' @export
 omit_col_names = omit_column_names
+
+#' Set xtra table column display labels
+#'
+#' Sets renderer-independent labels for the ordinary column-heading row without
+#' changing the source column names stored in the table data. Complete unnamed
+#' vectors replace every displayed label. Fully named vectors replace only the
+#' exactly matching source columns.
+#'
+#' @param x An \code{xtra_table} object.
+#' @param labels \code{NULL} to restore the source names, an unnamed character
+#'   vector with one label per data column, or a fully named character vector
+#'   containing exact source-column names and their replacement labels.
+#'
+#' @return A modified \code{xtra_table} object. The input object and its source
+#'   column names are not modified in place.
+#'
+#' @details
+#' Named replacements are matched exactly against \code{names(x$data)}. Partial
+#' matching, case conversion, and syntactic-name conversion are not performed.
+#' Complete inline mathematical fragments delimited by \code{$...$} or
+#' \code{\\(...\\)} are preserved by both renderers. Other labels are escaped as
+#' ordinary text by the selected renderer.
+#'
+#' @examples
+#' data = data.frame(
+#'   term = c("Intercept", "Slope"),
+#'   estimate = c(1.25, 0.75),
+#'   check.names = FALSE
+#' )
+#'
+#' table = xtra_table(data) |>
+#'   set_column_labels(c(
+#'     term = "Model term",
+#'     estimate = "$\\\\hat{\\\\beta}$"
+#'   ))
+#'
+#' names(table$data)
+#' table$table$columnLabels
+#'
+#' @export
+set_column_labels = function(x, labels) {
+  .xtraValidateObject(x)
+
+  if (is.null(labels)) {
+    x$table["columnLabels"] = list(NULL)
+
+    ## Return
+    return(x)
+  }
+  if (!is.character(labels) || anyNA(labels)) {
+    stop("labels must be NULL or a non-missing character vector.", call. = FALSE)
+  }
+
+  labelNames = names(labels)
+  hasNames = !is.null(labelNames)
+  if (!hasNames) {
+    if (length(labels) != ncol(x$data)) {
+      stop("unnamed labels must contain one value per data column.", call. = FALSE)
+    }
+    resolved = unname(labels)
+  } else {
+    if (length(labels) == 0L || anyNA(labelNames) || any(!nzchar(labelNames))) {
+      stop("named labels must have non-empty source-column names.", call. = FALSE)
+    }
+    if (anyDuplicated(labelNames)) {
+      stop("named labels must have unique non-empty source-column names.", call. = FALSE)
+    }
+    if (anyDuplicated(names(x$data))) {
+      stop("named labels require unique source column names.", call. = FALSE)
+    }
+    unknown = setdiff(labelNames, names(x$data))
+    if (length(unknown) > 0L) {
+      stop(
+        paste0("unknown source column name: ", paste(unknown, collapse = ", "), "."),
+        call. = FALSE
+      )
+    }
+    resolved = names(x$data)
+    resolved[match(labelNames, names(x$data))] = unname(labels)
+  }
+
+  x$table$columnLabels = unname(resolved)
+  .xtraValidateObject(x)
+
+  ## Return
+  x
+}
+
+
+#' Set the xtra table row-name column display label
+#'
+#' Sets an optional renderer-independent heading for the row-name column without
+#' changing the row names stored in the table data. The label is displayed only
+#' when both row names and ordinary column headings are included.
+#'
+#' @param x An \code{xtra_table} object.
+#' @param label \code{NULL} to retain the blank row-name heading cell, or one
+#'   non-missing character value to display in that cell.
+#'
+#' @return A modified \code{xtra_table} object. The input object and its row
+#'   names are not modified in place.
+#'
+#' @details
+#' Complete inline mathematical fragments delimited by \code{$...$} or
+#' \code{\\(...\\)} are preserved by both renderers. Other labels are escaped
+#' as ordinary text by the selected renderer.
+#'
+#' @examples
+#' data = data.frame(
+#'   estimate = c(1.25, 0.75),
+#'   row.names = c("Intercept", "Slope")
+#' )
+#'
+#' table = xtra_table(data) |>
+#'   set_row_name_label("Model term")
+#'
+#' rownames(table$data)
+#' table$table$rowNameLabel
+#'
+#' @export
+set_row_name_label = function(x, label) {
+  .xtraValidateObject(x)
+
+  if (is.null(label)) {
+    x$table["rowNameLabel"] = list(NULL)
+
+    ## Return
+    return(x)
+  }
+  if (!is.character(label) || length(label) != 1L || is.na(label)) {
+    stop("label must be NULL or one non-missing character value.", call. = FALSE)
+  }
+
+  x$table$rowNameLabel = unname(label)
+  .xtraValidateObject(x)
+
+  ## Return
+  x
+}
+
+#' Format the xtra table row-name column label for LaTeX
+#'
+#' @param x A validated \code{xtra_table} object.
+#' @param config Resolved LaTeX renderer configuration.
+#'
+#' @return One rendered LaTeX heading value.
+#'
+#' @keywords internal
+.xtraFormatLatexRowNameLabel = function(x, config) {
+  label = x$table$rowNameLabel
+  if (is.null(label)) {
+    label = ""
+  } else if (!.xtraIsCompleteInlineMath(label)) {
+    label = config$sanitizeColumnNames(label)
+  }
+
+  ## Return
+  label
+}
+
+#' Resolve xtra table column display labels
+#'
+#' @param x A validated \code{xtra_table} object.
+#'
+#' @return A complete unnamed character vector in source-column order.
+#'
+#' @keywords internal
+.xtraResolveColumnLabels = function(x) {
+  labels = x$table$columnLabels
+  if (is.null(labels)) {
+    labels = names(x$data)
+  }
+
+  ## Return
+  unname(labels)
+}
 
 #' Expand a compact column-format specification
 #'
@@ -1013,6 +1295,39 @@ format_digits = function(x, digits) {
   }
 
   x$format["digits"] = list(digits)
+
+  ## Return
+  x
+}
+
+#' Set a renderer-independent column specification
+#'
+#' Configures the portable \code{l}, \code{c}, \code{r}, and \code{|} subset
+#' of LaTeX tabular column specifications for both the LaTeX and HTML
+#' renderers. Use \code{set_latex_alignment()} when a LaTeX-only specification
+#' requires constructs outside this portable subset.
+#'
+#' @param x An \code{xtra_table} object.
+#' @param specification \code{NULL}, or one specification with one alignment
+#'   letter per displayed column and optional vertical bars. When row names are
+#'   included, the first letter configures the row-name column.
+#'
+#' @return A modified \code{xtra_table} object. The input object is not modified
+#'   in place.
+#'
+#' @examples
+#' table = xtra_table(data.frame(a = 1, b = 2, c = 3)) |>
+#'   omit_row_names() |>
+#'   set_column_specification("l|c|r")
+#'
+#' render_latex(table)
+#' render_html(table)
+#'
+#' @export
+set_column_specification = function(x, specification = NULL) {
+  .xtraValidateObject(x)
+  x = set_html_column_specification(x, specification)
+  x = set_latex_alignment(x, specification)
 
   ## Return
   x
@@ -1402,6 +1717,32 @@ set_latex_sanitizers = function(x, text = .xtraEscapeLatex,
   x
 }
 
+#' Configure renderer-independent exponent formatting
+#'
+#' Configures the portable exponent styles supported by both the LaTeX and
+#' HTML renderers. The setting is stored for both renderers so that the same
+#' table object can be rendered reproducibly in either format.
+#'
+#' @param x An \code{xtra_table} object.
+#' @param style Either \code{"off"} or \code{"UTF-8"}.
+#' @return A modified \code{xtra_table} object.
+#' @examples
+#' table = xtra_table(data.frame(value = c(1.2e-5, 3.4e6))) |>
+#'   set_display("exponential") |>
+#'   set_math_style_exponents("UTF-8")
+#' cat(render_latex(table))
+#' cat(render_html(table))
+#' @export
+set_math_style_exponents = function(x, style = c("off", "UTF-8")) {
+  .xtraValidateObject(x)
+  style = match.arg(style)
+  x = set_latex_math_style_exponents(x, style)
+  x = set_html_math_style_exponents(x, style)
+
+  ## Return
+  x
+}
+
 #' @rdname set_latex_sanitizers
 #' @export
 set_latex_math_style_exponents = function(
@@ -1659,6 +2000,36 @@ add_heading_row = function(x, labels, spans, position = c("before", "after")) {
   defaults
 }
 
+#' Render configured table notes as LaTeX
+#'
+#' @param x A validated \code{xtra_table} object.
+#' @param config Resolved LaTeX renderer configuration.
+#' @param position Note position to render.
+#'
+#' @return A character vector containing zero or more note lines.
+#'
+#' @keywords internal
+.xtraLatexTableNotes = function(x, config, position) {
+  notes = x$table$notes[vapply(x$table$notes, function(note) {
+    identical(note$position, position)
+  }, logical(1))]
+  lines = character()
+  for (note in notes) {
+    marker = if (is.null(note$marker)) {
+      ""
+    } else {
+      paste0("\\textsuperscript{", config$sanitizeText(note$marker), "} ")
+    }
+    lines = c(
+      lines,
+      paste0("{\\footnotesize ", marker, config$sanitizeText(note$text), "\\par}")
+    )
+  }
+
+  ## Return
+  lines
+}
+
 #' Render an xtra table as LaTeX
 #'
 #' Renders a validated \code{xtra_table} object as a deterministic LaTeX table
@@ -1735,6 +2106,8 @@ render_latex = function(x) {
     lines = c(lines, paste0("\\label{", config$sanitizeText(x$table$label), "}"))
   }
 
+  lines = c(lines, .xtraLatexTableNotes(x, config, "above"))
+
   if (!is.null(config$scalebox)) {
     lines = c(lines, paste0("\\scalebox{", config$scalebox, "}{"))
   }
@@ -1758,7 +2131,9 @@ render_latex = function(x) {
   if (x$table$includeColumnNames) {
     headings = .xtraFormatLatexColumnNames(x, config)
     if (x$table$rotateColumnNames) headings = paste0("\\begin{sideways}", headings, "\\end{sideways}")
-    if (x$table$includeRowNames) headings = c("", headings)
+    if (x$table$includeRowNames) {
+      headings = c(.xtraFormatLatexRowNameLabel(x, config), headings)
+    }
     lines = c(lines, paste0("  ", paste(headings, collapse = " & "), " \\\\"))
   }
   lines = c(lines, .xtraLatexHeadingRows(x, "after", config))
@@ -1809,6 +2184,7 @@ render_latex = function(x) {
   if (!isLongtable && !is.null(x$table$label) && config$captionPosition == "bottom") {
     lines = c(lines, paste0("\\label{", config$sanitizeText(x$table$label), "}"))
   }
+  lines = c(lines, .xtraLatexTableNotes(x, config, "below"))
   if (hasTableCommands) {
     lines = c(lines, "\\endgroup")
   }
@@ -1896,12 +2272,28 @@ print.xtra_table_html = function(x, ...) {
 #'
 #' @keywords internal
 .xtraFormatLatexColumnNames = function(x, config) {
-  headings = config$sanitizeColumnNames(colnames(x$data))
+  labels = .xtraResolveColumnLabels(x)
+  headings = vapply(
+    labels,
+    function(label) {
+      if (.xtraIsCompleteInlineMath(label)) {
+        label
+      } else {
+        config$sanitizeColumnNames(label)
+      }
+    },
+    character(1),
+    USE.NAMES = FALSE
+  )
   mathematical = attr(x, "mathematicalColumnNames", exact = TRUE)
   if (is.null(mathematical)) {
     mathematical = integer()
   }
 
+  if (length(mathematical) > 0L) {
+    unchanged = labels[mathematical] == colnames(x$data)[mathematical]
+    mathematical = mathematical[unchanged]
+  }
   if (length(mathematical) > 0L) {
     semantic = colnames(x$data)[mathematical]
     expression = sub("^Pr\\((.*)\\)$", "\\1", semantic)
@@ -1913,17 +2305,18 @@ print.xtra_table_html = function(x, ...) {
   headings
 }
 
-#' Resolve LaTeX alignment for an xtra table
+#' Resolve renderer-independent alignment for an xtra table
 #'
-#' Maps renderer-independent alignment state to a complete LaTeX tabular
-#' alignment vector, including the optional row-name column.
+#' Resolves explicit or inferred semantic alignment to a complete displayed
+#' column vector, including the optional row-name column.
 #'
 #' @param x A validated \code{xtra_table} object.
 #'
-#' @return A character vector of LaTeX alignment codes.
+#' @return A character vector containing \code{"left"}, \code{"center"},
+#'   or \code{"right"} for every displayed column.
 #'
 #' @keywords internal
-.xtraResolveLatexAlignment = function(x) {
+.xtraResolveAlignment = function(x) {
   alignment = x$format$alignment
 
   if (is.null(alignment)) {
@@ -1940,31 +2333,49 @@ print.xtra_table_html = function(x, ...) {
     )
   }
 
-  alignment = c(left = "l", center = "c", right = "r")[alignment]
-  unname(alignment) -> alignment
-
   if (x$table$includeRowNames) {
-    rowNameAlignment = attr(x$format$alignment, "rowNameAlignment", exact = TRUE)
-    if (is.null(rowNameAlignment)) rowNameAlignment = "left"
-    rowNameCode = c(left = "l", center = "c", right = "r")[[rowNameAlignment]]
-    alignment = c(rowNameCode, alignment)
+    rowNameAlignment = attr(
+      x$format$alignment,
+      "rowNameAlignment",
+      exact = TRUE
+    )
+    if (is.null(rowNameAlignment)) {
+      rowNameAlignment = "left"
+    }
+    alignment = c(rowNameAlignment, alignment)
   }
 
   ## Return
-  alignment
+  unname(alignment)
 }
 
-#' Format xtra table cells for LaTeX
+#' Resolve LaTeX alignment for an xtra table
 #'
-#' Applies renderer-independent display, digits, and missing-value state, then
-#' escapes the resulting values for ordinary LaTeX table use.
+#' Maps renderer-independent semantic alignment to LaTeX tabular codes.
+#'
+#' @param x A validated \code{xtra_table} object.
+#'
+#' @return A character vector of LaTeX alignment codes.
+#'
+#' @keywords internal
+.xtraResolveLatexAlignment = function(x) {
+  codes = c(left = "l", center = "c", right = "r")
+
+  ## Return
+  unname(codes[.xtraResolveAlignment(x)])
+}
+
+#' Format xtra table cells independently of the renderer
+#'
+#' Applies the shared display, digits, and missing-value state before any
+#' renderer-specific exponent conversion, sanitisation, or escaping.
 #'
 #' @param x A validated \code{xtra_table} object.
 #'
 #' @return A character matrix with one row and column per source-data cell.
 #'
 #' @keywords internal
-.xtraFormatLatexCells = function(x, config = .xtraResolveLatexConfiguration(x)) {
+.xtraFormatCells = function(x) {
   result = matrix("", nrow = nrow(x$data), ncol = ncol(x$data))
 
   for (j in seq_len(ncol(x$data))) {
@@ -1988,22 +2399,16 @@ print.xtra_table_html = function(x, ...) {
       rep(x$format$digits[j], length(column))
     }
 
-    formatted = vapply(
+    result[, j] = vapply(
       seq_along(column),
       function(i) {
         if (is.na(column[i])) {
           x$format$missingValue
         } else {
-          .xtraFormatLatexValue(column[i], display, digits[i])
+          .xtraFormatValue(column[i], display, digits[i])
         }
       },
       character(1)
-    )
-
-    result[, j] = .xtraApplyMathStyleExponents(
-      formatted,
-      config$mathStyleExponents,
-      config$sanitizeText
     )
   }
 
@@ -2011,7 +2416,7 @@ print.xtra_table_html = function(x, ...) {
   result
 }
 
-#' Format one xtra table value for LaTeX
+#' Format one xtra table value independently of the renderer
 #'
 #' @param value A single non-missing source value.
 #' @param display A validated renderer-independent display category.
@@ -2020,7 +2425,7 @@ print.xtra_table_html = function(x, ...) {
 #' @return A single unescaped character value.
 #'
 #' @keywords internal
-.xtraFormatLatexValue = function(value, display, digits) {
+.xtraFormatValue = function(value, display, digits) {
   if (display == "string") {
     result = as.character(value)
   } else if (display == "integer") {
@@ -2031,6 +2436,32 @@ print.xtra_table_html = function(x, ...) {
     result = formatC(as.numeric(value), format = "e", digits = digits)
   } else {
     result = formatC(as.numeric(value), format = "g", digits = digits)
+  }
+
+  ## Return
+  result
+}
+
+#' Format xtra table cells for LaTeX
+#'
+#' Applies renderer-specific exponent conversion and sanitisation to the shared
+#' raw formatted cell matrix.
+#'
+#' @param x A validated \code{xtra_table} object.
+#' @param config A resolved LaTeX renderer configuration.
+#'
+#' @return A character matrix with one row and column per source-data cell.
+#'
+#' @keywords internal
+.xtraFormatLatexCells = function(x, config = .xtraResolveLatexConfiguration(x)) {
+  result = .xtraFormatCells(x)
+
+  for (j in seq_len(ncol(result))) {
+    result[, j] = .xtraApplyMathStyleExponents(
+      result[, j],
+      config$mathStyleExponents,
+      config$sanitizeText
+    )
   }
 
   ## Return
@@ -2350,6 +2781,44 @@ set_html_table_attributes = function(x, attributes = NULL) {
   result
 }
 
+#' Render configured table notes as HTML
+#'
+#' @param x A validated \code{xtra_table} object.
+#' @param position Note position to render.
+#'
+#' @return A character vector containing structured note elements.
+#'
+#' @keywords internal
+.xtraHtmlTableNotes = function(x, position) {
+  notes = x$table$notes[vapply(x$table$notes, function(note) {
+    identical(note$position, position)
+  }, logical(1))]
+  lines = character()
+  for (note in notes) {
+    marker = if (is.null(note$marker)) {
+      ""
+    } else {
+      paste0(
+        "<span class=\"xtra-table-note-marker\">",
+        .xtraEscapeHtmlText(note$marker),
+        "</span> "
+      )
+    }
+    lines = c(
+      lines,
+      paste0(
+        "    <div class=\"xtra-table-note\">", marker,
+        "<span class=\"xtra-table-note-text\">",
+        .xtraEscapeHtmlText(note$text),
+        "</span></div>"
+      )
+    )
+  }
+
+  ## Return
+  lines
+}
+
 #' Render an xtra table as HTML
 #'
 #' Renders a validated \code{xtra_table} object as a deterministic HTML table
@@ -2419,18 +2888,42 @@ render_html = function(x) {
         tableTag, fixed = TRUE)
     }
   }
+  hasNotes = length(x$table$notes) > 0L
   lines = if (is.null(x$renderers$html$css)) {
-    tableTag
+    if (hasNotes) c("<div class=\"xtra-table-container\">", tableTag) else tableTag
   } else {
-    c("<style>", x$renderers$html$css, "</style>", tableTag)
+    c(
+      "<style>", x$renderers$html$css, "</style>",
+      if (hasNotes) "<div class=\"xtra-table-container\">" else character(),
+      tableTag
+    )
+  }
+  if (hasNotes) {
+    aboveNotes = .xtraHtmlTableNotes(x, "above")
+    if (length(aboveNotes) > 0L) {
+      tablePosition = match(tableTag, lines, nomatch = 0L)
+      lines = append(
+        lines,
+        c(
+          "  <div class=\"xtra-table-notes xtra-table-notes-above\">",
+          aboveNotes,
+          "  </div>"
+        ),
+        after = tablePosition - 1L
+      )
+    }
   }
   if (!is.null(x$table$caption)) lines = c(lines, paste0("  <caption>", .xtraEscapeHtml(x$table$caption), "</caption>"))
 
   if (x$table$includeColumnNames || length(x$table$headingRows) > 0L) {
     lines = c(lines, "  <thead>", .xtraHtmlHeadingRows(x, "before"))
     if (x$table$includeColumnNames) {
-      headings = colnames(x$data)
-      if (x$table$includeRowNames) headings = c("", headings)
+      headings = .xtraResolveColumnLabels(x)
+      if (x$table$includeRowNames) {
+        rowNameHeading = x$table$rowNameLabel
+        if (is.null(rowNameHeading)) rowNameHeading = ""
+        headings = c(rowNameHeading, headings)
+      }
       lines = c(lines, "    <tr>")
       for (j in seq_along(headings)) {
         displayedColumn = j
@@ -2489,6 +2982,18 @@ render_html = function(x) {
     lines = c(lines, "    </tr>")
   }
   lines = c(lines, "  </tbody>", "</table>")
+  if (hasNotes) {
+    belowNotes = .xtraHtmlTableNotes(x, "below")
+    if (length(belowNotes) > 0L) {
+      lines = c(
+        lines,
+        "  <div class=\"xtra-table-notes xtra-table-notes-below\">",
+        belowNotes,
+        "  </div>"
+      )
+    }
+    lines = c(lines, "</div>")
+  }
   ## Return
   structure(
     paste(lines, collapse = "\n"),
@@ -2530,30 +3035,10 @@ render_html = function(x) {
 #'
 #' @keywords internal
 .xtraResolveHtmlAlignment = function(x) {
-  alignment = if (is.null(x$renderers$html$columnSpecification)) {
-    x$format$alignment
+  if (is.null(x$renderers$html$columnSpecification)) {
+    alignment = .xtraResolveAlignment(x)
   } else {
-    x$renderers$html$columnSpecification$alignment
-  }
-
-  if (is.null(alignment)) {
-    alignment = vapply(
-      x$data,
-      function(column) {
-        if (is.numeric(column) || is.logical(column)) {
-          "right"
-        } else {
-          "left"
-        }
-      },
-      character(1)
-    )
-  }
-
-  if (x$table$includeRowNames && is.null(x$renderers$html$columnSpecification)) {
-    rowNameAlignment = attr(x$format$alignment, "rowNameAlignment", exact = TRUE)
-    if (is.null(rowNameAlignment)) rowNameAlignment = "left"
-    alignment = c(rowNameAlignment, alignment)
+    alignment = x$renderers$html$columnSpecification$alignment
   }
 
   ## Return
@@ -2562,8 +3047,8 @@ render_html = function(x) {
 
 #' Format xtra table cells for HTML
 #'
-#' Applies renderer-independent display, digits, and missing-value state, then
-#' escapes the resulting values for ordinary HTML table use.
+#' Applies renderer-specific exponent conversion and escaping to the shared raw
+#' formatted cell matrix.
 #'
 #' @param x A validated \code{xtra_table} object.
 #'
@@ -2571,79 +3056,21 @@ render_html = function(x) {
 #'
 #' @keywords internal
 .xtraFormatHtmlCells = function(x) {
-  result = matrix("", nrow = nrow(x$data), ncol = ncol(x$data))
+  result = .xtraFormatCells(x)
+  exponentStyle = if (is.null(x$renderers$html$mathStyleExponents)) {
+    "off"
+  } else {
+    x$renderers$html$mathStyleExponents
+  }
 
-  for (j in seq_len(ncol(x$data))) {
-    column = x$data[[j]]
-    display = if (is.null(x$format$display)) {
-      if (is.integer(column)) {
-        "integer"
-      } else if (is.numeric(column)) {
-        "fixed"
-      } else {
-        "string"
-      }
-    } else {
-      x$format$display[j]
-    }
-    digits = if (is.null(x$format$digits)) {
-      rep(2L, length(column))
-    } else if (is.matrix(x$format$digits)) {
-      x$format$digits[, j]
-    } else {
-      rep(x$format$digits[j], length(column))
-    }
-
-    formatted = vapply(
-      seq_along(column),
-      function(i) {
-        if (is.na(column[i])) {
-          x$format$missingValue
-        } else {
-          .xtraFormatHtmlValue(column[i], display, digits[i])
-        }
-      },
-      character(1)
-    )
-
-    exponentStyle = if (is.null(x$renderers$html$mathStyleExponents)) {
-      "off"
-    } else {
-      x$renderers$html$mathStyleExponents
-    }
+  for (j in seq_len(ncol(result))) {
+    formatted = result[, j]
     if (identical(exponentStyle, "UTF-8")) {
       formatted = .xtraApplyMathStyleExponents(
         formatted, "UTF-8", identity
       )
     }
-
     result[, j] = .xtraEscapeHtmlText(formatted)
-  }
-
-  ## Return
-  result
-}
-
-#' Format one xtra table value for HTML
-#'
-#' @param value A single non-missing source value.
-#' @param display A validated renderer-independent display category.
-#' @param digits A validated non-negative integer.
-#'
-#' @return A single unescaped character value.
-#'
-#' @keywords internal
-.xtraFormatHtmlValue = function(value, display, digits) {
-  if (display == "string") {
-    result = as.character(value)
-  } else if (display == "integer") {
-    result = formatC(as.numeric(value), format = "d")
-  } else if (display == "fixed") {
-    result = formatC(as.numeric(value), format = "f", digits = digits)
-  } else if (display == "exponential") {
-    result = formatC(as.numeric(value), format = "e", digits = digits)
-  } else {
-    result = formatC(as.numeric(value), format = "g", digits = digits)
   }
 
   ## Return
