@@ -137,3 +137,41 @@ and the exact parallel vignette remain assigned to Stage 17.13.
 
 The seven-stage roadmap is complete. The separate finish/tag/merge workflow is
 not part of Stage 17.13.
+
+## Stage 18.1: exact parallel gallery audit
+
+The Stage 17 API remains sufficient for the full parallel vignette. Stage 18.1
+classified 64 original setup or output examples and established a section-complete
+`xtraTableGallery.Rnw` skeleton. No new public API is required. Historical-only
+cases will be explained rather than reproduced through legacy attribute mutation.
+The full implementation remains Stage 18.2, followed by build and visual validation
+in Stage 18.3.
+
+
+## Stage 18.2: complete parallel gallery implementation
+
+All 64 audited examples are represented in `vignettes/xtraTableGallery.Rnw` in
+the original order. Exactly reproducible examples use the public `xtra_table`
+API, deliberate parallel cases explain the changed object model, and
+historical-only attribute mutation is documented rather than imitated. No new
+public API was required.
+
+## Stage 18.3: build and visual validation
+
+The final boundary is validation rather than API development. The Stage 18.3
+runner builds the parallel gallery in isolation, rejects LaTeX errors and
+unresolved references, exports review artefacts outside the package tree, and
+requires explicit confirmation of a section-by-section PDF review before it
+creates the completed archive and commit.
+
+After successful Stage 18.3 validation, the Stage 17--18 gallery-parity sequence
+is complete. Any subsequent work should use the separate finish/tag/merge
+workflow rather than extend the gallery implementation sequence.
+
+## Stage 18.4 visual-parity correction
+
+The original gallery sets `options(xtable.floating = FALSE)` near the start of
+the document, which keeps ordinary tables adjacent to their examples while
+leaving explicit floating demonstrations intact. Stage 18.4 reproduces that
+policy with `options(xtra_table.floating = FALSE)`, removes the unintended
+introductory table, and uses classed renderer results with S3 print methods.

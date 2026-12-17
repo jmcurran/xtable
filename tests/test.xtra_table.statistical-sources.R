@@ -41,9 +41,9 @@ expectedLatex = paste(
   "\\centering",
   "\\begin{tabular}{lrrrr}",
   "  \\hline",
-  "   & Estimate & Std. Error & t value & Pr(>|t|) \\\\",
+  "   & Estimate & Std. Error & t value & $\\Pr(>|t|)$ \\\\",
   "  \\hline",
   sep = "\n"
 )
 stopifnot(startsWith(render_latex(lmTable), expectedLatex))
-stopifnot(grepl("<th>Estimate</th>", render_html(lmTable), fixed = TRUE))
+stopifnot(grepl('<th scope="col" style="text-align: right;">Estimate</th>', render_html(lmTable), fixed = TRUE))

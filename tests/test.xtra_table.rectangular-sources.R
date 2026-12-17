@@ -42,21 +42,21 @@ matrixHtml = paste(
     "<table>",
     "  <thead>",
     "    <tr>",
-    "      <th></th>",
-    "      <th>A</th>",
-    "      <th>B</th>",
+    "      <th scope=\"col\" style=\"text-align: left;\"></th>",
+    "      <th scope=\"col\" style=\"text-align: right;\">A</th>",
+    "      <th scope=\"col\" style=\"text-align: right;\">B</th>",
     "    </tr>",
     "  </thead>",
     "  <tbody>",
     "    <tr>",
-    "      <td align=\"left\">r1</td>",
-    "      <td align=\"right\">1</td>",
-    "      <td align=\"right\">3</td>",
+    "      <th scope=\"row\" style=\"text-align: left;\">r1</th>",
+    "      <td style=\"text-align: right;\">1</td>",
+    "      <td style=\"text-align: right;\">3</td>",
     "    </tr>",
     "    <tr>",
-    "      <td align=\"left\">r2</td>",
-    "      <td align=\"right\">2</td>",
-    "      <td align=\"right\">4</td>",
+    "      <th scope=\"row\" style=\"text-align: left;\">r2</th>",
+    "      <td style=\"text-align: right;\">2</td>",
+    "      <td style=\"text-align: right;\">4</td>",
     "    </tr>",
     "  </tbody>",
     "</table>"
@@ -65,8 +65,8 @@ matrixHtml = paste(
 )
 
 stopifnot(
-  identical(render_latex(matrixTable), matrixLatex),
-  identical(render_html(matrixTable), matrixHtml)
+  identical(unclass(render_latex(matrixTable)), matrixLatex),
+  identical(unclass(render_html(matrixTable)), matrixHtml)
 )
 
 oneDimensionalTable = table(
@@ -113,7 +113,7 @@ tableLatex = paste(
   collapse = "\n"
 )
 
-stopifnot(identical(render_latex(twoDimensional), tableLatex))
+stopifnot(identical(unclass(render_latex(twoDimensional)), tableLatex))
 
 quarterly = ts(1:2, start = c(2020, 2), frequency = 4)
 quarterlyTable = xtra_table(quarterly) |>
@@ -144,7 +144,7 @@ quarterlyLatex = paste(
   collapse = "\n"
 )
 
-stopifnot(identical(render_latex(quarterlyTable), quarterlyLatex))
+stopifnot(identical(unclass(render_latex(quarterlyTable)), quarterlyLatex))
 
 multivariateSource = ts(
   matrix(
@@ -172,21 +172,21 @@ multivariateHtml = paste(
     "<table>",
     "  <thead>",
     "    <tr>",
-    "      <th></th>",
-    "      <th>A</th>",
-    "      <th>B</th>",
+    "      <th scope=\"col\" style=\"text-align: left;\"></th>",
+    "      <th scope=\"col\" style=\"text-align: right;\">A</th>",
+    "      <th scope=\"col\" style=\"text-align: right;\">B</th>",
     "    </tr>",
     "  </thead>",
     "  <tbody>",
     "    <tr>",
-    "      <td align=\"left\">2020 Q1</td>",
-    "      <td align=\"right\">1</td>",
-    "      <td align=\"right\">3</td>",
+    "      <th scope=\"row\" style=\"text-align: left;\">2020 Q1</th>",
+    "      <td style=\"text-align: right;\">1</td>",
+    "      <td style=\"text-align: right;\">3</td>",
     "    </tr>",
     "    <tr>",
-    "      <td align=\"left\">2020 Q2</td>",
-    "      <td align=\"right\">2</td>",
-    "      <td align=\"right\">4</td>",
+    "      <th scope=\"row\" style=\"text-align: left;\">2020 Q2</th>",
+    "      <td style=\"text-align: right;\">2</td>",
+    "      <td style=\"text-align: right;\">4</td>",
     "    </tr>",
     "  </tbody>",
     "</table>"
@@ -194,7 +194,7 @@ multivariateHtml = paste(
   collapse = "\n"
 )
 
-stopifnot(identical(render_html(multivariate), multivariateHtml))
+stopifnot(identical(unclass(render_html(multivariate)), multivariateHtml))
 
 captureError = function(expr) {
   tryCatch(

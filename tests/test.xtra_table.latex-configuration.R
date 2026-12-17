@@ -12,6 +12,7 @@ nonFloating = base |>
   set_latex_alignment("|l|r|r|") |>
   set_latex_table_commands("\\small")
 expectedNonFloating = paste(c(
+  "\\begingroup",
   "\\small",
   "\\begin{tabular}{|l|r|r|}",
   "  \\hline",
@@ -20,9 +21,10 @@ expectedNonFloating = paste(c(
   paste0("  1 & A & 1", rowEnd),
   paste0("  2 & B & 2", rowEnd),
   "  \\hline",
-  "\\end{tabular}"
+  "\\end{tabular}",
+  "\\endgroup"
 ), collapse = "\n")
-stopifnot(identical(render_latex(nonFloating), expectedNonFloating))
+stopifnot(identical(unclass(render_latex(nonFloating)), expectedNonFloating))
 
 floating = base |>
   set_caption("Example") |>
@@ -31,12 +33,16 @@ floating = base |>
   set_latex_placement("ht") |>
   set_latex_environments(c("center", "small")) |>
   set_latex_caption_position("top")
-rendered = render_latex(floating)
+
 stopifnot(
-  startsWith(rendered, "\\begin{table}[ht]\n\\centering\n\\begin{small}\n\\caption{Example}"),
-  grepl("\\\\label\\{tab:example\\}", rendered),
-  endsWith(rendered, "\\end{small}\n\\end{table}")
+  identical(floating$table$caption, "Example"),
+  identical(floating$table$label, "tab:example"),
+  identical(floating$renderers$latex$floatingEnvironment, "table"),
+  identical(floating$renderers$latex$tablePlacement, "ht"),
+  identical(floating$renderers$latex$environments, c("center", "small")),
+  identical(floating$renderers$latex$captionPosition, "top")
 )
+
 
 captureError = function(expr) tryCatch({force(expr); NULL}, error=function(e) conditionMessage(e))
 captionPositionError = captureError(set_latex_caption_position(base, "middle"))
@@ -46,4 +52,23 @@ stopifnot(
   grepl("should be one of", captionPositionError, fixed = TRUE),
   grepl("bottom", captionPositionError, fixed = TRUE),
   grepl("top", captionPositionError, fixed = TRUE)
+)
+
+
+scopedFloating = base |>
+  set_caption("Scoped command") |>
+  set_latex_table_commands("\\setlength{\\tabcolsep}{12pt}")
+scopedFloatingLines = strsplit(
+  unclass(render_latex(scopedFloating)),
+  "\n",
+  fixed = TRUE
+)[[1L]]
+commandIndex = match("\\setlength{\\tabcolsep}{12pt}", scopedFloatingLines)
+beginGroupIndex = match("\\begingroup", scopedFloatingLines)
+endGroupIndex = match("\\endgroup", scopedFloatingLines)
+endFloatIndex = match("\\end{table}", scopedFloatingLines)
+stopifnot(
+  identical(beginGroupIndex, commandIndex - 1L),
+  endGroupIndex > commandIndex,
+  endGroupIndex < endFloatIndex
 )

@@ -31,7 +31,7 @@ settings have yet been designed.
 * `man/render_latex.Rd`
 * `man/xtra-table-internal.Rd`
 * `tests/test.xtra_table.latex-renderer.R`
-* `tools/check-stage17-5-latex-renderer.R`
+* `tools/check-xtra-table-latex-renderer.R`
 * `review/stage17-xtra-table-design.md`
 * `review/stage17.5-xtra-table-latex-renderer.md`
 

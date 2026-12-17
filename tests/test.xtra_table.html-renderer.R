@@ -22,21 +22,21 @@ expected = paste(
     "  <caption>Regression &amp; results</caption>",
     "  <thead>",
     "    <tr>",
-    "      <th></th>",
-    "      <th>term</th>",
-    "      <th>estimate</th>",
+    "      <th scope=\"col\" style=\"text-align: left;\"></th>",
+    "      <th scope=\"col\" style=\"text-align: left;\">term</th>",
+    "      <th scope=\"col\" style=\"text-align: right;\">estimate</th>",
     "    </tr>",
     "  </thead>",
     "  <tbody>",
     "    <tr>",
-    "      <td align=\"left\">1</td>",
-    "      <td align=\"left\">Intercept</td>",
-    "      <td align=\"right\">1.250</td>",
+    "      <th scope=\"row\" style=\"text-align: left;\">1</th>",
+    "      <td style=\"text-align: left;\">Intercept</td>",
+    "      <td style=\"text-align: right;\">1.250</td>",
     "    </tr>",
     "    <tr>",
-    "      <td align=\"left\">2</td>",
-    "      <td align=\"left\">Slope</td>",
-    "      <td align=\"right\">&lt;missing&gt;</td>",
+    "      <th scope=\"row\" style=\"text-align: left;\">2</th>",
+    "      <td style=\"text-align: left;\">Slope</td>",
+    "      <td style=\"text-align: right;\">&lt;missing&gt;</td>",
     "    </tr>",
     "  </tbody>",
     "</table>"
@@ -44,7 +44,7 @@ expected = paste(
   collapse = "\n"
 )
 
-rendered = render_html(configured)
+rendered = unclass(render_html(configured))
 stopifnot(identical(rendered, expected))
 
 defaultData = data.frame(
@@ -58,24 +58,24 @@ defaultExpected = paste(
     "<table>",
     "  <thead>",
     "    <tr>",
-    "      <th></th>",
-    "      <th>name</th>",
-    "      <th>count</th>",
-    "      <th>value</th>",
+    "      <th scope=\"col\" style=\"text-align: left;\"></th>",
+    "      <th scope=\"col\" style=\"text-align: left;\">name</th>",
+    "      <th scope=\"col\" style=\"text-align: right;\">count</th>",
+    "      <th scope=\"col\" style=\"text-align: right;\">value</th>",
     "    </tr>",
     "  </thead>",
     "  <tbody>",
     "    <tr>",
-    "      <td align=\"left\">1</td>",
-    "      <td align=\"left\">A&lt;B</td>",
-    "      <td align=\"right\">2</td>",
-    "      <td align=\"right\">1.20</td>",
+    "      <th scope=\"row\" style=\"text-align: left;\">1</th>",
+    "      <td style=\"text-align: left;\">A&lt;B</td>",
+    "      <td style=\"text-align: right;\">2</td>",
+    "      <td style=\"text-align: right;\">1.20</td>",
     "    </tr>",
     "    <tr>",
-    "      <td align=\"left\">2</td>",
-    "      <td align=\"left\">C&amp;D</td>",
-    "      <td align=\"right\">3</td>",
-    "      <td align=\"right\">4.50</td>",
+    "      <th scope=\"row\" style=\"text-align: left;\">2</th>",
+    "      <td style=\"text-align: left;\">C&amp;D</td>",
+    "      <td style=\"text-align: right;\">3</td>",
+    "      <td style=\"text-align: right;\">4.50</td>",
     "    </tr>",
     "  </tbody>",
     "</table>"
@@ -83,7 +83,31 @@ defaultExpected = paste(
   collapse = "\n"
 )
 
-stopifnot(identical(render_html(xtra_table(defaultData)), defaultExpected))
+stopifnot(identical(unclass(render_html(xtra_table(defaultData))), defaultExpected))
+
+explicitAlignment = xtra_table(data.frame(
+  term = "Intercept",
+  estimate = 1.25,
+  note = "baseline"
+)) |>
+  set_alignment(c("left", "center", "right"))
+
+explicitHtml = unclass(render_html(explicitAlignment))
+stopifnot(grepl(
+  '<th scope="col" style="text-align: left;">term</th>',
+  explicitHtml,
+  fixed = TRUE
+))
+stopifnot(grepl(
+  '<th scope="col" style="text-align: center;">estimate</th>',
+  explicitHtml,
+  fixed = TRUE
+))
+stopifnot(grepl(
+  '<th scope="col" style="text-align: right;">note</th>',
+  explicitHtml,
+  fixed = TRUE
+))
 
 captureError = function(expr) {
   tryCatch(
@@ -97,14 +121,7 @@ captureError = function(expr) {
   )
 }
 
-unsupported = xtra_table(sourceData)
-unsupported$renderers$html$class = "results"
-
 stopifnot(
-  identical(
-    captureError(render_html(unsupported)),
-    "Renderer-specific HTML settings are not supported yet."
-  ),
   identical(
     captureError(render_html(data.frame(x = 1))),
     "x must be an xtra_table object."

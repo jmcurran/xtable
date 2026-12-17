@@ -37,7 +37,7 @@ expected = paste(
   collapse = "\n"
 )
 
-rendered = render_latex(configured)
+rendered = unclass(render_latex(configured))
 stopifnot(identical(rendered, expected))
 
 defaultData = data.frame(
@@ -63,7 +63,7 @@ defaultExpected = paste(
   collapse = "\n"
 )
 
-stopifnot(identical(render_latex(xtra_table(defaultData)), defaultExpected))
+stopifnot(identical(unclass(render_latex(xtra_table(defaultData))), defaultExpected))
 
 captureError = function(expr) {
   tryCatch(
